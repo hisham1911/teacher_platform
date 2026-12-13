@@ -124,6 +124,16 @@ CREATE POLICY "Allow public delete student_progress" ON public.student_progress
     FOR DELETE USING (true);
 
 
+-- منح صلاحيات القراءة والكتابة لدور anon و authenticated (مطلوب في مشاريع Supabase الجديدة)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+    public.guestbook_entries,
+    public.custom_lessons,
+    public.student_progress
+TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
+
 -- 4. مجلد التخزين (Storage Bucket) لرفع الفيديوهات والصور والصوتيات من لوحة المعلمة
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('videos', 'videos', true)
