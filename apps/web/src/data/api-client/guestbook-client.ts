@@ -85,123 +85,10 @@ export const TEACHER_PASSCODE_HASH = 'maryam2026'; // رمز مرور المعل
 export const TEACHER_OFFICIAL_NAME = 'معلمات اللغة الإنجليزية';
 export const SCHOOL_PRINCIPAL_NAME = 'آمنة دغريري';
 
-// تعليقات عامة أولية لسجل الزوار
-const DEFAULT_GUESTBOOK_ENTRIES: GuestbookEntry[] = [
-  {
-    id: 'entry-1',
-    name: 'سارة خالد',
-    role: 'طالبة — الصف الثاني متوسط',
-    message: 'مبادرة رائعة ومفيدة جداً من معلمات اللغة الإنجليزية، بطاقات القواعد والألوان جعلت حفظ الأزمنة وفهمها أسهل بكثير!',
-    createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-    likes: 18,
-    teacherReply: 'أهلاً بكِ يا سارة 🌸 فخورات جداً بتميزكِ وحرصكِ، ويسعدنا دائماً أن تكون بطاقات القواعد عوناً لكِ في تفوقكِ وإتقانكِ للغة!',
-    repliedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000 + 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'entry-2',
-    name: 'أ. هدى الحربي',
-    role: 'معلمة لغة إنجليزية',
-    message: 'بارك الله في هذه الجهود المميزة في إنتاج المعرفة. تصميم المنصة وتنوع المسابقات يرفع دافعية الطالبات للتعلم. شكر خاص لمعلمات اللغة الإنجليزية وإدارة المدرسة.',
-    createdAt: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString(),
-    likes: 24,
-    teacherReply: 'أهلاً بكِ زميلتنا الفاضلة أ. هدى 🌿 شهادة نعتز بها جميعاً، ونسعى دائماً لتقديم كل ما يثري الميدان التعليمي ويحفز طالباتنا المتميزات.',
-    repliedAt: new Date(Date.now() - 3 * 24 * 3600 * 1000 + 7200 * 1000).toISOString(),
-  },
-  {
-    id: 'entry-3',
-    name: 'أم محمد (ولي أمر)',
-    role: 'ولي أمر',
-    message: 'أشكر مدرسة متوسطة وثانوية الجرادية ومعلمات اللغة الإنجليزية على هذا العمل التعليمي المتقن. بناتي يستمتعن بحل التمارين يومياً.',
-    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString(),
-    likes: 19,
-  },
-  {
-    id: 'entry-4',
-    name: 'ريناد محمد',
-    role: 'طالبة — الصف الثالث متوسط',
-    message: 'تحدي Spark وتحدي السرعة من أمتع ما جربت! تنافسنا في الفصل وكان الحماس عالي جداً.',
-    createdAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    likes: 15,
-  },
-];
+// بدون بيانات تجريبية — تبدأ المنصة نظيفة وتعرض المشاركات الحقيقية فقط
+const DEFAULT_GUESTBOOK_ENTRIES: GuestbookEntry[] = [];
 
-// استفسارات وأسئلة افتراضية مجابة من معلمات اللغة الإنجليزية لكل درس
-export const DEFAULT_LESSON_QUESTIONS: Record<string, GuestbookEntry[]> = {
-  'present-simple': [
-    {
-      id: 'q-ps-1',
-      name: 'شهد عبدالله',
-      role: 'طالبة — الصف الثاني متوسط',
-      message: 'أستاذتي، متى نستخدم does ومتى نستخدم do في صياغة السؤال؟',
-      createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-      likes: 8,
-      topicSlug: 'present-simple',
-      teacherReply: 'أهلاً بكِ يا شهد 🌸! نستخدم Does مع الفاعل المفرد (He, She, It) مثل: Does he play? ونستخدم Do مع الجمع والضمائر (I, You, We, They). ودائماً بعدهما يعود الفعل لأصله بدون s.',
-      repliedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000 + 3600 * 1000).toISOString(),
-    },
-    {
-      id: 'q-ps-2',
-      name: 'ريم القحطاني',
-      role: 'طالبة — الصف الأول متوسط',
-      message: 'شكراً لمعلمات اللغة الإنجليزية على الشرح الكرتوني، بطاقة الدرس واضحة جداً وسهلت علي الواجب!',
-      createdAt: new Date(Date.now() - 1 * 24 * 3600 * 1000).toISOString(),
-      likes: 5,
-      topicSlug: 'present-simple',
-    },
-  ],
-  'present-progressive': [
-    {
-      id: 'q-pp-1',
-      name: 'ليان أحمد',
-      role: 'طالبة — الصف الثالث متوسط',
-      message: 'أستاذة، هل كل الأفعال تقبل إضافة ing في المضارع المستمر؟',
-      createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-      likes: 9,
-      topicSlug: 'present-progressive',
-      teacherReply: 'سؤال ذكي ومميز يا ليان! هناك أفعال المشاعر والحواس والإدراك (Stative Verbs) مثل: like, love, know, believe عادةً لا تأتي بصيغة المستمر ونستخدم معها المضارع البسيط.',
-      repliedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000 + 7200 * 1000).toISOString(),
-    },
-  ],
-  'relative-clauses': [
-    {
-      id: 'q-rc-1',
-      name: 'أثير محمد',
-      role: 'طالبة — المرحلة الثانوية',
-      message: 'أستاذتي، ما الفرق بين who و which في ضمائر الوصل؟',
-      createdAt: new Date(Date.now() - 1 * 24 * 3600 * 1000).toISOString(),
-      likes: 7,
-      topicSlug: 'relative-clauses',
-      teacherReply: 'أهلاً يا أثير! نستخدم who للأشخاص العاقلين (People) مثل: The teacher who..., ونستخدم which للأشياء والحيوانات وغير العاقل (Things) مثل: The book which...',
-      repliedAt: new Date(Date.now() - 1 * 24 * 3600 * 1000 + 4000 * 1000).toISOString(),
-    },
-  ],
-  'simple-future': [
-    {
-      id: 'q-sf-1',
-      name: 'أم جنى (ولي أمر)',
-      role: 'ولي أمر',
-      message: 'فيديو Will vs Be Going To رائع وممتع جداً، ابنتي فهمت الفرق فوراً من أول مشاهدة.',
-      createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-      likes: 12,
-      topicSlug: 'simple-future',
-      teacherReply: 'أسعدني جداً ذلك أختي الفاضلة! هدفنا تبسيط القواعد وجعلها تجربة ممتعة وبصرية لبناتنا الطالبات. شكراً لدعمكِ 🌷',
-      repliedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000 + 5000 * 1000).toISOString(),
-    },
-  ],
-  'future-perfect': [
-    {
-      id: 'q-fp-1',
-      name: 'خلود العتيبي',
-      role: 'طالبة — المرحلة الثانوية',
-      message: 'أستاذة، متى يكتمل الحدث في المستقبل التام بالضبط؟',
-      createdAt: new Date(Date.now() - 1 * 24 * 3600 * 1000).toISOString(),
-      likes: 4,
-      topicSlug: 'future-perfect',
-      teacherReply: 'أهلاً يا خلود! المستقبل التام يعبر عن حدث سينتهي تماماً قبل وقت محدد في المستقبل، وغالباً نستخدم معه عبارة (By next week, By 2027, By tomorrow).',
-      repliedAt: new Date(Date.now() - 1 * 24 * 3600 * 1000 + 3000 * 1000).toISOString(),
-    },
-  ],
-};
+export const DEFAULT_LESSON_QUESTIONS: Record<string, GuestbookEntry[]> = {};
 
 function getStorageKey(topicSlug?: string) {
   return topicSlug ? `${STORAGE_KEY}_topic_${topicSlug}` : STORAGE_KEY;
@@ -797,118 +684,13 @@ export async function uploadMediaToSupabase(
 // ============================================================================
 // 3. STUDENT QUIZ & PLACEMENT RESULTS CLIENT (SUPABASE + LOCAL FALLBACK)
 // ============================================================================
-const DEFAULT_STUDENT_RESULTS: StudentQuizResultRecord[] = [
-  {
-    id: 'seed-res-1',
-    studentName: 'فاطمة أحمد دغريري',
-    studentGrade: 'الأول الثانوي',
-    category: 'placement',
-    activityTitle: 'التشخيص الشامل (Comprehensive Diagnostic)',
-    score: 22,
-    totalQuestions: 24,
-    percentage: 92,
-    cefrLevel: 'B2',
-    verificationCode: 'SPARK-PL-89A1',
-    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-2',
-    studentName: 'رغد محمد الحكمي',
-    studentGrade: 'الثالث المتوسط',
-    category: 'grammar',
-    activityTitle: 'المضارع البسيط (Present Simple)',
-    score: 4,
-    totalQuestions: 4,
-    percentage: 100,
-    cefrLevel: 'A2+',
-    verificationCode: 'SPARK-GR-44B2',
-    createdAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-3',
-    studentName: 'سارة علي حكمي',
-    studentGrade: 'الصف الثاني متوسط',
-    category: 'million',
-    activityTitle: 'تحدي المليون Spark',
-    score: 15,
-    totalQuestions: 15,
-    percentage: 100,
-    cefrLevel: 'B2 - Advanced',
-    verificationCode: 'SPARK-ML-1000',
-    createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-4',
-    studentName: 'شهد أحمد محنشي',
-    studentGrade: 'الصف الثالث متوسط',
-    category: 'million',
-    activityTitle: 'تحدي المليون Spark',
-    score: 12,
-    totalQuestions: 15,
-    percentage: 80,
-    cefrLevel: 'B1 - Intermediate',
-    verificationCode: 'SPARK-ML-1250',
-    createdAt: new Date(Date.now() - 14 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-5',
-    studentName: 'ريم عبدالله صميلي',
-    studentGrade: 'المرحلة الثانوية — أول ثانوي',
-    category: 'million',
-    activityTitle: 'تحدي المليون Spark',
-    score: 10,
-    totalQuestions: 15,
-    percentage: 67,
-    cefrLevel: 'B1 - Intermediate',
-    verificationCode: 'SPARK-ML-3200',
-    createdAt: new Date(Date.now() - 20 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-6',
-    studentName: 'أثير حسن عريشي',
-    studentGrade: 'الصف الثاني متوسط',
-    category: 'speed',
-    activityTitle: 'تحدي السرعة Spark',
-    score: 22,
-    totalQuestions: 22,
-    percentage: 100,
-    cefrLevel: 'B2 - Advanced',
-    verificationCode: 'SPARK-SP-991',
-    createdAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-7',
-    studentName: 'بيان خالد مشهور',
-    studentGrade: 'الصف الثالث متوسط',
-    category: 'speed',
-    activityTitle: 'تحدي السرعة Spark',
-    score: 19,
-    totalQuestions: 20,
-    percentage: 95,
-    cefrLevel: 'B2 - Advanced',
-    verificationCode: 'SPARK-SP-882',
-    createdAt: new Date(Date.now() - 10 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-res-8',
-    studentName: 'جود سلطان مدخلي',
-    studentGrade: 'الصف الأول متوسط',
-    category: 'speed',
-    activityTitle: 'تحدي السرعة Spark',
-    score: 16,
-    totalQuestions: 18,
-    percentage: 89,
-    cefrLevel: 'B1 - Intermediate',
-    verificationCode: 'SPARK-SP-773',
-    createdAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-  },
-];
+// بدون نتائج تجريبية — تُعرض النتائج الحقيقية المسجّلة فقط
+const DEFAULT_STUDENT_RESULTS: StudentQuizResultRecord[] = [];
 
 function getLocalResults(): StudentQuizResultRecord[] {
   try {
     const raw = localStorage.getItem(RESULTS_STORAGE_KEY);
     if (!raw) {
-      localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(DEFAULT_STUDENT_RESULTS));
       return DEFAULT_STUDENT_RESULTS;
     }
     const parsed = JSON.parse(raw) as StudentQuizResultRecord[];

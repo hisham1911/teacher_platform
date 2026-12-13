@@ -45,10 +45,9 @@ describe('Guestbook Client & Validation', () => {
   });
 
   describe('guestbookClient CRUD operations with Local Fallback', () => {
-    it('returns default entries when initialized', async () => {
+    it('returns an empty list when initialized cleanly with no fake seed data', async () => {
       const entries = await guestbookClient.getEntries();
-      expect(entries.length).toBeGreaterThanOrEqual(4);
-      expect(entries[0]?.name).toBeTruthy();
+      expect(entries).toEqual([]);
     });
 
     it('adds a new entry and increments count', async () => {
@@ -66,11 +65,14 @@ describe('Guestbook Client & Validation', () => {
     });
 
     it('increments likes on entry', async () => {
-      const entries = await guestbookClient.getEntries();
-      const first = entries[0]!;
-      const initialLikes = first.likes;
+      const created = await guestbookClient.addEntry({
+        name: 'سارة خالد',
+        role: 'طالبة',
+        message: 'مبادرة تعليمية جميلة ومفيدة',
+      });
+      const initialLikes = created.likes;
 
-      const updatedLikes = await guestbookClient.likeEntry(first.id, initialLikes);
+      const updatedLikes = await guestbookClient.likeEntry(created.id, initialLikes);
       expect(updatedLikes).toBe(initialLikes + 1);
     });
 
@@ -91,10 +93,22 @@ describe('Guestbook Client & Validation', () => {
       expect(all.some((e) => e.id === created.id)).toBe(false);
     });
 
-    it('isolates entries by topicSlug and returns seed Q&A', async () => {
+    it('isolates entries by topicSlug without leaking general entries', async () => {
+      await guestbookClient.addEntry({
+        name: 'شهد عبدالله',
+        role: 'طالبة',
+        message: 'متى نستخدم does في المضارع البسيط؟',
+        topicSlug: 'present-simple',
+      });
+      await guestbookClient.addEntry({
+        name: 'ريناد محمد',
+        role: 'طالبة',
+        message: 'تعليق عام في سجل الزوار',
+      });
+
       const psEntries = await guestbookClient.getEntries('present-simple');
-      expect(psEntries.length).toBeGreaterThanOrEqual(1);
-      expect(psEntries.some((e) => e.teacherReply !== undefined)).toBe(true);
+      expect(psEntries).toHaveLength(1);
+      expect(psEntries[0]?.name).toBe('شهد عبدالله');
 
       const generalEntries = await guestbookClient.getEntries();
       expect(generalEntries.some((e) => e.topicSlug === 'present-simple')).toBe(false);
@@ -132,17 +146,20 @@ describe('Guestbook Client & Validation', () => {
     });
 
     it('toggles likes properly and prevents infinite liking', async () => {
-      const entries = await guestbookClient.getEntries();
-      const first = entries[0]!;
-      const initialLikes = first.likes;
+      const created = await guestbookClient.addEntry({
+        name: 'ليان أحمد',
+        role: 'طالبة',
+        message: 'شكراً على الشرح المميز',
+      });
+      const initialLikes = created.likes;
 
       // 1. First like
-      const res1 = await guestbookClient.toggleLike(first.id, initialLikes);
+      const res1 = await guestbookClient.toggleLike(created.id, initialLikes);
       expect(res1.isLiked).toBe(true);
       expect(res1.newLikes).toBe(initialLikes + 1);
 
       // 2. Second click toggles off (un-likes) and does NOT increment infinitely
-      const res2 = await guestbookClient.toggleLike(first.id, res1.newLikes);
+      const res2 = await guestbookClient.toggleLike(created.id, res1.newLikes);
       expect(res2.isLiked).toBe(false);
       expect(res2.newLikes).toBe(initialLikes);
     });
@@ -170,8 +187,20 @@ describe('Guestbook Client & Validation', () => {
     });
 
     it('aggregates all entries across platform for the teacher dashboard', async () => {
+      await guestbookClient.addEntry({
+        name: 'زائر عام',
+        role: 'ولي أمر',
+        message: 'رسالة عامة في سجل الزوار',
+      });
+      await guestbookClient.addEntry({
+        name: 'طالبة درس',
+        role: 'طالبة',
+        message: 'سؤال حول المضارع البسيط',
+        topicSlug: 'present-simple',
+      });
+
       const all = await guestbookClient.getAllEntriesAcrossPlatform();
-      expect(all.length).toBeGreaterThan(5);
+      expect(all.length).toBe(2);
       // Contains both guestbook (null topicSlug) and lesson topics
       expect(all.some((e) => !e.topicSlug)).toBe(true);
       expect(all.some((e) => e.topicSlug === 'present-simple')).toBe(true);
@@ -179,10 +208,9 @@ describe('Guestbook Client & Validation', () => {
   });
 
   describe('studentResultsClient', () => {
-    it('returns default seed results when empty', async () => {
+    it('returns an empty list when clean with no fake seed results', async () => {
       const results = await studentResultsClient.getAllResults();
-      expect(results.length).toBeGreaterThanOrEqual(2);
-      expect(results[0]?.studentName).toBeTruthy();
+      expect(results).toEqual([]);
     });
 
     it('records a new quiz result and retrieves it', async () => {
@@ -274,8 +302,24 @@ describe('Guestbook Client & Validation', () => {
     });
 
     it('returns leaderboard sorted descending by score', async () => {
+      await studentResultsClient.recordResult({
+        studentName: 'طالبة أولى',
+        category: 'speed',
+        activityTitle: 'تحدي السرعة Spark',
+        score: 14,
+        totalQuestions: 20,
+      });
+      await studentResultsClient.recordResult({
+        studentName: 'طالبة ثانية',
+        category: 'speed',
+        activityTitle: 'تحدي السرعة Spark',
+        score: 19,
+        totalQuestions: 20,
+      });
+
       const leaderboard = await studentResultsClient.getLeaderboardByCategory('speed');
-      expect(leaderboard.length).toBeGreaterThan(0);
+      expect(leaderboard).toHaveLength(2);
+      expect(leaderboard[0]!.studentName).toBe('طالبة ثانية');
       for (let i = 0; i < leaderboard.length - 1; i++) {
         expect(leaderboard[i]!.score).toBeGreaterThanOrEqual(leaderboard[i + 1]!.score);
       }

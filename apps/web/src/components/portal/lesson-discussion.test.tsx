@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LessonDiscussion } from './lesson-discussion';
+import { guestbookClient } from '../../data/api-client/guestbook-client';
 
 describe('LessonDiscussion component', () => {
   beforeEach(() => {
@@ -9,7 +10,20 @@ describe('LessonDiscussion component', () => {
     vi.clearAllMocks();
   });
 
-  it('renders header with topic title and initial questions', async () => {
+  it('renders header with topic title and recorded questions with teacher reply', async () => {
+    const q = await guestbookClient.addEntry({
+      name: 'شهد عبدالله',
+      role: 'طالبة — الصف الثاني متوسط',
+      message: 'أستاذتي، متى نستخدم does ومتى نستخدم do؟',
+      topicSlug: 'present-simple',
+    });
+    await guestbookClient.addTeacherReply(
+      q.id,
+      'أهلاً بكِ يا شهد! نستخدم Does مع المفرد وDo مع الجمع.',
+      'maryam2026',
+      'present-simple'
+    );
+
     render(
       <MemoryRouter>
         <LessonDiscussion topicSlug="present-simple" topicTitle="المضارع البسيط" />
@@ -21,12 +35,10 @@ describe('LessonDiscussion component', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/المضارع البسيط/)).toBeInTheDocument();
 
-    // Should load the seed question for present-simple
     await waitFor(() => {
       expect(screen.getByText(/شهد عبدالله/i)).toBeInTheDocument();
     });
 
-    // Check teacher reply is visible
     expect(screen.getByText(/إجابة معلمات اللغة الإنجليزية/i)).toBeInTheDocument();
   });
 
