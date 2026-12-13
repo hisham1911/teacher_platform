@@ -44,8 +44,9 @@ export const GRADE_OPTIONS = [
 export interface StudentQuizResultRecord {
   id: string;
   studentName: string;
+  studentKey?: string;
   studentGrade: string;
-  category: 'placement' | 'grammar' | 'reading' | 'listening' | 'million' | 'speed' | 'competition';
+  category: 'placement' | 'grammar' | 'reading' | 'listening' | 'writing' | 'million' | 'speed' | 'competition';
   activityTitle: string;
   score: number;
   totalQuestions: number;
@@ -387,6 +388,8 @@ export function logoutTeacher() {
   }
 }
 
+const SYSTEM_TOPIC_SLUGS = new Set(['__student_result__', '__student_progress__']);
+
 export const guestbookClient = {
   async getEntries(topicSlug?: string): Promise<GuestbookEntry[]> {
     const config = getSupabaseConfig();
@@ -418,7 +421,7 @@ export const guestbookClient = {
             replied_at?: string;
           }>;
           return rows
-            .filter((r) => r.topic_slug !== '__student_result__')
+            .filter((r) => !SYSTEM_TOPIC_SLUGS.has(r.topic_slug ?? ''))
             .map((r) => ({
               id: String(r.id),
               name: r.name,
@@ -470,7 +473,7 @@ export const guestbookClient = {
             replied_at?: string;
           }>;
           return rows
-            .filter((r) => r.topic_slug !== '__student_result__')
+            .filter((r) => !SYSTEM_TOPIC_SLUGS.has(r.topic_slug ?? ''))
             .map((r) => ({
               id: String(r.id),
               name: r.name,
@@ -920,6 +923,7 @@ const RESULT_CATEGORY_VALUES: StudentQuizResultRecord['category'][] = [
   'grammar',
   'reading',
   'listening',
+  'writing',
   'million',
   'speed',
   'competition',
@@ -942,6 +946,7 @@ function resolveResultCategory(
   if (title.includes('المستوى') || title.includes('التشخيص')) return 'placement';
   if (title.includes('استماع')) return 'listening';
   if (title.includes('قراءة')) return 'reading';
+  if (title.includes('كتابة')) return 'writing';
   return 'grammar';
 }
 
@@ -1026,6 +1031,7 @@ export const studentResultsClient = {
               cloudResults.push({
                 id: String(r.id),
                 studentName: parsed.studentName || r.name,
+                studentKey: parsed.studentKey,
                 studentGrade: parsed.studentGrade || r.role || 'المرحلة المتوسطة',
                 category: resolveResultCategory(parsed),
                 activityTitle: parsed.activityTitle || 'نشاط تفاعلي',
@@ -1103,6 +1109,7 @@ export const studentResultsClient = {
 
   async recordResult(input: {
     studentName: string;
+    studentKey?: string;
     studentGrade?: string;
     category: StudentQuizResultRecord['category'];
     activityTitle: string;
@@ -1121,6 +1128,7 @@ export const studentResultsClient = {
     const record: StudentQuizResultRecord = {
       id: `res-${Date.now()}`,
       studentName: input.studentName.trim(),
+      studentKey: input.studentKey,
       studentGrade: input.studentGrade || 'عام',
       category: input.category,
       activityTitle: input.activityTitle,

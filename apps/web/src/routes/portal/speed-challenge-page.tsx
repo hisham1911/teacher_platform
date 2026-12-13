@@ -15,6 +15,9 @@ import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { speedQuestions } from '../../data/content/competitions';
 import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guestbook-client';
+import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
+import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
 import { useStageScrollReset } from '../../lib/scroll-reset';
 
@@ -83,8 +86,10 @@ function playSound(type: 'correct' | 'wrong' | 'combo' | 'gameover') {
 
 export default function SpeedChallengePage() {
   const [gameState, setGameState] = useState<GameState>('lobby');
-  const [playerName, setPlayerName] = useState('');
-  const [playerGrade, setPlayerGrade] = useState<string>(GRADE_OPTIONS[0] ?? 'الصف الأول متوسط');
+  const [playerName, setPlayerName] = useState(() => getStudentIdentity()?.name ?? '');
+  const [playerGrade, setPlayerGrade] = useState<string>(
+    () => getStudentIdentity()?.grade ?? GRADE_OPTIONS[0] ?? 'الصف الأول متوسط',
+  );
   const [timeLeft, setTimeLeft] = useState(60);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -142,12 +147,35 @@ export default function SpeedChallengePage() {
       } else if (score >= 80) {
         title = 'بطل متقدّم';
       }
+      const totalQuestions = Math.max(1, totalAnswered);
+      const percentage = Math.round((correctCount / totalQuestions) * 100);
+      const earnedPts = computeCompetitionPointsForAttempt({
+        kind: 'speed',
+        score: correctCount,
+        total: totalQuestions,
+        percentage,
+      });
+      const studentIdentity = getStudentIdentity();
+      if (playerName.trim().length >= 2) {
+        recordActivityCompletion({
+          axis: 'competitions',
+          activitySlug: 'speed',
+          activityTitle: 'تحدي السرعة 60 ثانية',
+          score: correctCount,
+          total: totalQuestions,
+          percentage,
+          points: earnedPts,
+          studentName: playerName.trim(),
+          studentGrade: playerGrade,
+        });
+      }
       void studentResultsClient.recordResult({
         studentName: playerName.trim() || 'طالب متميز',
+        studentKey: studentIdentity?.studentKey,
         category: 'speed',
         activityTitle: 'تحدي السرعة Spark',
         score: correctCount,
-        totalQuestions: Math.max(1, totalAnswered),
+        totalQuestions,
         studentGrade: `${playerGrade} • ${title} (${score} نقطة)`,
         cefrLevel: correctCount >= 15 ? 'B2 - Advanced' : correctCount >= 8 ? 'B1 - Intermediate' : 'A2 - Elementary',
       });

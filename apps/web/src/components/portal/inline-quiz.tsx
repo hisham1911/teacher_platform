@@ -2,9 +2,17 @@ import { useState, useEffect } from 'react';
 import { Trophy, RotateCcw, Lightbulb, CheckCircle2, XCircle, ArrowLeft } from 'lucide-react';
 import type { QuizQuestion } from '../../data/content/types';
 
+export interface QuizCompletionResult {
+  score: number;
+  total: number;
+  percentage: number;
+}
+
 export interface InlineQuizProps {
   questions: QuizQuestion[];
   contextType?: 'grammar' | 'reading' | 'listening';
+  onComplete?: (result: QuizCompletionResult) => void;
+  onRestart?: () => void;
 }
 
 function getFeedbackMessage(
@@ -66,7 +74,12 @@ function playQuizTone(isCorrect: boolean) {
  * اختبار تفاعلي فوري — يعرض سؤالاً واحداً في كل مرة،
  * يلوّن الإجابة فور الاختيار مع صوت تفاعلي ثم ينتقل تلقائياً للسؤال التالي.
  */
-export function InlineQuiz({ questions, contextType }: InlineQuizProps) {
+export function InlineQuiz({
+  questions,
+  contextType,
+  onComplete,
+  onRestart,
+}: InlineQuizProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -99,6 +112,9 @@ export function InlineQuiz({ questions, contextType }: InlineQuizProps) {
       setSelected(null);
     } else {
       setFinished(true);
+      const total = questions.length;
+      const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+      onComplete?.({ score, total, percentage });
     }
   }
 
@@ -107,6 +123,7 @@ export function InlineQuiz({ questions, contextType }: InlineQuizProps) {
     setSelected(null);
     setScore(0);
     setFinished(false);
+    onRestart?.();
   }
 
   if (questions.length === 0 || !question) return null;

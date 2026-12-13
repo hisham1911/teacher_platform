@@ -80,6 +80,7 @@ const SpeedChallengePage = lazy(() => import('../routes/portal/speed-challenge-p
 const MillionChallengePage = lazy(() => import('../routes/portal/million-challenge-page'));
 const GuestbookPage = lazy(() => import('../routes/portal/guestbook-page'));
 const NationalJourneyPage = lazy(() => import('../routes/portal/national-journey-page'));
+const StudentProfilePage = lazy(() => import('../routes/portal/student-profile-page'));
 const TeacherAdminPage = lazy(() => import('../routes/portal/teacher-admin-page'));
 
 export const router = createBrowserRouter([
@@ -112,6 +113,7 @@ export const router = createBrowserRouter([
       { path: '/challenge', element: <MillionChallengePage /> },
       { path: '/placement', element: <PlacementTestPage /> },
       { path: '/national-journey', element: <NationalJourneyPage /> },
+      { path: '/profile', element: <StudentProfilePage /> },
       { path: '/guestbook', element: <GuestbookPage /> },
       { path: '/teacher-admin', element: <TeacherAdminPage /> },
       { path: '/teacher/dashboard', element: <TeacherAdminPage /> },

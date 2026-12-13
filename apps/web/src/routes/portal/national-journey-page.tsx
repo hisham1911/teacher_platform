@@ -45,6 +45,9 @@ import {
   TEACHER_OFFICIAL_NAME,
   type GuestbookEntry,
 } from '../../data/api-client/guestbook-client';
+import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
+import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { useStageScrollReset } from '../../lib/scroll-reset';
 
 type FlowPhase =
@@ -56,14 +59,22 @@ type FlowPhase =
   | 'voices-wall';
 
 const GRADE_OPTIONS = [
-  'الصف الرابع الابتدائي',
-  'الصف الخامس الابتدائي',
-  'الصف السادس الابتدائي',
   'الصف الأول المتوسط',
   'الصف الثاني المتوسط',
   'الصف الثالث المتوسط',
-  'المرحلة الثانوية',
+  'المرحلة الثانوية — أول ثانوي',
+  'المرحلة الثانوية — ثاني ثانوي',
+  'المرحلة الثانوية — ثالث ثانوي',
 ];
+
+function resolveNationalGrade(identityGrade?: string): string {
+  if (!identityGrade) return GRADE_OPTIONS[0] ?? 'الصف الأول المتوسط';
+  if (GRADE_OPTIONS.includes(identityGrade)) return identityGrade;
+  if (identityGrade === 'الصف الأول متوسط') return 'الصف الأول المتوسط';
+  if (identityGrade === 'الصف الثاني متوسط') return 'الصف الثاني المتوسط';
+  if (identityGrade === 'الصف الثالث متوسط') return 'الصف الثالث المتوسط';
+  return GRADE_OPTIONS[0] ?? 'الصف الأول المتوسط';
+}
 
 const LOCAL_VOICES_STORAGE_KEY = 'spark_national_pride_voices_v1';
 
@@ -128,9 +139,9 @@ function SaudiNationalBannerArtwork() {
 
 export default function NationalJourneyPage() {
   const [phase, setPhase] = useState<FlowPhase>('welcome');
-  const [studentName, setStudentName] = useState('');
-  const [studentGrade, setStudentGrade] = useState<string>(
-    GRADE_OPTIONS[0] ?? 'الصف الأول المتوسط',
+  const [studentName, setStudentName] = useState(() => getStudentIdentity()?.name ?? '');
+  const [studentGrade, setStudentGrade] = useState<string>(() =>
+    resolveNationalGrade(getStudentIdentity()?.grade),
   );
   const [verificationCode, setVerificationCode] = useState(
     () => 'SPARK-KSA-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
@@ -368,8 +379,30 @@ export default function NationalJourneyPage() {
 
       setVoices((prev) => [createdEntry, ...prev]);
 
+      const studentIdentity = getStudentIdentity();
+      const earnedPts = computeCompetitionPointsForAttempt({
+        kind: 'national-journey',
+        score: 5,
+        total: 5,
+        percentage: 100,
+      });
+      if (studentName.trim().length >= 2) {
+        recordActivityCompletion({
+          axis: 'competitions',
+          activitySlug: 'national-journey',
+          activityTitle: 'مبادرة في القلب وطن وقيادة',
+          score: 5,
+          total: 5,
+          percentage: 100,
+          points: earnedPts,
+          studentName: studentName.trim(),
+          studentGrade: studentIdentity?.grade ?? studentGrade,
+        });
+      }
+
       void studentResultsClient.recordResult({
         studentName: studentName.trim(),
+        studentKey: studentIdentity?.studentKey,
         studentGrade,
         category: 'competition',
         activityTitle: 'مبادرة في القلب وطن وقيادة (سفيرة الوطن)',

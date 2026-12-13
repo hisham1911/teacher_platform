@@ -95,6 +95,12 @@ describe('router — public product routes', () => {
     await expectHeading('شروط الاستخدام');
   });
 
+  it('يعرض صفحة ملف الطالبة على /profile دون طلب كود من المعلمة', async () => {
+    await renderRoute('/profile');
+    await expectHeading(/مرحباً بكِ في ملف الطالبة/);
+    expect(screen.getByRole('button', { name: /إنشاء ملفي وحفظ إنجازاتي/ })).toBeInTheDocument();
+  });
+
   it('يعرض صفحة خطأ مفهومة للمسار غير الموجود', async () => {
     await renderRoute('/missing-page');
     await expectHeading('الصفحة غير موجودة');

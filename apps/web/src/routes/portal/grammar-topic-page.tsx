@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
-import { InlineQuiz } from '../../components/portal/inline-quiz';
+import { ActivityQuizTracker } from '../../components/portal/activity-quiz-tracker';
 import { LessonDiscussion } from '../../components/portal/lesson-discussion';
 import { ImageLightbox } from '../../components/portal/image-lightbox';
 import { PortalVideoPlayer } from '../../components/portal/portal-video-player';
@@ -115,7 +115,13 @@ export default function GrammarTopicPage() {
                 أجب على الأسئلة التفاعلية لتثبيت معلوماتك فوراً
               </p>
             </div>
-            <InlineQuiz key={topic.slug} questions={topic.questions} contextType="grammar" />
+            <ActivityQuizTracker
+              key={topic.slug}
+              activitySlug={topic.slug}
+              activityTitle={topic.titleAr}
+              axis="grammar"
+              questions={topic.questions}
+            />
           </div>
         )}
 

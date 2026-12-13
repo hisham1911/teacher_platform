@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState, useId, useEffect, type FormEvent } from 'react';
 import { Link, useParams, Navigate } from 'react-router';
 import {
   ChevronRight,
@@ -11,10 +11,27 @@ import {
   Sparkles,
   ArrowLeft,
   XCircle,
+  Trophy,
+  Award,
+  UserRound,
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
-import { getMergedWritingPrompts } from '../../data/api-client/guestbook-client';
+import {
+  getMergedWritingPrompts,
+  studentResultsClient,
+} from '../../data/api-client/guestbook-client';
+import {
+  recordActivityCompletion,
+  type RecordedActivityCompletion,
+} from '../../data/api-client/activity-rewards-client';
+import {
+  DEFAULT_STUDENT_GRADE,
+  getStudentIdentity,
+  saveStudentIdentity,
+  STUDENT_GRADE_OPTIONS,
+} from '../../data/api-client/student-identity-client';
+import { computeWritingPoints } from '../../features/progress/spark-points';
 import { useSpeechPlayer } from '../../lib/speech-player';
 
 function playTone(type: 'correct' | 'submitted') {
@@ -63,6 +80,23 @@ export default function WritingActivityPage() {
   const [availableWords, setAvailableWords] = useState<string[]>(
     () => prompt?.scrambledWords ?? []
   );
+  const [writingOutcome, setWritingOutcome] = useState<ReturnType<typeof computeWritingPoints> | null>(null);
+  const [recordedReward, setRecordedReward] = useState<RecordedActivityCompletion | null>(null);
+  const [profileNameInput, setProfileNameInput] = useState(() => getStudentIdentity()?.name ?? '');
+  const [profileGradeInput, setProfileGradeInput] = useState(
+    () => getStudentIdentity()?.grade ?? DEFAULT_STUDENT_GRADE,
+  );
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStudentText('');
+    setSubmitted(false);
+    setAnswerWords([]);
+    setAvailableWords(prompt?.scrambledWords ?? []);
+    setWritingOutcome(null);
+    setRecordedReward(null);
+    setProfileError(null);
+  }, [promptSlug, prompt]);
 
   const { isPlaying: isPlayingAudio, toggle: speakModelAnswer } = useSpeechPlayer(prompt?.modelAnswer);
 
@@ -82,11 +116,70 @@ export default function WritingActivityPage() {
 
   const wordCount = studentAnswer ? studentAnswer.split(/\s+/).length : 0;
 
-  function handleSubmit(e: React.FormEvent) {
+  function persistWritingCompletion(
+    studentName: string,
+    studentGrade: string,
+    outcome: ReturnType<typeof computeWritingPoints>,
+  ) {
+    if (!prompt) return;
+    const identity =
+      getStudentIdentity() ?? saveStudentIdentity({ name: studentName.trim(), grade: studentGrade });
+    const score = outcome.percentage === 100 ? 1 : 0;
+    const recorded = recordActivityCompletion({
+      axis: 'writing',
+      activitySlug: prompt.slug,
+      activityTitle: prompt.titleAr,
+      score,
+      total: 1,
+      percentage: outcome.percentage,
+      points: outcome.points,
+      studentName: identity.name,
+      studentGrade: identity.grade,
+    });
+    setRecordedReward(recorded);
+
+    void studentResultsClient.recordResult({
+      studentName: identity.name,
+      studentKey: identity.studentKey,
+      studentGrade: identity.grade,
+      category: 'writing',
+      activityTitle: prompt.titleAr,
+      score: outcome.percentage,
+      totalQuestions: 100,
+    });
+  }
+
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!studentAnswer) return;
+    if (!studentAnswer || !prompt) return;
     setSubmitted(true);
     playTone(isExactMatch ? 'correct' : 'submitted');
+
+    const outcome = computeWritingPoints({
+      category: prompt.category,
+      isExactMatch,
+      wordCount,
+    });
+    setWritingOutcome(outcome);
+    setRecordedReward(null);
+    setProfileError(null);
+
+    const identity = getStudentIdentity();
+    if (identity) {
+      persistWritingCompletion(identity.name, identity.grade, outcome);
+    }
+  }
+
+  function handleSaveWritingProfile(e: FormEvent) {
+    e.preventDefault();
+    if (profileNameInput.trim().split(/\s+/).length < 2) {
+      setProfileError('اكتبي اسمكِ الثنائي على الأقل لحفظ نقاطكِ.');
+      return;
+    }
+    setProfileError(null);
+    if (writingOutcome) {
+      persistWritingCompletion(profileNameInput, profileGradeInput, writingOutcome);
+    }
   }
 
   function handleReset() {
@@ -94,6 +187,9 @@ export default function WritingActivityPage() {
     setSubmitted(false);
     setAnswerWords([]);
     setAvailableWords(prompt?.scrambledWords ?? []);
+    setWritingOutcome(null);
+    setRecordedReward(null);
+    setProfileError(null);
   }
 
   function handleAvailableWordClick(index: number) {
@@ -359,6 +455,96 @@ export default function WritingActivityPage() {
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-rose-800">
                   قارن إجابتك مع نموذج الإجابة أدناه ثم اضغط «إعادة المحاولة والتعديل».
                 </p>
+              </div>
+            )}
+
+            {/* Profile Reward / Save Box */}
+            {writingOutcome && !recordedReward && (
+              <form
+                onSubmit={handleSaveWritingProfile}
+                className="rounded-2xl sm:rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/40 to-amber-50/40 p-5 shadow-xs"
+              >
+                <h3 className="text-sm sm:text-base font-black text-slate-950">
+                  احفظي نقاط هذا التدريب ({writingOutcome.points} نقطة) في ملفكِ
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-slate-600">
+                  سجّلي اسمكِ وصفكِ لمرة واحدة لتُضاف نقاط الكتابة إلى رصيدكِ وتُحفظ أوسمتكِ.
+                </p>
+                {profileError && (
+                  <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                    {profileError}
+                  </p>
+                )}
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-[1.2fr_1fr_auto]">
+                  <span className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                    <UserRound className="h-4 w-4 shrink-0 text-violet-600" />
+                    <input
+                      value={profileNameInput}
+                      onChange={(e) => setProfileNameInput(e.target.value)}
+                      placeholder="مثال: سارة بنت خالد"
+                      required
+                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                    />
+                  </span>
+                  <select
+                    value={profileGradeInput}
+                    onChange={(e) => setProfileGradeInput(e.target.value)}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700"
+                  >
+                    {STUDENT_GRADE_OPTIONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-4 text-xs font-black text-white hover:bg-violet-800"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    <span>حفظ في ملفي</span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {recordedReward && (
+              <div className="rounded-2xl sm:rounded-3xl border border-violet-200 bg-gradient-to-l from-violet-50/90 via-white to-amber-50/70 p-4 sm:p-5 shadow-xs">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-700 text-white">
+                      <Trophy className="h-5 w-5 shrink-0" />
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-black text-violet-900">
+                          تم تسجيل تدريب الكتابة في ملفكِ
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-900">
+                          <Award className="h-3 w-3 shrink-0" />
+                          <span>
+                            {recordedReward.attemptMedal === 'gold'
+                              ? 'وسام ذهبي'
+                              : recordedReward.attemptMedal === 'silver'
+                                ? 'وسام فضي'
+                                : 'وسام الاجتهاد'}
+                          </span>
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-slate-600">
+                        أُضيف <span className="font-black text-amber-800">+{recordedReward.attemptPoints} نقطة</span> إلى
+                        رصيدكِ في محور الكتابة.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/profile"
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-4 text-xs font-black text-white hover:bg-violet-800"
+                  >
+                    <span>عرض ملفي</span>
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                </div>
               </div>
             )}
 

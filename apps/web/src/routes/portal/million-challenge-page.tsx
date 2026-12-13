@@ -21,6 +21,9 @@ import {
 } from '../../data/content/challenge';
 import type { ChallengeQuestion } from '../../data/content/types';
 import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guestbook-client';
+import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
+import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
 import { useStageScrollReset } from '../../lib/scroll-reset';
 
@@ -97,8 +100,10 @@ function playTone(type: 'correct' | 'wrong' | 'win' | 'lifeline') {
 
 export default function MillionChallengePage() {
   const [stage, setStage] = useState<Stage>('welcome');
-  const [name, setName] = useState('');
-  const [grade, setGrade] = useState<string>(GRADE_OPTIONS[0] ?? 'الصف الأول متوسط');
+  const [name, setName] = useState(() => getStudentIdentity()?.name ?? '');
+  const [grade, setGrade] = useState<string>(
+    () => getStudentIdentity()?.grade ?? GRADE_OPTIONS[0] ?? 'الصف الأول متوسط',
+  );
   const [currentLevel, setCurrentLevel] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [totalPoints, setTotalPoints] = useState(0);
@@ -180,6 +185,44 @@ export default function MillionChallengePage() {
     }
   }
 
+  function recordMillionOutcome(
+    achievedLevel: number,
+    gradeSummary: string,
+    cefrLevel: string,
+  ) {
+    const studentIdentity = getStudentIdentity();
+    const percentage = Math.round((achievedLevel / 15) * 100);
+    const earnedPts = computeCompetitionPointsForAttempt({
+      kind: 'million',
+      score: achievedLevel,
+      total: 15,
+      percentage,
+    });
+    if (name.trim().length >= 2) {
+      recordActivityCompletion({
+        axis: 'competitions',
+        activitySlug: 'million',
+        activityTitle: 'تحدي Spark',
+        score: achievedLevel,
+        total: 15,
+        percentage,
+        points: earnedPts,
+        studentName: name.trim(),
+        studentGrade: grade,
+      });
+    }
+    void studentResultsClient.recordResult({
+      studentName: name.trim() || 'طالب متميز',
+      studentKey: studentIdentity?.studentKey,
+      category: 'million',
+      activityTitle: 'تحدي المليون Spark',
+      score: achievedLevel,
+      totalQuestions: 15,
+      studentGrade: gradeSummary,
+      cefrLevel,
+    });
+  }
+
   function handleWalkAway() {
     if (totalPoints === 0 || selected !== null) return;
     const banked = totalPoints;
@@ -187,15 +230,11 @@ export default function MillionChallengePage() {
     setFinalLevel(currentLevel);
     setResultReason('walked');
     setStage('result');
-    void studentResultsClient.recordResult({
-      studentName: name.trim() || 'طالب متميز',
-      category: 'million',
-      activityTitle: 'تحدي المليون Spark',
-      score: currentLevel,
-      totalQuestions: 15,
-      studentGrade: `${grade} • ${banked.toLocaleString()} ⭐ (انسحاب ذكي)`,
-      cefrLevel: banked >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
-    });
+    recordMillionOutcome(
+      currentLevel,
+      `${grade} • ${banked.toLocaleString()} ⭐ (انسحاب ذكي)`,
+      banked >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
+    );
   }
 
   function handleSelect(optIdx: number) {
@@ -229,15 +268,11 @@ export default function MillionChallengePage() {
           setResultReason('win');
           setStage('result');
           playTone('win');
-          void studentResultsClient.recordResult({
-            studentName: name.trim() || 'طالب متميز',
-            category: 'million',
-            activityTitle: 'تحدي المليون Spark',
-            score: 15,
-            totalQuestions: 15,
-            studentGrade: `${grade} • 1,000,000 ⭐ (بطل المليون)`,
-            cefrLevel: 'B2 - Advanced',
-          });
+          recordMillionOutcome(
+            15,
+            `${grade} • 1,000,000 ⭐ (بطل المليون)`,
+            'B2 - Advanced',
+          );
         }
       }, 1300);
     } else {
@@ -249,15 +284,11 @@ export default function MillionChallengePage() {
         setFinalLevel(levelIndex);
         setResultReason(guaranteed > 0 ? 'safe_haven' : 'lost');
         setStage('result');
-        void studentResultsClient.recordResult({
-          studentName: name.trim() || 'طالب متميز',
-          category: 'million',
-          activityTitle: 'تحدي المليون Spark',
-          score: levelIndex,
-          totalQuestions: 15,
-          studentGrade: `${grade} • ${guaranteed.toLocaleString()} ⭐ (المستوى ${levelIndex})`,
-          cefrLevel: guaranteed >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
-        });
+        recordMillionOutcome(
+          levelIndex,
+          `${grade} • ${guaranteed.toLocaleString()} ⭐ (المستوى ${levelIndex})`,
+          guaranteed >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
+        );
       }, 2600);
     }
   }

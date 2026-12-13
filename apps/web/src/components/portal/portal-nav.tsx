@@ -14,10 +14,12 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
+  UserRound,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { EnglishSparkLogo } from './english-spark-logo';
 import { SaudiEmblemIcon } from './saudi-emblem-icon';
+import { useStudentIdentity } from '../../features/progress/use-student-progress';
 
 export { SaudiEmblemIcon };
 
@@ -100,6 +102,9 @@ const navLinks: NavItem[] = [
 export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } = {}) {
   const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const identity = useStudentIdentity();
+  const profileLabel = identity ? identity.name.split(/\s+/)[0] || 'ملفي' : 'ملفي';
+  const isProfileActive = pathname === '/profile';
   const isDark = variant === 'dark';
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -216,7 +221,24 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
         </div>
 
         {/* Right Actions & Mobile Toggle */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/profile"
+            aria-label="ملفي"
+            className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-black shadow-xs transition ${
+              isProfileActive
+                ? isDark
+                  ? 'border-amber-400/50 bg-amber-400/15 text-amber-300'
+                  : 'border-violet-300 bg-violet-50 text-violet-900'
+                : isDark
+                  ? 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                  : 'border-violet-200 bg-white text-violet-800 hover:bg-violet-50'
+            }`}
+          >
+            <UserRound className="h-4 w-4 shrink-0" />
+            <span className="max-w-[90px] truncate">{profileLabel}</span>
+          </Link>
+
           {/* Mobile Menu Toggle Button */}
           <button
             type="button"
@@ -286,6 +308,21 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
           >
             <Home className="h-3.5 w-3.5" />
             <span>الرئيسية</span>
+          </Link>
+          <Link
+            to="/profile"
+            className={`shrink-0 flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+              isProfileActive
+                ? isDark
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : 'bg-violet-700 text-white shadow-xs'
+                : isDark
+                ? 'bg-white/10 text-slate-200 border border-white/10 hover:bg-white/15'
+                : 'bg-white text-violet-800 border border-violet-200/80 hover:bg-violet-50'
+            }`}
+          >
+            <UserRound className="h-3.5 w-3.5 shrink-0" />
+            <span>{profileLabel}</span>
           </Link>
           {navLinks.map((link) => {
             const Icon = link.Icon;
@@ -433,6 +470,28 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
                   </Link>
                 );
               })}
+
+              <Link
+                to="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center gap-2.5 rounded-2xl p-2.5 text-xs font-bold transition-all border ${
+                  isProfileActive
+                    ? isDark
+                      ? 'border-amber-400/50 bg-amber-400/10 text-amber-300 shadow-xs'
+                      : 'border-violet-600 bg-violet-50/80 text-violet-900 shadow-xs'
+                    : isDark
+                    ? 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    : 'border-slate-100 bg-slate-50/60 text-slate-700 hover:bg-violet-50/50 hover:border-violet-200'
+                }`}
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white shadow-xs">
+                  <UserRound className="h-4 w-4 shrink-0" />
+                </div>
+                <div className="flex flex-col text-right">
+                  <span className={`font-black ${isDark ? 'text-white' : 'text-slate-900'}`}>{profileLabel}</span>
+                  <span className="text-[10px] text-slate-400 font-semibold">My Profile</span>
+                </div>
+              </Link>
             </div>
 
             {/* Quick footer info */}
@@ -557,6 +616,9 @@ export function PortalFooter({ variant = 'light' }: { variant?: 'light' | 'dark'
             </Link>
             <Link to="/guestbook" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
               سجل الزوار
+            </Link>
+            <Link to="/profile" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
+              ملفي
             </Link>
             <span className={isDark ? 'text-white/20 hidden sm:inline' : 'text-slate-300 hidden sm:inline'} aria-hidden="true">
               •

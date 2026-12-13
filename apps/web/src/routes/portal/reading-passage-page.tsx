@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
-import { InlineQuiz } from '../../components/portal/inline-quiz';
+import { ActivityQuizTracker } from '../../components/portal/activity-quiz-tracker';
 import { getMergedReadingPassages } from '../../data/api-client/guestbook-client';
 import { useSpeechPlayer } from '../../lib/speech-player';
 
@@ -109,7 +109,13 @@ export default function ReadingPassagePage() {
                 أجب على الأسئلة للتأكد من فهمك لمفردات وأفكار النص
               </p>
             </div>
-            <InlineQuiz key={passage.slug} questions={passage.questions} contextType="reading" />
+            <ActivityQuizTracker
+              key={passage.slug}
+              activitySlug={passage.slug}
+              activityTitle={passage.titleAr}
+              axis="reading"
+              questions={passage.questions}
+            />
           </div>
         )}
 

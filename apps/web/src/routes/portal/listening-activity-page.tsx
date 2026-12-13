@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
-import { InlineQuiz } from '../../components/portal/inline-quiz';
+import { ActivityQuizTracker } from '../../components/portal/activity-quiz-tracker';
 import { PortalVideoPlayer } from '../../components/portal/portal-video-player';
 import { getMergedListeningActivities } from '../../data/api-client/guestbook-client';
 import { useSpeechPlayer } from '../../lib/speech-player';
@@ -151,7 +151,13 @@ export default function ListeningActivityPage() {
                 أجب على الأسئلة بناءً على ما استمعت إليه في المقطع
               </p>
             </div>
-            <InlineQuiz key={activity.slug} questions={activity.questions} contextType="listening" />
+            <ActivityQuizTracker
+              key={activity.slug}
+              activitySlug={activity.slug}
+              activityTitle={activity.titleAr}
+              axis="listening"
+              questions={activity.questions}
+            />
           </div>
         )}
 

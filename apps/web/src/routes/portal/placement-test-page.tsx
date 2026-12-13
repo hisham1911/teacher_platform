@@ -28,6 +28,9 @@ import {
   type SkillCategory,
 } from '../../data/content/placement-data';
 import { TEACHER_OFFICIAL_NAME, studentResultsClient, GRADE_OPTIONS } from '../../data/api-client/guestbook-client';
+import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
+import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 
 type Stage = 'select-level' | 'testing' | 'result';
 type LevelChoiceId = 'comprehensive' | 'level-1' | 'level-2' | 'level-3';
@@ -35,8 +38,10 @@ type LevelChoiceId = 'comprehensive' | 'level-1' | 'level-2' | 'level-3';
 export default function PlacementTestPage() {
   const [stage, setStage] = useState<Stage>('select-level');
   const [selectedLevelId, setSelectedLevelId] = useState<LevelChoiceId>('comprehensive');
-  const [studentName, setStudentName] = useState('');
-  const [studentGrade, setStudentGrade] = useState<string>(GRADE_OPTIONS[0] ?? 'الصف الأول متوسط');
+  const [studentName, setStudentName] = useState(() => getStudentIdentity()?.name ?? '');
+  const [studentGrade, setStudentGrade] = useState<string>(
+    () => getStudentIdentity()?.grade ?? GRADE_OPTIONS[0] ?? 'الصف الأول متوسط',
+  );
   const [verificationCode, setVerificationCode] = useState(
     () => 'SPARK-PL-' + Math.random().toString(36).substring(2, 8).toUpperCase()
   );
@@ -94,8 +99,30 @@ export default function PlacementTestPage() {
         const corr = q.options.find((o) => o.id === picked && o.isCorrect);
         return acc + (corr ? 1 : 0);
       }, 0);
+      const percentage = Math.round((finalCorrect / Math.max(1, totalQuestions)) * 100);
+      const earnedPts = computeCompetitionPointsForAttempt({
+        kind: 'placement',
+        score: finalCorrect,
+        total: totalQuestions,
+        percentage,
+      });
+      const studentIdentity = getStudentIdentity();
+      if (studentName.trim().length >= 2) {
+        recordActivityCompletion({
+          axis: 'competitions',
+          activitySlug: 'placement',
+          activityTitle: activeLevelMeta.titleAr,
+          score: finalCorrect,
+          total: totalQuestions,
+          percentage,
+          points: earnedPts,
+          studentName: studentName.trim(),
+          studentGrade,
+        });
+      }
       void studentResultsClient.recordResult({
         studentName,
+        studentKey: studentIdentity?.studentKey,
         studentGrade,
         category: 'placement',
         activityTitle: activeLevelMeta.titleAr,

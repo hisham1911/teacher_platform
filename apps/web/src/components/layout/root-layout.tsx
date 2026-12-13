@@ -50,6 +50,7 @@ function isStandaloneExperience(pathname: string) {
     || pathname === '/challenge'
     || pathname === '/placement'
     || pathname === '/guestbook'
+    || pathname === '/profile'
     || pathname === '/teacher-admin'
     || pathname === '/privacy'
     || pathname === '/terms'
