@@ -329,6 +329,84 @@ describe('Guestbook Client & Validation', () => {
       expect(rawDedup.length).toBe(all.length);
     });
 
+    it('deduplicates by studentKey across renames, merges sole legacy attempts, and keeps same-named different keys separate', () => {
+      const merged = deduplicateStudentResults([
+        {
+          id: 'r1',
+          studentName: 'سارة علي',
+          studentKey: 'ESP-1111-AAAA',
+          studentGrade: 'الصف الأول متوسط',
+          category: 'million',
+          activityTitle: 'تحدي المليون Spark',
+          score: 8,
+          totalQuestions: 15,
+          percentage: 53,
+          createdAt: '2026-12-10T10:00:00.000Z',
+        },
+        {
+          id: 'r2',
+          studentName: 'سارة علي الحربي',
+          studentKey: 'ESP-1111-AAAA',
+          studentGrade: 'الصف الأول متوسط',
+          category: 'million',
+          activityTitle: 'تحدي المليون Spark',
+          score: 14,
+          totalQuestions: 15,
+          percentage: 93,
+          createdAt: '2026-12-11T10:00:00.000Z',
+        },
+        {
+          id: 'r3',
+          studentName: 'سارة علي الحربي',
+          studentGrade: 'الصف الأول متوسط',
+          category: 'million',
+          activityTitle: 'تحدي المليون Spark',
+          score: 5,
+          totalQuestions: 15,
+          percentage: 33,
+          createdAt: '2026-12-09T10:00:00.000Z',
+        },
+        {
+          id: 'r4',
+          studentName: 'نورة سعد',
+          studentKey: 'ESP-2222-BBBB',
+          studentGrade: 'الصف الثاني متوسط',
+          category: 'speed',
+          activityTitle: 'تحدي السرعة Spark',
+          score: 12,
+          totalQuestions: 15,
+          percentage: 80,
+          createdAt: '2026-12-10T10:00:00.000Z',
+        },
+        {
+          id: 'r5',
+          studentName: 'نورة سعد',
+          studentKey: 'ESP-3333-CCCC',
+          studentGrade: 'الصف الثالث متوسط',
+          category: 'speed',
+          activityTitle: 'تحدي السرعة Spark',
+          score: 9,
+          totalQuestions: 15,
+          percentage: 60,
+          createdAt: '2026-12-10T11:00:00.000Z',
+        },
+      ]);
+
+      const millionEntries = merged.filter((r) => r.category === 'million');
+      expect(millionEntries).toHaveLength(1);
+      expect(millionEntries[0]!.score).toBe(14);
+      expect(millionEntries[0]!.studentName).toBe('سارة علي الحربي');
+      expect(millionEntries[0]!.studentKey).toBe('ESP-1111-AAAA');
+      expect(millionEntries[0]!.attemptsCount).toBe(3);
+
+      const speedEntries = merged.filter((r) => r.category === 'speed');
+      expect(speedEntries).toHaveLength(2);
+      expect(speedEntries.map((entry) => entry.studentKey).sort()).toEqual([
+        'ESP-2222-BBBB',
+        'ESP-3333-CCCC',
+      ]);
+    });
+
     it('returns leaderboard sorted descending by score', async () => {
       await studentResultsClient.recordResult({
         studentName: 'طالبة أولى',

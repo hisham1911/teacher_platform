@@ -21,7 +21,10 @@ import {
 } from '../../data/content/challenge';
 import type { ChallengeQuestion } from '../../data/content/types';
 import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guestbook-client';
-import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import {
+  getStudentIdentity,
+  normalizeStudentName,
+} from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
@@ -190,7 +193,7 @@ export default function MillionChallengePage() {
     gradeSummary: string,
     cefrLevel: string,
   ) {
-    const studentIdentity = getStudentIdentity();
+    const cleanName = name.trim();
     const percentage = Math.round((achievedLevel / 15) * 100);
     const earnedPts = computeCompetitionPointsForAttempt({
       kind: 'million',
@@ -198,7 +201,7 @@ export default function MillionChallengePage() {
       total: 15,
       percentage,
     });
-    if (name.trim().length >= 2) {
+    if (cleanName.length >= 2) {
       recordActivityCompletion({
         axis: 'competitions',
         activitySlug: 'million',
@@ -207,13 +210,20 @@ export default function MillionChallengePage() {
         total: 15,
         percentage,
         points: earnedPts,
-        studentName: name.trim(),
+        studentName: cleanName,
         studentGrade: grade,
       });
     }
+    const resolvedIdentity = getStudentIdentity();
+    const matchedStudentKey =
+      resolvedIdentity &&
+      cleanName &&
+      normalizeStudentName(resolvedIdentity.name) === normalizeStudentName(cleanName)
+        ? resolvedIdentity.studentKey
+        : undefined;
     void studentResultsClient.recordResult({
-      studentName: name.trim() || 'طالب متميز',
-      studentKey: studentIdentity?.studentKey,
+      studentName: cleanName || 'طالب متميز',
+      studentKey: matchedStudentKey,
       category: 'million',
       activityTitle: 'تحدي المليون Spark',
       score: achievedLevel,
@@ -299,7 +309,7 @@ export default function MillionChallengePage() {
       feedbackTimeoutRef.current = null;
     }
     setStage('welcome');
-    setName('');
+    setName(getStudentIdentity()?.name ?? '');
     setCurrentLevel(0);
     setSelected(null);
     setTotalPoints(0);

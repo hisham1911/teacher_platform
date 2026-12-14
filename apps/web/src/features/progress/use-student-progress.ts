@@ -7,7 +7,11 @@ import {
   getRewardsByStudent,
   type ActivityRewardRecord,
 } from '../../data/api-client/activity-rewards-client';
-import type { StudentQuizResultRecord } from '../../data/api-client/guestbook-client';
+import {
+  STUDENT_RESULTS_SYNCED_EVENT,
+  STUDENT_RESULTS_UPDATED_EVENT,
+  type StudentQuizResultRecord,
+} from '../../data/api-client/guestbook-client';
 import {
   getStudentIdentity,
   REWARDS_UPDATED_EVENT,
@@ -26,7 +30,13 @@ import {
   type AxisProgress,
   type OverallProgress,
 } from './learning-progress';
-import { computePointsBreakdown, type PointsBreakdown } from './spark-points';
+import {
+  computeCompetitionPointsBySlug,
+  computePointsBreakdown,
+  getCompetitionPointsFromBreakdown,
+  type CompetitionKind,
+  type PointsBreakdown,
+} from './spark-points';
 import {
   getStudentStreak,
   STUDENT_STREAK_UPDATED_EVENT,
@@ -38,6 +48,8 @@ export interface StudentProgressSummary {
   rewards: ActivityRewardRecord[];
   results: StudentQuizResultRecord[];
   points: number;
+  competitionPoints: number;
+  competitionPointsBySlug: Record<CompetitionKind, number>;
   pointsBreakdown: PointsBreakdown;
   completedCount: number;
   totalActivities: number;
@@ -62,12 +74,15 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
   if (!identity) {
     const emptyAxes = computeAxisProgress([], totals, []);
     const emptyOverall = computeOverallProgress(emptyAxes);
+    const emptyBreakdown = computePointsBreakdown([], []);
     return {
       identity: null,
       rewards: [],
       results: [],
       points: 0,
-      pointsBreakdown: computePointsBreakdown([], []),
+      competitionPoints: 0,
+      competitionPointsBySlug: computeCompetitionPointsBySlug([], []),
+      pointsBreakdown: emptyBreakdown,
       completedCount: 0,
       totalActivities: emptyOverall.total,
       goldMedals: 0,
@@ -82,6 +97,8 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
   const rewards = getRewardsByStudent(identity.name, identity.studentKey);
   const results = filterResultsForIdentity(readLocalStudentResults(), identity);
   const pointsBreakdown = computePointsBreakdown(rewards, results);
+  const competitionPoints = getCompetitionPointsFromBreakdown(pointsBreakdown);
+  const competitionPointsBySlug = computeCompetitionPointsBySlug(rewards, results);
   const axisProgress = computeAxisProgress(rewards, totals, results);
   const overallProgress = computeOverallProgress(axisProgress);
 
@@ -90,6 +107,8 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
     rewards,
     results,
     points: pointsBreakdown.total,
+    competitionPoints,
+    competitionPointsBySlug,
     pointsBreakdown,
     completedCount: overallProgress.completed,
     totalActivities: overallProgress.total,
@@ -141,11 +160,15 @@ export function useStudentProgressSummary(): StudentProgressSummary {
     window.addEventListener(PROGRESS_SYNC_EVENT, update);
     window.addEventListener(STUDENT_IDENTITY_UPDATED_EVENT, update);
     window.addEventListener(STUDENT_STREAK_UPDATED_EVENT, update);
+    window.addEventListener(STUDENT_RESULTS_UPDATED_EVENT, update);
+    window.addEventListener(STUDENT_RESULTS_SYNCED_EVENT, update);
     return () => {
       window.removeEventListener(REWARDS_UPDATED_EVENT, update);
       window.removeEventListener(PROGRESS_SYNC_EVENT, update);
       window.removeEventListener(STUDENT_IDENTITY_UPDATED_EVENT, update);
       window.removeEventListener(STUDENT_STREAK_UPDATED_EVENT, update);
+      window.removeEventListener(STUDENT_RESULTS_UPDATED_EVENT, update);
+      window.removeEventListener(STUDENT_RESULTS_SYNCED_EVENT, update);
     };
   }, [identity]);
 

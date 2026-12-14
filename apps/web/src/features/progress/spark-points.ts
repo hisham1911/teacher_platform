@@ -216,3 +216,53 @@ export function computePointsBreakdown(
   const total = items.reduce((sum, item) => sum + item.points, 0);
   return { items, total };
 }
+
+export function getCompetitionPointsFromBreakdown(breakdown: PointsBreakdown): number {
+  return breakdown.items.find((item) => item.axis === 'competitions')?.points ?? 0;
+}
+
+const COMPETITION_KIND_SET = new Set<string>(COMPETITION_SLUGS);
+
+function isCompetitionKind(slug: string): slug is CompetitionKind {
+  return COMPETITION_KIND_SET.has(slug);
+}
+
+/**
+ * Computes per-challenge competition points matching `computePointsBreakdown`,
+ * deduplicating legacy results per competition slug and never double-counting rewards.
+ */
+export function computeCompetitionPointsBySlug(
+  rewards: ActivityRewardRecord[],
+  legacyResults: StudentQuizResultRecord[] = [],
+): Record<CompetitionKind, number> {
+  const bySlug: Record<CompetitionKind, number> = {
+    million: 0,
+    speed: 0,
+    placement: 0,
+    'national-journey': 0,
+  };
+  const coveredCompetitionSlugs = new Set<string>();
+
+  for (const reward of rewards) {
+    if (reward.axis !== 'competitions') continue;
+    const pts = Number.isFinite(reward.points) ? Math.max(0, Math.round(reward.points)) : 0;
+    coveredCompetitionSlugs.add(reward.activitySlug);
+    if (isCompetitionKind(reward.activitySlug)) {
+      bySlug[reward.activitySlug] += pts;
+    }
+  }
+
+  for (const result of legacyResults) {
+    const slug = resolveLegacyCompetitionSlug(result);
+    if (!slug || coveredCompetitionSlugs.has(slug)) continue;
+    const pts = computeCompetitionPointsForAttempt({
+      kind: slug,
+      score: result.score,
+      total: result.totalQuestions,
+      percentage: result.percentage,
+    });
+    bySlug[slug] = Math.max(bySlug[slug], pts);
+  }
+
+  return bySlug;
+}

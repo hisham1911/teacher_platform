@@ -281,6 +281,9 @@ const SYSTEM_TOPIC_SLUGS = new Set([
   '__teacher_pinned__',
 ]);
 
+export const STUDENT_RESULTS_UPDATED_EVENT = 'esp:student-results-updated';
+export const STUDENT_RESULTS_SYNCED_EVENT = 'esp:student-results-synced';
+
 export const guestbookClient = {
   async getEntries(topicSlug?: string): Promise<GuestbookEntry[]> {
     const config = getSupabaseConfig();
@@ -750,19 +753,48 @@ export function normalizeStudentKey(name: string, category: string): string {
   return `${(category || '').trim().toLowerCase()}::${cleanName}`;
 }
 
+function timestampMs(value?: string): number {
+  const time = value ? new Date(value).getTime() : 0;
+  return Number.isFinite(time) ? time : 0;
+}
+
 /**
  * دمج المحاولات المكررة لنفس الطالب في نفس المسابقة والاحتفاظ بأعلى درجة/نقاط
  */
 export function deduplicateStudentResults(
   results: StudentQuizResultRecord[]
 ): StudentQuizResultRecord[] {
+  const keysByCategoryAndName = new Map<string, Set<string>>();
+
+  for (const r of results) {
+    const cleanKey = r.studentKey?.trim();
+    if (!cleanKey || cleanKey.startsWith('local:')) continue;
+    const nameKey = normalizeStudentKey(r.studentName, r.category);
+    const set = keysByCategoryAndName.get(nameKey) ?? new Set<string>();
+    set.add(cleanKey);
+    keysByCategoryAndName.set(nameKey, set);
+  }
+
   const groups = new Map<string, StudentQuizResultRecord[]>();
 
   for (const r of results) {
-    const key = normalizeStudentKey(r.studentName, r.category);
-    const existing = groups.get(key) || [];
+    const cleanKey = r.studentKey?.trim();
+    const nameKey = normalizeStudentKey(r.studentName, r.category);
+    const catPrefix = (r.category || '').trim().toLowerCase();
+    let groupKey = nameKey;
+
+    if (cleanKey && !cleanKey.startsWith('local:')) {
+      groupKey = `${catPrefix}::key::${cleanKey}`;
+    } else {
+      const candidateKeys = keysByCategoryAndName.get(nameKey);
+      if (candidateKeys?.size === 1) {
+        groupKey = `${catPrefix}::key::${Array.from(candidateKeys)[0]!}`;
+      }
+    }
+
+    const existing = groups.get(groupKey) || [];
     existing.push(r);
-    groups.set(key, existing);
+    groups.set(groupKey, existing);
   }
 
   const deduplicated: StudentQuizResultRecord[] = [];
@@ -772,18 +804,29 @@ export function deduplicateStudentResults(
     attempts.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       if (b.percentage !== a.percentage) return b.percentage - a.percentage;
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return timestampMs(b.createdAt) - timestampMs(a.createdAt);
     });
 
     const best = attempts[0]!;
+    const resolvedStudentKey =
+      best.studentKey?.trim() && !best.studentKey.startsWith('local:')
+        ? best.studentKey.trim()
+        : attempts.find((item) => item.studentKey?.trim() && !item.studentKey.startsWith('local:'))
+            ?.studentKey?.trim();
+    const totalAttempts = attempts.reduce(
+      (sum, item) => sum + Math.max(1, item.attemptsCount ?? 1),
+      0
+    );
+
     deduplicated.push({
       ...best,
-      attemptsCount: attempts.length,
+      studentKey: resolvedStudentKey ?? best.studentKey,
+      attemptsCount: totalAttempts,
     });
   }
 
   return deduplicated.sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    (a, b) => timestampMs(b.createdAt) - timestampMs(a.createdAt)
   );
 }
 
@@ -797,7 +840,7 @@ export const studentResultsClient = {
     if (config) {
       try {
         const res = await fetch(
-          `${config.url}/rest/v1/guestbook_entries?select=*&topic_slug=eq.__student_result__&order=created_at.desc&limit=300`,
+          `${config.url}/rest/v1/guestbook_entries?select=*&topic_slug=eq.__student_result__&order=created_at.desc&limit=1000`,
           {
             headers: {
               apikey: config.anonKey,
@@ -848,7 +891,14 @@ export const studentResultsClient = {
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
       try {
-        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(normalizedCloud));
+        const serialized = JSON.stringify(normalizedCloud);
+        const previous = localStorage.getItem(RESULTS_STORAGE_KEY);
+        if (previous !== serialized) {
+          localStorage.setItem(RESULTS_STORAGE_KEY, serialized);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event(STUDENT_RESULTS_SYNCED_EVENT));
+          }
+        }
       } catch {
         // ignore
       }
@@ -910,7 +960,7 @@ export const studentResultsClient = {
       'SPARK-' + Math.random().toString(36).substring(2, 7).toUpperCase();
 
     const record: StudentQuizResultRecord = {
-      id: `res-${Date.now()}`,
+      id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       studentName: input.studentName.trim(),
       studentKey: input.studentKey,
       studentGrade: input.studentGrade || 'عام',
@@ -960,6 +1010,12 @@ export const studentResultsClient = {
     } catch {
       // ignore
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(STUDENT_RESULTS_UPDATED_EVENT));
+    }
+    void import('./progress-sync-engine')
+      .then((engine) => engine.pushProgressToCloud())
+      .catch(() => undefined);
     return record;
   },
 
@@ -984,6 +1040,9 @@ export const studentResultsClient = {
       localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(current));
     } catch {
       // ignore
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(STUDENT_RESULTS_UPDATED_EVENT));
     }
     return true;
   },

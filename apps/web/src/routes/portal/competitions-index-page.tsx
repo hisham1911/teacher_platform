@@ -13,6 +13,14 @@ import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { portalCompetitions } from '../../data/content/competitions';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
+import { StudentCompetitionStats } from '../../components/portal/student-competition-stats';
+import { useAllCompetitionLeaderboards } from '../../features/progress/use-competition-leaderboards';
+import {
+  formatAttemptsCount,
+  formatCompetitionScore,
+  type CompetitionCategory,
+} from '../../data/api-client/competition-stats-client';
+import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
 
 function CompetitionIcon({ id, className = 'h-7 w-7' }: { id: string; className?: string }) {
   if (id === 'million') return <Award className={className} />;
@@ -71,6 +79,10 @@ function getCompCardTheme(id: string): CompCardTheme {
 }
 
 export default function CompetitionsIndexPage() {
+  const summary = useStudentProgressSummary();
+  const identity = summary.identity;
+  const { leaderboards, loading: loadingLeaderboards } = useAllCompetitionLeaderboards();
+
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-slate-50/50" dir="rtl">
       <PublicBackdrop />
@@ -102,6 +114,9 @@ export default function CompetitionsIndexPage() {
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-3">
             {portalCompetitions.map((comp) => {
               const theme = getCompCardTheme(comp.id);
+              const compCategory = comp.id as CompetitionCategory;
+              const board = leaderboards?.[compCategory] ?? null;
+              const myEntry = identity ? board?.currentStudent ?? null : null;
               return (
                 <Link
                   key={comp.id}
@@ -173,6 +188,36 @@ export default function CompetitionsIndexPage() {
 
                   {/* Footer CTA */}
                   <div className="relative z-10 mt-6 border-t border-slate-200/60 pt-4">
+                    {identity && (
+                      <div
+                        data-comp-card-stats={comp.id}
+                        className="mb-3 rounded-xl border border-slate-200/80 bg-white/85 px-3 py-2 text-[11px] font-bold text-slate-700"
+                      >
+                        {myEntry && board ? (
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="font-black text-violet-900">
+                              أفضل نتيجة:{' '}
+                              <span dir="ltr">
+                                {formatCompetitionScore(
+                                  compCategory,
+                                  myEntry.score,
+                                  myEntry.totalQuestions,
+                                )}
+                              </span>
+                            </span>
+                            <span className="text-slate-500">
+                              {formatAttemptsCount(myEntry.attemptsCount)} · #{myEntry.rank} من{' '}
+                              {board.totalParticipants}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between gap-1.5 text-slate-500">
+                            <span>لم تشاركي في هذا التحدي بعد</span>
+                            <span>0 محاولات</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="mb-3.5 flex items-center justify-between text-xs font-bold text-slate-500">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5 text-slate-400" />
@@ -198,14 +243,22 @@ export default function CompetitionsIndexPage() {
           </div>
         </section>
 
-        {/* Champions Leaderboard Section */}
-        <section className="mx-auto max-w-5xl px-4 pb-20">
-          <ChampionsLeaderboard
-            category="all"
-            showTabs={true}
-            title="لوحة شرف المتصدرين (Live Champions Leaderboard)"
-            subtitle="أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار"
-          />
+        {/* Student Competition Stats & Champions Leaderboard Section */}
+        <section className="mx-auto max-w-6xl px-4 pb-20">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+            <StudentCompetitionStats
+              leaderboards={leaderboards}
+              loading={loadingLeaderboards}
+              mode="competitions"
+            />
+            <ChampionsLeaderboard
+              category="all"
+              showTabs={true}
+              showPersonalSummary={false}
+              title="لوحة شرف المتصدرين (Live Champions Leaderboard)"
+              subtitle="أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار"
+            />
+          </div>
         </section>
       </main>
 

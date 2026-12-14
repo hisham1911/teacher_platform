@@ -28,7 +28,10 @@ import {
   type SkillCategory,
 } from '../../data/content/placement-data';
 import { TEACHER_OFFICIAL_NAME, studentResultsClient, GRADE_OPTIONS } from '../../data/api-client/guestbook-client';
-import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import {
+  getStudentIdentity,
+  normalizeStudentName,
+} from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 
@@ -106,8 +109,8 @@ export default function PlacementTestPage() {
         total: totalQuestions,
         percentage,
       });
-      const studentIdentity = getStudentIdentity();
-      if (studentName.trim().length >= 2) {
+      const cleanName = studentName.trim();
+      if (cleanName.length >= 2) {
         recordActivityCompletion({
           axis: 'competitions',
           activitySlug: 'placement',
@@ -116,13 +119,20 @@ export default function PlacementTestPage() {
           total: totalQuestions,
           percentage,
           points: earnedPts,
-          studentName: studentName.trim(),
+          studentName: cleanName,
           studentGrade,
         });
       }
+      const resolvedIdentity = getStudentIdentity();
+      const matchedStudentKey =
+        resolvedIdentity &&
+        cleanName &&
+        normalizeStudentName(resolvedIdentity.name) === normalizeStudentName(cleanName)
+          ? resolvedIdentity.studentKey
+          : undefined;
       void studentResultsClient.recordResult({
         studentName,
-        studentKey: studentIdentity?.studentKey,
+        studentKey: matchedStudentKey,
         studentGrade,
         category: 'placement',
         activityTitle: activeLevelMeta.titleAr,

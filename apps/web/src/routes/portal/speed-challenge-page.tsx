@@ -15,7 +15,10 @@ import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { speedQuestions } from '../../data/content/competitions';
 import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guestbook-client';
-import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import {
+  getStudentIdentity,
+  normalizeStudentName,
+} from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
@@ -155,8 +158,8 @@ export default function SpeedChallengePage() {
         total: totalQuestions,
         percentage,
       });
-      const studentIdentity = getStudentIdentity();
-      if (playerName.trim().length >= 2) {
+      const cleanName = playerName.trim();
+      if (cleanName.length >= 2) {
         recordActivityCompletion({
           axis: 'competitions',
           activitySlug: 'speed',
@@ -165,13 +168,20 @@ export default function SpeedChallengePage() {
           total: totalQuestions,
           percentage,
           points: earnedPts,
-          studentName: playerName.trim(),
+          studentName: cleanName,
           studentGrade: playerGrade,
         });
       }
+      const resolvedIdentity = getStudentIdentity();
+      const matchedStudentKey =
+        resolvedIdentity &&
+        cleanName &&
+        normalizeStudentName(resolvedIdentity.name) === normalizeStudentName(cleanName)
+          ? resolvedIdentity.studentKey
+          : undefined;
       void studentResultsClient.recordResult({
-        studentName: playerName.trim() || 'طالب متميز',
-        studentKey: studentIdentity?.studentKey,
+        studentName: cleanName || 'طالب متميز',
+        studentKey: matchedStudentKey,
         category: 'speed',
         activityTitle: 'تحدي السرعة Spark',
         score: correctCount,

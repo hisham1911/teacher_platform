@@ -23,6 +23,8 @@ import {
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalFooter, PortalNav } from '../../components/portal/portal-nav';
 import { StudentBadgesGallery } from '../../components/portal/student-badges-gallery';
+import { StudentCompetitionStats } from '../../components/portal/student-competition-stats';
+import { useAllCompetitionLeaderboards } from '../../features/progress/use-competition-leaderboards';
 import { StudentIdentityPanel } from '../../components/portal/student-identity-panel';
 import { TeacherPinnedMessageCard } from '../../components/portal/teacher-pinned-message-card';
 import type { ActivityRewardRecord } from '../../data/api-client/activity-rewards-client';
@@ -84,6 +86,9 @@ function StatCell({
 export default function StudentProfilePage() {
   const summary = useStudentProgressSummary();
   const identity = summary.identity;
+  const { leaderboards, loading: loadingLeaderboards } = useAllCompetitionLeaderboards(
+    Boolean(identity),
+  );
 
   useEffect(() => {
     if (identity?.studentKey) {
@@ -121,6 +126,16 @@ export default function StudentProfilePage() {
         />
 
         <PointsBreakdownCard breakdown={summary.pointsBreakdown} total={summary.points} />
+
+        {identity && (
+          <div className="mt-6">
+            <StudentCompetitionStats
+              leaderboards={leaderboards}
+              loading={loadingLeaderboards}
+              mode="profile"
+            />
+          </div>
+        )}
 
         <section className="mt-6">
           <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">

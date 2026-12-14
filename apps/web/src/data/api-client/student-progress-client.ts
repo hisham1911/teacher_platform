@@ -4,6 +4,7 @@
 import {
   computeMedal,
   computePointsBreakdown,
+  getCompetitionPointsFromBreakdown,
 } from '../../features/progress/spark-points';
 import type { ActivityRewardRecord } from './activity-rewards-client';
 import { getSupabaseConfig, type StudentQuizResultRecord } from './guestbook-client';
@@ -29,6 +30,7 @@ export interface ProgressSnapshot {
   rewards: ActivityRewardRecord[];
   results: StudentQuizResultRecord[];
   points: number;
+  competitionPoints?: number;
   lessons: number;
   goldMedals: number;
   silverMedals: number;
@@ -226,6 +228,7 @@ export function computeProgressSnapshot(
     rewards,
     results,
     points: breakdown.total,
+    competitionPoints: getCompetitionPointsFromBreakdown(breakdown),
     lessons: uniqueActivities.size,
     goldMedals: rewards.filter((reward) => reward.medal === 'gold').length,
     silverMedals: rewards.filter((reward) => reward.medal === 'silver').length,
@@ -252,6 +255,9 @@ function normalizeSnapshotRow(
   if (!studentKey) return null;
   const rewards = Array.isArray(row.rewards) ? row.rewards : [];
   const results = Array.isArray(row.results) ? row.results : [];
+  const computedCompetitionPoints = getCompetitionPointsFromBreakdown(
+    computePointsBreakdown(rewards, results),
+  );
   return {
     studentKey,
     name: row.display_name?.trim() || 'طالبة English Spark',
@@ -260,6 +266,10 @@ function normalizeSnapshotRow(
     rewards,
     results,
     points: Number(row.points ?? 0),
+    competitionPoints:
+      typeof row.competition_points === 'number' && Number.isFinite(row.competition_points)
+        ? Math.max(0, Math.round(row.competition_points))
+        : computedCompetitionPoints,
     lessons: Number(row.lessons ?? 0),
     goldMedals: Number(row.gold_medals ?? 0),
     silverMedals: Number(row.silver_medals ?? 0),
@@ -350,14 +360,24 @@ async function fetchFallbackRows(): Promise<ProgressSnapshot[]> {
       try {
         const parsed = JSON.parse(row.message) as Partial<ProgressSnapshot>;
         if (!parsed.studentKey) continue;
+        const parsedRewards = Array.isArray(parsed.rewards) ? parsed.rewards : [];
+        const parsedResults = Array.isArray(parsed.results) ? parsed.results : [];
+        const computedCompetitionPoints = getCompetitionPointsFromBreakdown(
+          computePointsBreakdown(parsedRewards, parsedResults),
+        );
         snapshots.push({
           studentKey: parsed.studentKey,
           name: parsed.name || row.name,
           grade: parsed.grade || row.role || DEFAULT_STUDENT_GRADE,
           pin: parsed.pin || '',
-          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
-          results: Array.isArray(parsed.results) ? parsed.results : [],
+          rewards: parsedRewards,
+          results: parsedResults,
           points: Number(parsed.points ?? 0),
+          competitionPoints:
+            typeof parsed.competitionPoints === 'number' &&
+            Number.isFinite(parsed.competitionPoints)
+              ? Math.max(0, Math.round(parsed.competitionPoints))
+              : computedCompetitionPoints,
           lessons: Number(parsed.lessons ?? 0),
           goldMedals: Number(parsed.goldMedals ?? 0),
           silverMedals: Number(parsed.silverMedals ?? 0),
@@ -538,14 +558,24 @@ async function fetchFallbackRow(studentKey: string): Promise<ProgressSnapshot | 
       try {
         const parsed = JSON.parse(row.message) as Partial<ProgressSnapshot>;
         if (parsed.studentKey === studentKey) {
+          const parsedRewards = Array.isArray(parsed.rewards) ? parsed.rewards : [];
+          const parsedResults = Array.isArray(parsed.results) ? parsed.results : [];
+          const computedCompetitionPoints = getCompetitionPointsFromBreakdown(
+            computePointsBreakdown(parsedRewards, parsedResults),
+          );
           return {
             studentKey: parsed.studentKey,
             name: parsed.name || row.name,
             grade: parsed.grade || row.role || DEFAULT_STUDENT_GRADE,
             pin: parsed.pin || '',
-            rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
-            results: Array.isArray(parsed.results) ? parsed.results : [],
+            rewards: parsedRewards,
+            results: parsedResults,
             points: Number(parsed.points ?? 0),
+            competitionPoints:
+              typeof parsed.competitionPoints === 'number' &&
+              Number.isFinite(parsed.competitionPoints)
+                ? Math.max(0, Math.round(parsed.competitionPoints))
+                : computedCompetitionPoints,
             lessons: Number(parsed.lessons ?? 0),
             goldMedals: Number(parsed.goldMedals ?? 0),
             silverMedals: Number(parsed.silverMedals ?? 0),
@@ -697,7 +727,7 @@ export async function upsertCloudProgress(snapshot: ProgressSnapshot): Promise<v
             lessons: merged.lessons,
             gold_medals: merged.goldMedals,
             silver_medals: merged.silverMedals,
-            competition_points: 0,
+            competition_points: merged.competitionPoints ?? 0,
             last_active_at: merged.lastActiveAt,
             updated_at: merged.updatedAt,
           }),

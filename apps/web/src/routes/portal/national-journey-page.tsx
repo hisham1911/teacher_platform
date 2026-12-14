@@ -45,7 +45,10 @@ import {
   TEACHER_OFFICIAL_NAME,
   type GuestbookEntry,
 } from '../../data/api-client/guestbook-client';
-import { getStudentIdentity } from '../../data/api-client/student-identity-client';
+import {
+  getStudentIdentity,
+  normalizeStudentName,
+} from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
 import { useStageScrollReset } from '../../lib/scroll-reset';
@@ -379,14 +382,15 @@ export default function NationalJourneyPage() {
 
       setVoices((prev) => [createdEntry, ...prev]);
 
-      const studentIdentity = getStudentIdentity();
+      const existingIdentity = getStudentIdentity();
+      const cleanName = studentName.trim();
       const earnedPts = computeCompetitionPointsForAttempt({
         kind: 'national-journey',
         score: 5,
         total: 5,
         percentage: 100,
       });
-      if (studentName.trim().length >= 2) {
+      if (cleanName.length >= 2) {
         recordActivityCompletion({
           axis: 'competitions',
           activitySlug: 'national-journey',
@@ -395,14 +399,21 @@ export default function NationalJourneyPage() {
           total: 5,
           percentage: 100,
           points: earnedPts,
-          studentName: studentName.trim(),
-          studentGrade: studentIdentity?.grade ?? studentGrade,
+          studentName: cleanName,
+          studentGrade: existingIdentity?.grade ?? studentGrade,
         });
       }
+      const resolvedIdentity = getStudentIdentity();
+      const matchedStudentKey =
+        resolvedIdentity &&
+        cleanName &&
+        normalizeStudentName(resolvedIdentity.name) === normalizeStudentName(cleanName)
+          ? resolvedIdentity.studentKey
+          : undefined;
 
       void studentResultsClient.recordResult({
-        studentName: studentName.trim(),
-        studentKey: studentIdentity?.studentKey,
+        studentName: cleanName,
+        studentKey: matchedStudentKey,
         studentGrade,
         category: 'competition',
         activityTitle: 'مبادرة في القلب وطن وقيادة (سفيرة الوطن)',
