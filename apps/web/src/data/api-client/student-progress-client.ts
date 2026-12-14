@@ -883,6 +883,19 @@ export async function deleteCloudProgressSnapshot(studentKey: string): Promise<b
   const match =
     snapshots.find((row) => row.studentKey === studentKey) ??
     getLocalProgressSnapshots().find((row) => row.studentKey === studentKey);
+  const targetNames = new Set(
+    [match?.name, identity?.studentKey === studentKey ? identity.name : '']
+      .filter((value): value is string => Boolean(value))
+      .map((value) => normalizeStudentName(value)),
+  );
+  const belongsToDeletedStudent = (record: {
+    studentKey?: string;
+    studentName: string;
+  }) =>
+    record.studentKey
+      ? record.studentKey === studentKey
+      : targetNames.has(normalizeStudentName(record.studentName));
+
   let deleted = false;
 
   if (config) {
@@ -927,25 +940,65 @@ export async function deleteCloudProgressSnapshot(studentKey: string): Promise<b
         // Keep local cleanup
       }
     }
+
+    try {
+      const resultsRes = await fetch(
+        `${config.url}/rest/v1/guestbook_entries?select=id,name,message&topic_slug=eq.__student_result__&limit=500`,
+        {
+          headers: {
+            apikey: config.anonKey,
+            Authorization: `Bearer ${config.anonKey}`,
+          },
+        },
+      );
+      if (resultsRes.ok) {
+        const rows = (await resultsRes.json()) as Array<{
+          id: string | number;
+          name: string;
+          message: string;
+        }>;
+        const matchingIds: string[] = [];
+        for (const row of rows) {
+          let record: { studentKey?: string; studentName: string } = {
+            studentName: row.name,
+          };
+          try {
+            const parsed = JSON.parse(row.message) as {
+              studentKey?: string;
+              studentName?: string;
+            };
+            record = {
+              studentKey: parsed.studentKey,
+              studentName: parsed.studentName || row.name,
+            };
+          } catch {
+            // Fall back to row.name
+          }
+          if (belongsToDeletedStudent(record)) {
+            matchingIds.push(String(row.id));
+          }
+        }
+        if (matchingIds.length > 0) {
+          await fetch(
+            `${config.url}/rest/v1/guestbook_entries?id=in.(${matchingIds.map((id) => encodeURIComponent(id)).join(',')})`,
+            {
+              method: 'DELETE',
+              headers: {
+                apikey: config.anonKey,
+                Authorization: `Bearer ${config.anonKey}`,
+              },
+            },
+          );
+        }
+      }
+    } catch {
+      // Keep local cleanup
+    }
   }
 
   if (identity?.studentKey === studentKey) {
     clearStudentIdentity();
   }
-
-  const targetNames = new Set(
-    [match?.name, identity?.studentKey === studentKey ? identity.name : '']
-      .filter((value): value is string => Boolean(value))
-      .map((value) => normalizeStudentName(value)),
-  );
-
-  const belongsToDeletedStudent = (record: {
-    studentKey?: string;
-    studentName: string;
-  }) =>
-    record.studentKey
-      ? record.studentKey === studentKey
-      : targetNames.has(normalizeStudentName(record.studentName));
 
   writeLocalActivityRewards(
     readLocalActivityRewards().filter((reward) => !belongsToDeletedStudent(reward)),

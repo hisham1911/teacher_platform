@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   validateCommentContent,
   guestbookClient,
@@ -17,6 +17,12 @@ import {
 describe('Guestbook Client & Validation', () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   describe('validateCommentContent', () => {
@@ -211,6 +217,28 @@ describe('Guestbook Client & Validation', () => {
     it('returns an empty list when clean with no fake seed results', async () => {
       const results = await studentResultsClient.getAllResults();
       expect(results).toEqual([]);
+    });
+
+    it('treats empty cloud results as authoritative and clears stale local cache', async () => {
+      await studentResultsClient.recordResult({
+        studentName: 'سجل محلي قديم',
+        category: 'placement',
+        activityTitle: 'اختبار قديم',
+        score: 7,
+        totalQuestions: 10,
+      });
+      expect(localStorage.getItem('english_spark_student_results_v1')).toBeTruthy();
+
+      vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+      vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon-key');
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue(new Response('[]', { status: 200 })),
+      );
+
+      const results = await studentResultsClient.getAllResults();
+      expect(results).toEqual([]);
+      expect(localStorage.getItem('english_spark_student_results_v1')).toBe('[]');
     });
 
     it('records a new quiz result and retrieves it', async () => {

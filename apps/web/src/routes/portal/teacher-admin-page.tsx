@@ -45,6 +45,7 @@ import { StudentsResultsPanel } from '../../components/teacher-admin/students-re
 import { AnnouncementsPanel } from '../../components/teacher-admin/announcements-panel';
 import {
   guestbookClient,
+  studentResultsClient,
   customLessonsClient,
   uploadMediaToSupabase,
   getMergedGrammarTopics,
@@ -63,6 +64,7 @@ import {
   loadTeacherOverview,
   renameLocalStudentRecords,
   type TeacherOverview,
+  type TeacherOverviewAttempt,
   type TeacherOverviewStudent,
 } from '../../data/api-client/teacher-overview-client';
 import {
@@ -525,6 +527,17 @@ export default function TeacherAdminPage() {
       deleted
         ? 'تم حذف سجل الطالبة من السحابة والجهاز 🗑️'
         : 'تعذّر حذف السجل من السحابة، حُذف محلياً فقط',
+    );
+  }
+
+  async function handleDeleteAttempt(attempt: TeacherOverviewAttempt) {
+    const resultId = attempt.id.replace(/^result:/, '');
+    const ok = await studentResultsClient.deleteResult(resultId);
+    await loadData();
+    showToast(
+      ok
+        ? 'تم حذف النتيجة من السجل العام 🗑️'
+        : 'تعذر حذف النتيجة، يرجى المحاولة لاحقاً',
     );
   }
 
@@ -1321,6 +1334,7 @@ export default function TeacherAdminPage() {
             onRefresh={loadData}
             onRename={handleRenameStudent}
             onDelete={handleDeleteStudent}
+            onDeleteAttempt={handleDeleteAttempt}
           />
         )}
 

@@ -790,6 +790,8 @@ export function deduplicateStudentResults(
 export const studentResultsClient = {
   async getAllResults(options?: { deduplicate?: boolean }): Promise<StudentQuizResultRecord[]> {
     const config = getSupabaseConfig();
+    const shouldDedupe = options?.deduplicate ?? true;
+    let cloudFetched = false;
     const cloudResults: StudentQuizResultRecord[] = [];
 
     if (config) {
@@ -804,6 +806,7 @@ export const studentResultsClient = {
           }
         );
         if (res.ok) {
+          cloudFetched = true;
           const rows = (await res.json()) as Array<{
             id: string | number;
             name: string;
@@ -834,40 +837,35 @@ export const studentResultsClient = {
           }
         }
       } catch {
-        // Fallback to local
+        // Fallback to local when offline
       }
     }
 
-    // Merge cloud results with local results, deduplicating by verificationCode or id
-    const localList = getLocalResults();
-    const map = new Map<string, StudentQuizResultRecord>();
-
-    // 1. Cloud results
-    for (const r of cloudResults) {
-      const key = r.verificationCode || r.id;
-      map.set(key, r);
-    }
-
-    // 2. Local results
-    for (const r of localList) {
-      const key = r.verificationCode || r.id;
-      if (!map.has(key)) {
-        map.set(key, r);
+    if (cloudFetched) {
+      const normalizedCloud = cloudResults
+        .map((r) => ({ ...r, percentage: clampPercentage(r.percentage) }))
+        .sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      try {
+        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(normalizedCloud));
+      } catch {
+        // ignore
       }
+      return shouldDedupe ? deduplicateStudentResults(normalizedCloud) : normalizedCloud;
     }
 
-    const merged = Array.from(map.values())
+    // Offline / local fallback
+    const localList = getLocalResults()
       .map((r) => ({ ...r, percentage: clampPercentage(r.percentage) }))
       .sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
+    const finalResults = shouldDedupe ? deduplicateStudentResults(localList) : localList;
 
-    const shouldDedupe = options?.deduplicate ?? true;
-    const finalResults = shouldDedupe ? deduplicateStudentResults(merged) : merged;
-
-    if (merged.length > 0) {
+    if (localList.length > 0) {
       try {
-        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(merged));
+        localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(localList));
       } catch {
         // ignore
       }

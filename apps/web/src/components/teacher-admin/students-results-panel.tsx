@@ -34,6 +34,7 @@ interface StudentsResultsPanelProps {
   onRefresh: () => Promise<void>;
   onRename: (studentKey: string, oldName: string, newName: string) => Promise<void>;
   onDelete: (student: TeacherOverviewStudent) => Promise<void>;
+  onDeleteAttempt?: (attempt: TeacherOverviewAttempt) => Promise<void>;
 }
 
 type LogFilter =
@@ -121,6 +122,7 @@ export function StudentsResultsPanel({
   onRefresh,
   onRename,
   onDelete,
+  onDeleteAttempt,
 }: StudentsResultsPanelProps) {
   const [studentSearch, setStudentSearch] = useState('');
   const [logSearch, setLogSearch] = useState('');
@@ -130,6 +132,8 @@ export function StudentsResultsPanel({
   const [nameDraft, setNameDraft] = useState('');
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmDeleteAttemptId, setConfirmDeleteAttemptId] = useState<string | null>(null);
+  const [busyAttemptId, setBusyAttemptId] = useState<string | null>(null);
 
   const visibleStudents = useMemo(() => {
     const base = overview.students.filter(
@@ -205,6 +209,17 @@ export function StudentsResultsPanel({
       if (expanded === student.studentKey) setExpanded(null);
     } finally {
       setBusyKey(null);
+    }
+  };
+
+  const removeAttempt = async (attempt: TeacherOverviewAttempt) => {
+    if (!onDeleteAttempt) return;
+    setBusyAttemptId(attempt.id);
+    try {
+      await onDeleteAttempt(attempt);
+      setConfirmDeleteAttemptId(null);
+    } finally {
+      setBusyAttemptId(null);
     }
   };
 
@@ -590,24 +605,27 @@ export function StudentsResultsPanel({
                 <th className="p-3">النسبة</th>
                 <th className="p-3">التقدير</th>
                 <th className="p-3">التاريخ</th>
+                {onDeleteAttempt ? <th className="p-3 text-center">إجراءات</th> : null}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading && overview.attempts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-400">
+                  <td colSpan={onDeleteAttempt ? 9 : 8} className="p-8 text-center text-slate-400">
                     جاري تحميل النتائج...
                   </td>
                 </tr>
               ) : visibleAttempts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-400">
+                  <td colSpan={onDeleteAttempt ? 9 : 8} className="p-8 text-center text-slate-400">
                     لا توجد نتائج مطابقة حتى الآن
                   </td>
                 </tr>
               ) : (
                 visibleAttempts.map((attempt) => {
                   const percentage = clampPercent(attempt.percentage);
+                  const isConfirmingAttempt = confirmDeleteAttemptId === attempt.id;
+                  const isBusyAttempt = busyAttemptId === attempt.id;
                   return (
                     <tr key={attempt.id} className="hover:bg-slate-50">
                       <td className="p-3 font-black text-slate-900">
@@ -640,6 +658,47 @@ export function StudentsResultsPanel({
                       <td className="p-3 text-xs text-slate-400">
                         {formatDate(attempt.createdAt)}
                       </td>
+                      {onDeleteAttempt ? (
+                        <td className="p-3 text-center">
+                          {attempt.source === 'result' ? (
+                            isConfirmingAttempt ? (
+                              <div className="flex items-center justify-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => void removeAttempt(attempt)}
+                                  disabled={isBusyAttempt}
+                                  className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-black text-white transition hover:bg-rose-700 disabled:opacity-50"
+                                >
+                                  تأكيد الحذف
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteAttemptId(null)}
+                                  disabled={isBusyAttempt}
+                                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:bg-slate-50"
+                                >
+                                  إلغاء
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteAttemptId(attempt.id)}
+                                disabled={isBusyAttempt}
+                                title="حذف النتيجة"
+                                aria-label="حذف النتيجة"
+                                className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-xl p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                              >
+                                <Trash2 className="h-4 w-4 shrink-0" />
+                              </button>
+                            )
+                          ) : (
+                            <span className="text-[11px] font-semibold text-slate-400">
+                              من ملف الطالبة
+                            </span>
+                          )}
+                        </td>
+                      ) : null}
                     </tr>
                   );
                 })

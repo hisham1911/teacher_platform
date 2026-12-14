@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildTeacherOverview } from './teacher-overview-client';
-import type { ProgressSnapshot } from './student-progress-client';
+import {
+  deleteCloudProgressSnapshot,
+  type ProgressSnapshot,
+} from './student-progress-client';
 import type { StudentQuizResultRecord } from './guestbook-client';
 import type { CatalogTotals } from '../../features/progress/learning-progress';
 
@@ -122,5 +125,71 @@ describe('teacher-overview-client (buildTeacherOverview)', () => {
     // Legacy unmatched result remains visible in general log
     expect(overview.attempts.some((a) => a.studentName === 'زائرة سابقة')).toBe(true);
     expect(overview.stats.totalPoints).toBe(150);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('deletes matching __student_result__ rows in Supabase when deleting a student snapshot', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon-key');
+
+    const calls: Array<{ url: string; method: string }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = (init?.method ?? 'GET').toUpperCase();
+        calls.push({ url, method });
+
+        if (method === 'GET' && url.includes('topic_slug=eq.__student_result__')) {
+          return new Response(
+            JSON.stringify([
+              {
+                id: 11,
+                name: 'ريم فهد',
+                message: JSON.stringify({
+                  studentKey: 'ESP-DDCL-XT55',
+                  studentName: 'ريم فهد',
+                }),
+              },
+              {
+                id: 12,
+                name: 'ريم فهد',
+                message: JSON.stringify({
+                  studentName: 'ريم فهد',
+                }),
+              },
+              {
+                id: 13,
+                name: 'طالبة أخرى',
+                message: JSON.stringify({
+                  studentKey: 'ESP-OTHER-9999',
+                  studentName: 'طالبة أخرى',
+                }),
+              },
+            ]),
+            { status: 200 },
+          );
+        }
+        return new Response('[]', { status: 200 });
+      }),
+    );
+
+    const ok = await deleteCloudProgressSnapshot('ESP-DDCL-XT55');
+    expect(ok).toBe(true);
+
+    const deleteCalls = calls.filter((c) => c.method === 'DELETE');
+    expect(
+      deleteCalls.some((c) => c.url.includes('student_progress?student_key=eq.ESP-DDCL-XT55')),
+    ).toBe(true);
+    // Row 11 matches studentKey; Row 13 belongs to another student
+    const resultsDelete = deleteCalls.find((c) => c.url.includes('id=in.'));
+    expect(resultsDelete).toBeDefined();
+    expect(resultsDelete?.url).toContain('11');
+    expect(resultsDelete?.url).not.toContain('13');
   });
 });
