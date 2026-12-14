@@ -38,6 +38,7 @@ describe('ActivityAchievementCard', () => {
     expect(printableCard).toHaveAttribute('dir', 'rtl');
 
     const card = within(printableCard as HTMLElement);
+    expect(card.getByRole('img', { name: 'English Spark Official Logo' })).toBeInTheDocument();
     expect(card.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
     expect(card.getByText('ريم فهد')).toBeInTheDocument();
     expect(card.getByText(/الصف الثاني متوسط/)).toBeInTheDocument();
