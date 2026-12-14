@@ -11,12 +11,11 @@ import {
   Sparkles,
   ArrowLeft,
   XCircle,
-  Trophy,
-  Award,
   UserRound,
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
+import { ActivityAchievementCard } from '../../components/portal/activity-achievement-card';
 import {
   getMergedWritingPrompts,
   studentResultsClient,
@@ -124,13 +123,12 @@ export default function WritingActivityPage() {
     if (!prompt) return;
     const identity =
       getStudentIdentity() ?? saveStudentIdentity({ name: studentName.trim(), grade: studentGrade });
-    const score = outcome.percentage === 100 ? 1 : 0;
     const recorded = recordActivityCompletion({
       axis: 'writing',
       activitySlug: prompt.slug,
       activityTitle: prompt.titleAr,
-      score,
-      total: 1,
+      score: outcome.percentage,
+      total: 100,
       percentage: outcome.percentage,
       points: outcome.points,
       studentName: identity.name,
@@ -508,44 +506,20 @@ export default function WritingActivityPage() {
               </form>
             )}
 
-            {recordedReward && (
-              <div className="rounded-2xl sm:rounded-3xl border border-violet-200 bg-gradient-to-l from-violet-50/90 via-white to-amber-50/70 p-4 sm:p-5 shadow-xs">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-700 text-white">
-                      <Trophy className="h-5 w-5 shrink-0" />
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-black text-violet-900">
-                          تم تسجيل تدريب الكتابة في ملفكِ
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-900">
-                          <Award className="h-3 w-3 shrink-0" />
-                          <span>
-                            {recordedReward.attemptMedal === 'gold'
-                              ? 'وسام ذهبي'
-                              : recordedReward.attemptMedal === 'silver'
-                                ? 'وسام فضي'
-                                : 'وسام الاجتهاد'}
-                          </span>
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs font-semibold text-slate-600">
-                        أُضيف <span className="font-black text-amber-800">+{recordedReward.attemptPoints} نقطة</span> إلى
-                        رصيدكِ في محور الكتابة.
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    to="/profile"
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-4 text-xs font-black text-white hover:bg-violet-800"
-                  >
-                    <span>عرض ملفي</span>
-                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                  </Link>
-                </div>
-              </div>
+            {writingOutcome && recordedReward && (
+              <ActivityAchievementCard
+                studentName={recordedReward.record.studentName}
+                studentGrade={getStudentIdentity()?.grade}
+                activityTitle={prompt.titleAr}
+                axis="writing"
+                score={writingOutcome.percentage}
+                total={100}
+                percentage={writingOutcome.percentage}
+                points={recordedReward.attemptPoints}
+                medal={recordedReward.attemptMedal}
+                completedAt={recordedReward.record.completedAt}
+                previousBest={recordedReward.previousBest}
+              />
             )}
 
             {/* Model Answer Box */}

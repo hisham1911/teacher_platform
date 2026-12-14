@@ -3,8 +3,7 @@
  * automatically records English Spark points, medals, and streak to the student profile.
  */
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
-import { Award, ArrowLeft, Sparkles, Star, Trophy, UserRound } from 'lucide-react';
+import { Sparkles, Star, UserRound } from 'lucide-react';
 import {
   recordActivityCompletion,
   type RecordedActivityCompletion,
@@ -17,10 +16,8 @@ import {
   STUDENT_GRADE_OPTIONS,
 } from '../../data/api-client/student-identity-client';
 import type { QuizQuestion } from '../../data/content/types';
-import {
-  computeSkillActivityPoints,
-  type ActivityMedal,
-} from '../../features/progress/spark-points';
+import { computeSkillActivityPoints } from '../../features/progress/spark-points';
+import { ActivityAchievementCard } from './activity-achievement-card';
 import { InlineQuiz, type QuizCompletionResult } from './inline-quiz';
 
 export type SkillQuizAxis = 'grammar' | 'reading' | 'listening';
@@ -30,34 +27,6 @@ interface ActivityQuizTrackerProps {
   activityTitle: string;
   axis: SkillQuizAxis;
   questions: QuizQuestion[];
-}
-
-const axisLabels: Record<SkillQuizAxis, string> = {
-  grammar: 'القواعد Grammar',
-  reading: 'القراءة Reading',
-  listening: 'الاستماع Listening',
-};
-
-function medalMeta(medal: ActivityMedal) {
-  if (medal === 'gold') {
-    return {
-      label: 'وسام ذهبي',
-      badgeClass: 'border-amber-300 bg-amber-100 text-amber-900',
-      message: 'إتقان رائع! أُضيفت نقاطكِ ووسامكِ الذهبي إلى ملفكِ.',
-    };
-  }
-  if (medal === 'silver') {
-    return {
-      label: 'وسام فضي',
-      badgeClass: 'border-slate-300 bg-slate-100 text-slate-800',
-      message: 'أداء مميز! أُضيفت نقاطكِ ووسامكِ الفضي إلى ملفكِ.',
-    };
-  }
-  return {
-    label: 'وسام الاجتهاد',
-    badgeClass: 'border-orange-300 bg-orange-100 text-orange-900',
-    message: 'خطوة طيبة! يمكنكِ المحاولة مجدداً لرفع نقاطكِ.',
-  };
 }
 
 export function ActivityQuizTracker({
@@ -138,8 +107,6 @@ export function ActivityQuizTracker({
     setNameError(null);
   };
 
-  const medalInfo = recorded ? medalMeta(recorded.attemptMedal) : null;
-
   return (
     <div className="space-y-4">
       <InlineQuiz
@@ -215,49 +182,20 @@ export function ActivityQuizTracker({
         </form>
       )}
 
-      {completion && recorded && medalInfo && (
-        <div
-          className="rounded-3xl border border-violet-200 bg-gradient-to-l from-violet-50/90 via-white to-amber-50/70 p-4 shadow-sm sm:p-5"
-          dir="rtl"
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white shadow-sm">
-                <Trophy className="h-5 w-5 shrink-0" />
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-black text-violet-900">
-                    تم تسجيل الإنجاز في {axisLabels[axis]}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-black ${medalInfo.badgeClass}`}
-                  >
-                    <Award className="h-3 w-3 shrink-0" />
-                    <span>{medalInfo.label}</span>
-                  </span>
-                </div>
-                <p className="mt-1 text-xs font-semibold text-slate-600">
-                  {medalInfo.message}{' '}
-                  <span className="font-black text-amber-800">+{recorded.attemptPoints} نقطة</span>
-                  {recorded.previousBest && (
-                    <span className="text-slate-500">
-                      {' '}
-                      (أفضل نتيجة محفوظة لكِ في هذا النشاط: {recorded.previousBest.percentage}%)
-                    </span>
-                  )}
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/profile"
-              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-4 text-xs font-black text-white shadow-xs transition hover:bg-violet-800"
-            >
-              <span>عرض ملفي</span>
-              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-            </Link>
-          </div>
-        </div>
+      {completion && recorded && (
+        <ActivityAchievementCard
+          studentName={recorded.record.studentName}
+          studentGrade={getStudentIdentity()?.grade}
+          activityTitle={activityTitle}
+          axis={axis}
+          score={completion.score}
+          total={completion.total}
+          percentage={completion.percentage}
+          points={recorded.attemptPoints}
+          medal={recorded.attemptMedal}
+          completedAt={recorded.record.completedAt}
+          previousBest={recorded.previousBest}
+        />
       )}
     </div>
   );

@@ -43,8 +43,18 @@ describe('ActivityQuizTracker', () => {
     fireEvent.click(screen.getByRole('button', { name: /عرض النتيجة النهائية/i }));
 
     expect(screen.getByText(/تم تسجيل الإنجاز في القواعد Grammar/i)).toBeInTheDocument();
+    expect(screen.getByText(/بطاقة إنجاز وتميّز/i)).toBeInTheDocument();
+    expect(screen.getByText('ليان محمد')).toBeInTheDocument();
+    expect(screen.getAllByText('1 / 1').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText(/وسام ذهبي/i)).toBeInTheDocument();
     expect(screen.getByText(/\+100 نقطة/)).toBeInTheDocument();
+    expect(screen.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /طباعة البطاقة/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /مشاركة عبر واتساب/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://wa.me/?text='),
+    );
 
     const rewards = getRewardsByStudent(identity.name, identity.studentKey);
     expect(rewards).toHaveLength(1);
@@ -75,6 +85,10 @@ describe('ActivityQuizTracker', () => {
     fireEvent.click(screen.getByRole('button', { name: /حفظ النقاط في ملفي/i }));
 
     expect(screen.getByText(/تم تسجيل الإنجاز في القراءة Reading/i)).toBeInTheDocument();
+    expect(screen.getByText(/بطاقة إنجاز وتميّز/i)).toBeInTheDocument();
+    expect(screen.getByText('جود القحطاني')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /طباعة البطاقة/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /مشاركة عبر واتساب/i })).toBeInTheDocument();
     const rewards = getRewardsByStudent('جود القحطاني');
     expect(rewards).toHaveLength(1);
     expect(rewards[0]?.axis).toBe('reading');

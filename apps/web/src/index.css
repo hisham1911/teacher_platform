@@ -464,3 +464,28 @@
     transform: none !important;
   }
 }
+
+/* ─── عزل طباعة بطاقة الإنجاز وكشف النتائج ─── */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #spark-achievement-card-print,
+  #spark-achievement-card-print *,
+  #teacher-results-print,
+  #teacher-results-print * {
+    visibility: visible !important;
+  }
+
+  #spark-achievement-card-print,
+  #teacher-results-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
