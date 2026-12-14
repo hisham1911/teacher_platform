@@ -8,10 +8,12 @@ import {
 import type { ActivityRewardRecord } from './activity-rewards-client';
 import { getSupabaseConfig, type StudentQuizResultRecord } from './guestbook-client';
 import {
+  clearStudentIdentity,
   DEFAULT_STUDENT_GRADE,
   getStudentIdentity,
   normalizeStudentName,
   REWARDS_UPDATED_EVENT,
+  saveStudentIdentity,
   type StudentIdentity,
 } from './student-identity-client';
 
@@ -266,7 +268,228 @@ function normalizeSnapshotRow(
   };
 }
 
+function deduplicateSnapshots(rows: ProgressSnapshot[]): ProgressSnapshot[] {
+  const map = new Map<string, ProgressSnapshot>();
+  for (const row of rows) {
+    const existing = map.get(row.studentKey);
+    if (!existing) {
+      map.set(row.studentKey, row);
+      continue;
+    }
+    const newer = timestamp(row.updatedAt) > timestamp(existing.updatedAt);
+    const newerRow = newer ? row : existing;
+    map.set(row.studentKey, {
+      ...newerRow,
+      rewards: mergeActivityRewards(existing.rewards, row.rewards),
+      results: mergeStudentResults(existing.results, row.results),
+      updatedAt: newerRow.updatedAt,
+      lastActiveAt:
+        timestamp(row.lastActiveAt) > timestamp(existing.lastActiveAt)
+          ? row.lastActiveAt
+          : existing.lastActiveAt,
+      name: newerRow.name || existing.name,
+      grade: newerRow.grade || existing.grade,
+      pin: newerRow.pin || existing.pin,
+    });
+  }
+  return Array.from(map.values());
+}
+
 let schemaAvailable: boolean | null = null;
+
+async function fetchTableRows(): Promise<ProgressSnapshot[]> {
+  const config = getSupabaseConfig();
+  if (!config || schemaAvailable === false) return [];
+  try {
+    const res = await fetch(
+      `${config.url}/rest/v1/student_progress?select=*&order=updated_at.desc&limit=500`,
+      {
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${config.anonKey}`,
+        },
+      },
+    );
+    if (!res.ok) {
+      schemaAvailable = false;
+      return [];
+    }
+    schemaAvailable = true;
+    const rows = (await res.json()) as Array<Partial<CloudProgressRow>>;
+    return rows
+      .map((row) => normalizeSnapshotRow(row))
+      .filter((row): row is ProgressSnapshot => Boolean(row));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchFallbackRows(): Promise<ProgressSnapshot[]> {
+  const config = getSupabaseConfig();
+  if (!config) return [];
+  try {
+    const res = await fetch(
+      `${config.url}/rest/v1/guestbook_entries?select=id,name,role,message,created_at&topic_slug=eq.__student_progress__&order=created_at.desc&limit=500`,
+      {
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${config.anonKey}`,
+        },
+      },
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<{
+      id: string | number;
+      name: string;
+      role: string;
+      message: string;
+      created_at: string;
+    }>;
+    const snapshots: ProgressSnapshot[] = [];
+    for (const row of rows) {
+      try {
+        const parsed = JSON.parse(row.message) as Partial<ProgressSnapshot>;
+        if (!parsed.studentKey) continue;
+        snapshots.push({
+          studentKey: parsed.studentKey,
+          name: parsed.name || row.name,
+          grade: parsed.grade || row.role || DEFAULT_STUDENT_GRADE,
+          pin: parsed.pin || '',
+          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : [],
+          results: Array.isArray(parsed.results) ? parsed.results : [],
+          points: Number(parsed.points ?? 0),
+          lessons: Number(parsed.lessons ?? 0),
+          goldMedals: Number(parsed.goldMedals ?? 0),
+          silverMedals: Number(parsed.silverMedals ?? 0),
+          lastActiveAt: parsed.lastActiveAt || row.created_at,
+          updatedAt: parsed.updatedAt || row.created_at,
+        });
+      } catch {
+        // Ignore invalid JSON
+      }
+    }
+    return snapshots;
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchCloudProgressSnapshots(): Promise<ProgressSnapshot[]> {
+  const [tableRows, fallbackRows] = await Promise.all([
+    fetchTableRows(),
+    fetchFallbackRows(),
+  ]);
+  return deduplicateSnapshots([...tableRows, ...fallbackRows]);
+}
+
+export function getLocalProgressSnapshots(): ProgressSnapshot[] {
+  const rewards = readLocalActivityRewards();
+  const results = readLocalStudentResults();
+  const identity = getStudentIdentity();
+
+  const keyByName = new Map<string, string>();
+  if (identity?.studentKey && !identity.studentKey.startsWith('local:')) {
+    keyByName.set(normalizeStudentName(identity.name), identity.studentKey);
+  }
+  for (const reward of rewards) {
+    if (reward.studentKey && !reward.studentKey.startsWith('local:')) {
+      keyByName.set(normalizeStudentName(reward.studentName), reward.studentKey);
+    }
+  }
+  for (const result of results) {
+    if (result.studentKey && !result.studentKey.startsWith('local:')) {
+      keyByName.set(normalizeStudentName(result.studentName), result.studentKey);
+    }
+  }
+
+  const groups = new Map<
+    string,
+    {
+      name: string;
+      grade: string;
+      studentKey: string;
+      rewards: ActivityRewardRecord[];
+      results: StudentQuizResultRecord[];
+    }
+  >();
+
+  const ensureGroup = (
+    name: string,
+    grade: string,
+    studentKey?: string,
+  ): {
+    name: string;
+    grade: string;
+    studentKey: string;
+    rewards: ActivityRewardRecord[];
+    results: StudentQuizResultRecord[];
+  } | null => {
+    const cleanName = name.trim();
+    if (!cleanName) return null;
+    const normalized = normalizeStudentName(cleanName);
+    const cleanKey =
+      (studentKey?.trim() && !studentKey.startsWith('local:')
+        ? studentKey.trim()
+        : undefined) ?? keyByName.get(normalized);
+    if (!cleanKey) return null;
+
+    const existing = groups.get(cleanKey);
+    if (existing) {
+      if (grade && existing.grade === DEFAULT_STUDENT_GRADE) {
+        existing.grade = grade;
+      }
+      return existing;
+    }
+    const group = {
+      name: cleanName,
+      grade: grade || DEFAULT_STUDENT_GRADE,
+      studentKey: cleanKey,
+      rewards: [],
+      results: [],
+    };
+    groups.set(cleanKey, group);
+    return group;
+  };
+
+  if (identity) {
+    ensureGroup(identity.name, identity.grade, identity.studentKey);
+  }
+  for (const reward of rewards) {
+    const isIdentityReward =
+      !reward.studentKey &&
+      Boolean(identity) &&
+      normalizeStudentName(identity!.name) === normalizeStudentName(reward.studentName);
+    const group = ensureGroup(
+      reward.studentName,
+      identity && isIdentityReward ? identity.grade : DEFAULT_STUDENT_GRADE,
+      reward.studentKey ?? (isIdentityReward ? identity!.studentKey : undefined),
+    );
+    group?.rewards.push(reward);
+  }
+  for (const result of results) {
+    const group = ensureGroup(
+      result.studentName,
+      result.studentGrade || DEFAULT_STUDENT_GRADE,
+      result.studentKey,
+    );
+    group?.results.push(result);
+  }
+
+  return Array.from(groups.values()).map((group) =>
+    computeProgressSnapshot(
+      {
+        name: group.name,
+        grade: group.grade,
+        studentKey: group.studentKey,
+        pin: '',
+        createdAt: '',
+        updatedAt: '',
+      },
+      group.rewards,
+      group.results,
+    ),
+  );
+}
 
 async function fetchCloudRow(studentKey: string): Promise<ProgressSnapshot | null> {
   const config = getSupabaseConfig();
@@ -541,4 +764,201 @@ export async function hydrateLocalProgressFromCloud(
     window.dispatchEvent(new Event(PROGRESS_SYNC_EVENT));
   }
   return merged;
+}
+
+async function findFallbackProgressRow(
+  studentKey: string,
+): Promise<{ id: string; message: string } | null> {
+  const config = getSupabaseConfig();
+  if (!config) return null;
+  try {
+    const res = await fetch(
+      `${config.url}/rest/v1/guestbook_entries?select=id,message&topic_slug=eq.__student_progress__&order=created_at.desc&limit=500`,
+      {
+        headers: {
+          apikey: config.anonKey,
+          Authorization: `Bearer ${config.anonKey}`,
+        },
+      },
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ id: string | number; message: string }>;
+    for (const row of rows) {
+      try {
+        const parsed = JSON.parse(row.message) as { studentKey?: string };
+        if (parsed.studentKey === studentKey) {
+          return { id: String(row.id), message: row.message };
+        }
+      } catch {
+        // Ignore malformed fallback row
+      }
+    }
+  } catch {
+    // Offline
+  }
+  return null;
+}
+
+export async function updateCloudStudentName(
+  studentKey: string,
+  name: string,
+): Promise<boolean> {
+  const cleanName = name.trim().replace(/\s+/g, ' ');
+  if (!cleanName) return false;
+
+  const identity = getStudentIdentity();
+  if (identity?.studentKey === studentKey) {
+    saveStudentIdentity({ name: cleanName }, { syncCloud: false });
+  }
+
+  const config = getSupabaseConfig();
+  if (!config) return identity?.studentKey === studentKey;
+
+  let updated = false;
+  if (schemaAvailable !== false) {
+    try {
+      const res = await fetch(
+        `${config.url}/rest/v1/student_progress?student_key=eq.${encodeURIComponent(studentKey)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: config.anonKey,
+            Authorization: `Bearer ${config.anonKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            display_name: cleanName,
+            updated_at: new Date().toISOString(),
+          }),
+        },
+      );
+      if (res.ok) {
+        schemaAvailable = true;
+        updated = true;
+      } else {
+        schemaAvailable = false;
+      }
+    } catch {
+      schemaAvailable = false;
+    }
+  }
+
+  const fallback = await findFallbackProgressRow(studentKey);
+  if (fallback) {
+    try {
+      const parsed = JSON.parse(fallback.message) as ProgressSnapshot;
+      const next: ProgressSnapshot = {
+        ...parsed,
+        name: cleanName,
+        updatedAt: new Date().toISOString(),
+      };
+      const res = await fetch(
+        `${config.url}/rest/v1/guestbook_entries?id=eq.${encodeURIComponent(fallback.id)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: config.anonKey,
+            Authorization: `Bearer ${config.anonKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ name: cleanName, message: JSON.stringify(next) }),
+        },
+      );
+      if (res.ok) updated = true;
+    } catch {
+      // Keep local update intact
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(PROGRESS_SYNC_EVENT));
+  }
+  return updated;
+}
+
+export async function deleteCloudProgressSnapshot(studentKey: string): Promise<boolean> {
+  const config = getSupabaseConfig();
+  const identity = getStudentIdentity();
+  const snapshots = await fetchCloudProgressSnapshots().catch(() => []);
+  const match =
+    snapshots.find((row) => row.studentKey === studentKey) ??
+    getLocalProgressSnapshots().find((row) => row.studentKey === studentKey);
+  let deleted = false;
+
+  if (config) {
+    if (schemaAvailable !== false) {
+      try {
+        const res = await fetch(
+          `${config.url}/rest/v1/student_progress?student_key=eq.${encodeURIComponent(studentKey)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              apikey: config.anonKey,
+              Authorization: `Bearer ${config.anonKey}`,
+            },
+          },
+        );
+        if (res.ok) {
+          schemaAvailable = true;
+          deleted = true;
+        } else {
+          schemaAvailable = false;
+        }
+      } catch {
+        schemaAvailable = false;
+      }
+    }
+
+    const fallback = await findFallbackProgressRow(studentKey);
+    if (fallback) {
+      try {
+        const res = await fetch(
+          `${config.url}/rest/v1/guestbook_entries?id=eq.${encodeURIComponent(fallback.id)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              apikey: config.anonKey,
+              Authorization: `Bearer ${config.anonKey}`,
+            },
+          },
+        );
+        if (res.ok) deleted = true;
+      } catch {
+        // Keep local cleanup
+      }
+    }
+  }
+
+  if (identity?.studentKey === studentKey) {
+    clearStudentIdentity();
+  }
+
+  const targetNames = new Set(
+    [match?.name, identity?.studentKey === studentKey ? identity.name : '']
+      .filter((value): value is string => Boolean(value))
+      .map((value) => normalizeStudentName(value)),
+  );
+
+  const belongsToDeletedStudent = (record: {
+    studentKey?: string;
+    studentName: string;
+  }) =>
+    record.studentKey
+      ? record.studentKey === studentKey
+      : targetNames.has(normalizeStudentName(record.studentName));
+
+  writeLocalActivityRewards(
+    readLocalActivityRewards().filter((reward) => !belongsToDeletedStudent(reward)),
+  );
+  writeLocalStudentResults(
+    readLocalStudentResults().filter(
+      (result) => result.studentKey !== studentKey && !belongsToDeletedStudent(result),
+    ),
+  );
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(PROGRESS_SYNC_EVENT));
+  }
+
+  return deleted || !config;
 }

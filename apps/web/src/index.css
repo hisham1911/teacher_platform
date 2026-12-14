@@ -413,3 +413,54 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ─── شريط الرسالة التحفيزية للمعلمة (RTL Marquee Ticker) ─── */
+@keyframes esp-marquee-rtl {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+.esp-marquee-container {
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 16px,
+    black calc(100% - 16px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 16px,
+    black calc(100% - 16px),
+    transparent
+  );
+}
+
+.animate-esp-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: esp-marquee-rtl 28s linear infinite;
+  will-change: transform;
+}
+
+.esp-marquee-container:hover .animate-esp-marquee,
+.esp-marquee-container:active .animate-esp-marquee,
+.esp-marquee-container:focus-within .animate-esp-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-esp-marquee {
+    animation: none !important;
+    transform: none !important;
+  }
+}

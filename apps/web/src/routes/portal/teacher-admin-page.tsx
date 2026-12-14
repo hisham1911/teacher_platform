@@ -20,12 +20,10 @@ import {
   Lightbulb,
   MessageSquareHeart,
   ChevronRight,
-  GraduationCap,
   Award,
   Plus,
   Edit3,
   FileSpreadsheet,
-  Printer,
   Check,
   Upload,
   Loader2,
@@ -36,14 +34,17 @@ import {
   ArrowUp,
   ArrowDown,
   Copy,
+  Megaphone,
+  Users,
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter, SaudiEmblemIcon } from '../../components/portal/portal-nav';
 import { PortalVideoPlayer } from '../../components/portal/portal-video-player';
 import { toEmbedVideoUrl } from '../../components/portal/video-utils';
+import { StudentsResultsPanel } from '../../components/teacher-admin/students-results-panel';
+import { AnnouncementsPanel } from '../../components/teacher-admin/announcements-panel';
 import {
   guestbookClient,
-  studentResultsClient,
   customLessonsClient,
   uploadMediaToSupabase,
   getMergedGrammarTopics,
@@ -51,7 +52,6 @@ import {
   getMergedListeningActivities,
   getMergedWritingPrompts,
   type GuestbookEntry,
-  type StudentQuizResultRecord,
   loginTeacher,
   logoutTeacher,
   isTeacherLoggedIn,
@@ -59,6 +59,17 @@ import {
   TEACHER_OFFICIAL_NAME,
   TEACHER_USERNAME,
 } from '../../data/api-client/guestbook-client';
+import {
+  loadTeacherOverview,
+  renameLocalStudentRecords,
+  type TeacherOverview,
+  type TeacherOverviewStudent,
+} from '../../data/api-client/teacher-overview-client';
+import {
+  deleteCloudProgressSnapshot,
+  updateCloudStudentName,
+} from '../../data/api-client/student-progress-client';
+import { getEnglishSparkCatalogTotals } from '../../features/progress/learning-progress';
 import {
   parseVoiceMessage,
 } from '../../data/content/national-journey-data';
@@ -101,28 +112,11 @@ function formatTimeAgo(dateString: string): string {
   }
 }
 
-function clampPercent(value: number | undefined): number {
-  return Math.min(100, Math.max(0, Math.round(value || 0)));
-}
-
-function getResultStatus(percentage: number): { label: string; badgeClass: string } {
-  if (percentage >= 85) {
-    return {
-      label: 'ممتاز · متقن 🌟',
-      badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    };
-  }
-  if (percentage >= 60) {
-    return {
-      label: 'جيد جداً · مجتاز ✓',
-      badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
-    };
-  }
-  return {
-    label: 'بحاجة لدعم ومراجعة',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
-  };
-}
+const EMPTY_OVERVIEW: TeacherOverview = {
+  students: [],
+  attempts: [],
+  stats: { studentsCount: 0, attemptsCount: 0, averageMastery: 0, totalPoints: 0 },
+};
 
 /**
  * مكون محرر بنك الأسئلة الموحد (يدعم نص السؤال + الملاحظة/الشرح التوضيحي Hint + الخيارات + التكرار وإعادة الترتيب)
@@ -384,7 +378,9 @@ export default function TeacherAdminPage() {
   const [loginError, setLoginError] = useState(false);
 
   // Main Dashboard Section Switcher
-  const [dashboardSection, setDashboardSection] = useState<'qna' | 'results' | 'lessons' | 'national'>('qna');
+  const [dashboardSection, setDashboardSection] = useState<
+    'qna' | 'results' | 'announcements' | 'lessons' | 'national'
+  >('qna');
 
   // Sub-skill Switcher inside CMS
   const [activeSkill, setActiveSkill] = useState<'grammar' | 'reading' | 'listening' | 'writing'>('grammar');
@@ -399,11 +395,8 @@ export default function TeacherAdminPage() {
   const [replyText, setReplyText] = useState('');
   const [submittingReply, setSubmittingReply] = useState(false);
 
-  // 2. Student Results Data
-  const [results, setResults] = useState<StudentQuizResultRecord[]>([]);
-  const [resultSearch, setResultSearch] = useState('');
-  const [resultCategoryFilter, setResultCategoryFilter] = useState<'all' | 'placement' | 'competition'>('all');
-  const [refreshingResults, setRefreshingResults] = useState(false);
+  // 2. Unified Student Overview & Results Data
+  const [overview, setOverview] = useState<TeacherOverview | null>(null);
 
   // 3. Multi-Skill Educational Content Data
   const [topicsList, setTopicsList] = useState<GrammarTopic[]>(() => getMergedGrammarTopics());
@@ -425,33 +418,33 @@ export default function TeacherAdminPage() {
     setIsAuthenticated(isTeacherLoggedIn());
   }, []);
 
-  const loadData = useCallback(() => {
-    setLoading(true);
-    Promise.all([
-      guestbookClient.getAllEntriesAcrossPlatform(),
-      studentResultsClient.getAllResults(),
-    ])
-      .then(([qnaData, resultsData]) => {
-        setEntries(qnaData);
-        setResults(resultsData);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
+  const showToast = useCallback((msg: string) => {
+    setFeedbackNotice(msg);
+    window.setTimeout(() => {
+      setFeedbackNotice(null);
+    }, 4500);
   }, []);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [qnaData, teacherOverview] = await Promise.all([
+        guestbookClient.getAllEntriesAcrossPlatform(),
+        loadTeacherOverview(),
+      ]);
+      setEntries(qnaData);
+      setOverview(teacherOverview);
+    } catch {
+      showToast('تعذر تحميل البيانات، يرجى المحاولة لاحقاً');
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    loadData();
+    void loadData();
   }, [isAuthenticated, loadData]);
-
-  function showToast(msg: string) {
-    setFeedbackNotice(msg);
-    setTimeout(() => {
-      setFeedbackNotice(null);
-    }, 4500);
-  }
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -510,60 +503,29 @@ export default function TeacherAdminPage() {
     }
   }
 
-  async function handleRefreshResults() {
-    setRefreshingResults(true);
-    try {
-      const fresh = await studentResultsClient.getAllResults();
-      setResults(fresh);
-      showToast('تم تحديث قائمة النتائج بنجاح! 🔄');
-    } catch {
-      showToast('تعذر تحديث النتائج، يرجى المحاولة لاحقاً');
-    } finally {
-      setRefreshingResults(false);
-    }
+  async function handleRenameStudent(
+    studentKey: string,
+    oldName: string,
+    newName: string,
+  ) {
+    renameLocalStudentRecords(studentKey, oldName, newName);
+    const updated = await updateCloudStudentName(studentKey, newName);
+    await loadData();
+    showToast(
+      updated
+        ? 'تم تحديث اسم الطالبة في السحابة ✅'
+        : 'تم تحديث الاسم محلياً، وسيُرفع عند عودة الاتصال',
+    );
   }
 
-  function handleExportResultsCsv() {
-    const headers = [
-      'اسم الطالبة',
-      'التفاصيل / الرصيد',
-      'النشاط / الاختبار',
-      'الدرجة',
-      'الدرجة الكلية',
-      'النسبة المئوية',
-      'التقدير والحالة',
-      'التاريخ',
-    ];
-    const rows = results.map((r) => [
-      `"${r.studentName}"`,
-      `"${r.studentGrade || '—'}"`,
-      `"${r.activityTitle}"`,
-      r.score,
-      r.totalQuestions,
-      `"${clampPercent(r.percentage)}%"`,
-      `"${getResultStatus(clampPercent(r.percentage)).label}"`,
-      `"${new Date(r.createdAt).toLocaleDateString('ar-SA')}"`,
-    ]);
-    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `student_results_${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('تم تصدير كشف الدرجات بصيغة Excel (CSV) بنجاح! 📊');
-  }
-
-  async function handleDeleteResult(id: string) {
-    if (!window.confirm('هل أنتِ متأكدة من حذف هذه النتيجة نهائياً من السجل؟')) return;
-    const ok = await studentResultsClient.deleteResult(id);
-    if (ok) {
-      setResults((prev) => prev.filter((r) => r.id !== id));
-      showToast('تم حذف النتيجة من السجل بنجاح! 🗑️');
-    }
+  async function handleDeleteStudent(student: TeacherOverviewStudent) {
+    const deleted = await deleteCloudProgressSnapshot(student.studentKey);
+    await loadData();
+    showToast(
+      deleted
+        ? 'تم حذف سجل الطالبة من السحابة والجهاز 🗑️'
+        : 'تعذّر حذف السجل من السحابة، حُذف محلياً فقط',
+    );
   }
 
   function handleExportNationalCsv() {
@@ -827,42 +789,10 @@ export default function TeacherAdminPage() {
     });
   }, [entries, activeTab, selectedTopic, searchQuery]);
 
-  const filteredResults = useMemo(() => {
-    let list = results;
-    if (resultCategoryFilter === 'placement') {
-      list = list.filter((r) => r.category === 'placement');
-    } else if (resultCategoryFilter === 'competition') {
-      list = list.filter((r) => r.category === 'million' || r.category === 'speed');
-    }
-
-    if (!resultSearch.trim()) return list;
-    const q = resultSearch.toLowerCase();
-    return list.filter(
-      (r) =>
-        r.studentName.toLowerCase().includes(q) ||
-        r.studentGrade.toLowerCase().includes(q) ||
-        r.activityTitle.toLowerCase().includes(q)
-    );
-  }, [results, resultSearch, resultCategoryFilter]);
-
-  const resultStats = useMemo(() => {
-    if (results.length === 0) {
-      return { totalAttempts: 0, avgPercentage: 0, passedCount: 0, needsSupportCount: 0, highestScore: 0 };
-    }
-    const totalPercentage = results.reduce((acc, r) => acc + clampPercent(r.percentage), 0);
-    const avgPercentage = Math.round(totalPercentage / results.length);
-    const passedCount = results.filter((r) => clampPercent(r.percentage) >= 60).length;
-    const needsSupportCount = results.filter((r) => clampPercent(r.percentage) < 60).length;
-    const highestScore = Math.max(...results.map((r) => clampPercent(r.percentage)));
-    const totalAttempts = results.reduce((acc, r) => acc + (r.attemptsCount || 1), 0);
-    return {
-      totalAttempts,
-      avgPercentage,
-      passedCount,
-      needsSupportCount,
-      highestScore,
-    };
-  }, [results]);
+  const totalActivities = useMemo(() => {
+    const totals = getEnglishSparkCatalogTotals();
+    return Object.values(totals).reduce((sum, count) => sum + count, 0);
+  }, []);
 
   const stats = useMemo(() => {
     const questionEntries = entries.filter(
@@ -876,9 +806,9 @@ export default function TeacherAdminPage() {
       pending,
       answered,
       guestbookCount,
-      resultsCount: results.length,
+      studentsCount: overview?.stats.studentsCount ?? 0,
     };
-  }, [entries, results]);
+  }, [entries, overview]);
 
   // LOGIN SCREEN (Strictly matches vitest tests)
   if (!isAuthenticated) {
@@ -1003,6 +933,16 @@ export default function TeacherAdminPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-50"
+                title="جلب أحدث الرسائل وسجلات الطالبات"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 text-violet-600 ${loading ? 'animate-spin' : ''}`} />
+                <span>تحديث البيانات</span>
+              </button>
               <Link
                 to="/grammar"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs"
@@ -1022,7 +962,7 @@ export default function TeacherAdminPage() {
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 border-t border-slate-100 pt-5">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4 border-t border-slate-100 pt-5">
             <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-violet-700">إجمالي الأسئلة</span>
@@ -1058,11 +998,20 @@ export default function TeacherAdminPage() {
               <p className="mt-2 text-2xl font-black text-rose-950">{stats.guestbookCount}</p>
               <span className="text-[10px] text-slate-400">رسائل وصلت داعمة</span>
             </div>
+
+            <div className="col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:col-span-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-indigo-700">الطالبات المسجلات</span>
+                <Users className="h-4 w-4 text-indigo-600" />
+              </div>
+              <p className="mt-2 text-2xl font-black text-indigo-950">{stats.studentsCount}</p>
+              <span className="text-[10px] text-slate-400">ملفات وتقدّم الطالبات</span>
+            </div>
           </div>
         </section>
 
-        {/* Main 4 Section Tabs */}
-        <section className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs lg:grid-cols-4 sm:gap-2.5">
+        {/* Main 5 Section Tabs */}
+        <section className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs lg:grid-cols-5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => setDashboardSection('qna')}
@@ -1072,8 +1021,34 @@ export default function TeacherAdminPage() {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <MessageCircleQuestion className="h-4 w-4" />
+            <MessageCircleQuestion className="h-4 w-4 shrink-0" />
             <span>استفسارات الدروس وسجل الزوار ({entries.length - nationalEntries.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDashboardSection('results')}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+              dashboardSection === 'results'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Users className="h-4 w-4 shrink-0" />
+            <span>الطالبات والتقدّم والنتائج ({overview?.stats.studentsCount ?? 0})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDashboardSection('announcements')}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+              dashboardSection === 'announcements'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Megaphone className="h-4 w-4 shrink-0" />
+            <span>الرسالة التحفيزية</span>
           </button>
 
           <button
@@ -1086,34 +1061,21 @@ export default function TeacherAdminPage() {
             }`}
           >
             <SaudiEmblemIcon
-              className={`h-4 w-4 ${dashboardSection === 'national' ? 'text-amber-300' : 'text-emerald-700'}`}
+              className={`h-4 w-4 shrink-0 ${dashboardSection === 'national' ? 'text-amber-300' : 'text-emerald-700'}`}
             />
             <span>وطن وقيادة · أصوات الوطن ({nationalEntries.length})</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setDashboardSection('results')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
-              dashboardSection === 'results'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <GraduationCap className="h-4 w-4" />
-            <span>سجل درجات الطالبات والشهادات ({results.length})</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setDashboardSection('lessons')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+            className={`col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition lg:col-span-1 ${
               dashboardSection === 'lessons'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <BookOpen className="h-4 w-4" />
+            <BookOpen className="h-4 w-4 shrink-0" />
             <span>إدارة المحتوى التعليمي والدروس ({topicsList.length + passagesList.length + listeningList.length + writingList.length})</span>
           </button>
         </section>
@@ -1348,194 +1310,25 @@ export default function TeacherAdminPage() {
         )}
 
         {/* =============================================================== */}
-        {/* SECTION 2: STUDENT RESULTS & EXCEL EXPORT                       */}
+        {/* SECTION 2: UNIFIED STUDENTS PROGRESS & RESULTS                  */}
         {/* =============================================================== */}
         {dashboardSection === 'results' && (
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-lg font-black text-slate-950">سجل درجات الطالبات والشهادات</h2>
-                <p className="text-xs font-semibold text-slate-500">
-                  توثيق تلقائي لنتائج اختبارات تحديد المستوى والمسابقات مع إمكانية التصفية والتصدير لملف Excel.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleRefreshResults}
-                  disabled={refreshingResults}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60 transition cursor-pointer"
-                  title="تحديث النتائج سحابياً"
-                >
-                  <RefreshCw className={`h-4 w-4 ${refreshingResults ? 'animate-spin text-indigo-600' : ''}`} />
-                  <span>تحديث القائمة 🔄</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportResultsCsv}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-black text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
-                >
-                  <FileSpreadsheet className="h-4 w-4" />
-                  <span>تصدير لملف Excel (CSV)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <Printer className="h-4 w-4" />
-                  <span>طباعة الكشف</span>
-                </button>
-              </div>
-            </div>
+          <StudentsResultsPanel
+            overview={overview ?? EMPTY_OVERVIEW}
+            loading={loading}
+            totalActivities={totalActivities}
+            notify={showToast}
+            onRefresh={loadData}
+            onRename={handleRenameStudent}
+            onDelete={handleDeleteStudent}
+          />
+        )}
 
-            {/* Top Results Metrics Cards (4 Analytical Pillars) */}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-                <span className="block text-xs font-bold text-indigo-800">إجمالي المحاولات والاختبارات</span>
-                <p className="mt-1 text-2xl font-black text-indigo-950">{resultStats.totalAttempts}</p>
-                <span className="text-[10px] text-slate-500">عبر جميع الأقسام والمسابقات</span>
-              </div>
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
-                <span className="block text-xs font-bold text-emerald-800">متوسط نسبة الإتقان</span>
-                <p className="mt-1 text-2xl font-black text-emerald-950">{resultStats.avgPercentage}%</p>
-                <span className="text-[10px] text-slate-500">متوسط درجات الطالبات</span>
-              </div>
-              <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
-                <span className="block text-xs font-bold text-sky-800">الطالبات المجتازات (≥ 60%)</span>
-                <p className="mt-1 text-2xl font-black text-sky-950">{resultStats.passedCount}</p>
-                <span className="text-[10px] text-slate-500">إتقان واجتياز ناجح</span>
-              </div>
-              <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-4">
-                <span className="block text-xs font-bold text-amber-800">بحاجة لدعم ومراجعة (&lt; 60%)</span>
-                <p className="mt-1 text-2xl font-black text-amber-950">{resultStats.needsSupportCount}</p>
-                <span className="text-[10px] text-slate-500">تتطلب خطة دعم ومتابعة</span>
-              </div>
-            </div>
-
-            {/* Filter and Search Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
-                <button
-                  type="button"
-                  onClick={() => setResultCategoryFilter('all')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-black transition cursor-pointer ${
-                    resultCategoryFilter === 'all'
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  الكل ({results.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResultCategoryFilter('placement')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-black transition cursor-pointer ${
-                    resultCategoryFilter === 'placement'
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  تحديد المستوى ({results.filter((r) => r.category === 'placement').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResultCategoryFilter('competition')}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-black transition cursor-pointer ${
-                    resultCategoryFilter === 'competition'
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  التحديات والمسابقات (
-                  {results.filter((r) => r.category === 'million' || r.category === 'speed').length})
-                </button>
-              </div>
-
-              <div className="relative max-w-sm w-full">
-                <input
-                  type="text"
-                  value={resultSearch}
-                  onChange={(e) => setResultSearch(e.target.value)}
-                  placeholder="ابحثي باسم الطالبة أو الصف..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs font-bold"
-                />
-                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs sm:text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-black">
-                    <th className="p-3">اسم الطالبة</th>
-                    <th className="p-3">التفاصيل / الرصيد</th>
-                    <th className="p-3">الاختبار / النشاط</th>
-                    <th className="p-3">الدرجة</th>
-                    <th className="p-3">النسبة</th>
-                    <th className="p-3">التقدير والحالة</th>
-                    <th className="p-3">التاريخ</th>
-                    <th className="p-3 text-center">إجراءات</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredResults.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="p-8 text-center text-slate-400">
-                        لا توجد نتائج مسجلة حتى الآن
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredResults.map((r) => {
-                      const status = getResultStatus(clampPercent(r.percentage));
-                      return (
-                        <tr key={r.id} className="hover:bg-slate-50">
-                          <td className="p-3 font-black text-slate-900">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span>{r.studentName}</span>
-                              {r.attemptsCount && r.attemptsCount > 1 ? (
-                                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-black text-violet-700">
-                                  {r.attemptsCount} محاولات
-                                </span>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td className="p-3 font-semibold text-slate-700">{r.studentGrade || '—'}</td>
-                          <td className="p-3 font-bold text-indigo-900">{r.activityTitle}</td>
-                          <td className="p-3 font-mono font-bold" dir="ltr">
-                            {r.score} / {r.totalQuestions}
-                          </td>
-                          <td className="p-3">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-black text-slate-800">
-                              {clampPercent(r.percentage)}%
-                            </span>
-                          </td>
-                          <td className="p-3">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-black ${status.badgeClass}`}
-                            >
-                              {status.label}
-                            </span>
-                          </td>
-                          <td className="p-3 text-xs text-slate-400">{formatTimeAgo(r.createdAt)}</td>
-                          <td className="p-3 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteResult(r.id)}
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                              title="حذف النتيجة من السجل"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+        {/* =============================================================== */}
+        {/* SECTION 3: MOTIVATIONAL PINNED MESSAGE                          */}
+        {/* =============================================================== */}
+        {dashboardSection === 'announcements' && (
+          <AnnouncementsPanel notify={showToast} />
         )}
 
         {/* =============================================================== */}

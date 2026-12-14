@@ -24,6 +24,7 @@ import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalFooter, PortalNav } from '../../components/portal/portal-nav';
 import { StudentBadgesGallery } from '../../components/portal/student-badges-gallery';
 import { StudentIdentityPanel } from '../../components/portal/student-identity-panel';
+import { TeacherPinnedMessageCard } from '../../components/portal/teacher-pinned-message-card';
 import type { ActivityRewardRecord } from '../../data/api-client/activity-rewards-client';
 import type { StudentIdentity } from '../../data/api-client/student-identity-client';
 import type { AxisProgress, OverallProgress } from '../../features/progress/learning-progress';
@@ -96,6 +97,10 @@ export default function StudentProfilePage() {
       <PortalNav />
 
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+        <div className="mb-4">
+          <TeacherPinnedMessageCard />
+        </div>
+
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-xs font-black text-violet-800 transition hover:text-violet-950"

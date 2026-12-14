@@ -275,7 +275,11 @@ export function logoutTeacher() {
   }
 }
 
-const SYSTEM_TOPIC_SLUGS = new Set(['__student_result__', '__student_progress__']);
+const SYSTEM_TOPIC_SLUGS = new Set([
+  '__student_result__',
+  '__student_progress__',
+  '__teacher_pinned__',
+]);
 
 export const guestbookClient = {
   async getEntries(topicSlug?: string): Promise<GuestbookEntry[]> {
@@ -472,7 +476,7 @@ export const guestbookClient = {
 
     // Local fallback
     const newLocal: GuestbookEntry = {
-      id: `local-${Date.now()}`,
+      id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: entry.name.trim(),
       role: entry.role.trim() || 'زائر كريم',
       message: entry.message.trim(),

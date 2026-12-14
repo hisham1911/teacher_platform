@@ -40,6 +40,7 @@ describe('router — English Spark portal routes', () => {
     expect(screen.getAllByRole('link', { name: /المسابقات/ })[0]!).toHaveAttribute('href', '/competitions');
     expect(screen.getAllByRole('link', { name: /ابدأ بالقواعد والتمارين/ })[0]!).toHaveAttribute('href', '/grammar');
     expect(screen.getAllByRole('link', { name: /الكتابة/ })[0]!).toHaveAttribute('href', '/writing');
+    expect(screen.getByRole('button', { name: /إنشاء ملفي وحفظ إنجازاتي/ })).toBeInTheDocument();
   }, 15000);
 
   it('يعرض صفحة ملف الطالبة على /profile دون طلب كود من المعلمة', async () => {

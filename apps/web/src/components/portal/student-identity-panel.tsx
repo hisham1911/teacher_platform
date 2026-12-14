@@ -4,13 +4,18 @@
  * editing name/grade, restoring on another device, and safely hiding from this device.
  */
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import {
+  ArrowLeft,
   BadgeCheck,
   Copy,
+  Flame,
   KeyRound,
+  Medal,
   Pencil,
   ShieldCheck,
   Sparkles,
+  Trophy,
   UserRound,
   X,
 } from 'lucide-react';
@@ -24,8 +29,16 @@ import {
   STUDENT_IDENTITY_UPDATED_EVENT,
   type StudentIdentity,
 } from '../../data/api-client/student-identity-client';
+import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
 
-export function StudentIdentityPanel({ className = '' }: { className?: string }) {
+export function StudentIdentityPanel({
+  className = '',
+  showProfileLink = false,
+}: {
+  className?: string;
+  showProfileLink?: boolean;
+}) {
+  const summary = useStudentProgressSummary();
   const [identity, setIdentity] = useState<StudentIdentity | null>(() =>
     getStudentIdentity(),
   );
@@ -273,84 +286,132 @@ export function StudentIdentityPanel({ className = '' }: { className?: string })
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
-              {editing ? (
-                <form onSubmit={handleSaveEdit} className="space-y-3">
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    aria-label="اسم الطالبة"
-                    className="w-full rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs font-black text-slate-900 focus:outline-hidden"
-                  />
-                  <select
-                    value={grade}
-                    onChange={(event) => setGrade(event.target.value)}
-                    aria-label="الصف الدراسي"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
-                  >
-                    {STUDENT_GRADE_OPTIONS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="submit"
-                      className="rounded-lg bg-violet-700 px-3.5 py-2 text-xs font-black text-white hover:bg-violet-800"
+            <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                {editing ? (
+                  <form onSubmit={handleSaveEdit} className="space-y-3">
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      aria-label="اسم الطالبة"
+                      className="w-full rounded-xl border border-violet-300 bg-white px-3 py-2 text-xs font-black text-slate-900 focus:outline-hidden"
+                    />
+                    <select
+                      value={grade}
+                      onChange={(event) => setGrade(event.target.value)}
+                      aria-label="الصف الدراسي"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700"
                     >
-                      حفظ التعديل
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditing(false)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600"
-                    >
-                      <X className="h-3.5 w-3.5 shrink-0" />
-                      <span>إلغاء</span>
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-black text-slate-950">{identity.name}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                        {identity.grade}
-                      </p>
+                      {STUDENT_GRADE_OPTIONS.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-violet-700 px-3.5 py-2 text-xs font-black text-white hover:bg-violet-800"
+                      >
+                        حفظ التعديل
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(false)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600"
+                      >
+                        <X className="h-3.5 w-3.5 shrink-0" />
+                        <span>إلغاء</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setEditing(true)}
-                      title="تعديل الاسم أو الصف"
-                      aria-label="تعديل بيانات الطالبة"
-                      className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition hover:text-violet-700"
-                    >
-                      <Pencil className="h-3.5 w-3.5 shrink-0" />
-                    </button>
-                  </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-black text-slate-950">{identity.name}</p>
+                        <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                          {identity.grade}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(true)}
+                        title="تعديل الاسم أو الصف"
+                        aria-label="تعديل بيانات الطالبة"
+                        className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition hover:text-violet-700"
+                      >
+                        <Pencil className="h-3.5 w-3.5 shrink-0" />
+                      </button>
+                    </div>
 
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    <SecretRow
-                      label="مفتاح الطالبة"
-                      value={identity.studentKey}
-                      copied={copied === 'key'}
-                      onCopy={() => void copyValue(identity.studentKey, 'key')}
-                    />
-                    <SecretRow
-                      label="رمز الدخول"
-                      value={identity.pin}
-                      copied={copied === 'pin'}
-                      onCopy={() => void copyValue(identity.pin, 'pin')}
-                    />
-                  </div>
-                  <p className="mt-2.5 text-[11px] font-semibold leading-5 text-slate-400">
-                    احتفظي بمفتاحكِ ورمز الدخول لاستعادة تقدمكِ عند فتح المنصة من جهاز آخر.
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <SecretRow
+                        label="مفتاح الطالبة"
+                        value={identity.studentKey}
+                        copied={copied === 'key'}
+                        onCopy={() => void copyValue(identity.studentKey, 'key')}
+                      />
+                      <SecretRow
+                        label="رمز الدخول"
+                        value={identity.pin}
+                        copied={copied === 'pin'}
+                        onCopy={() => void copyValue(identity.pin, 'pin')}
+                      />
+                    </div>
+                    <p className="mt-2.5 text-[11px] font-semibold leading-5 text-slate-400">
+                      احتفظي بمفتاحكِ ورمز الدخول لاستعادة تقدمكِ عند فتح المنصة من جهاز آخر.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-violet-50/60 p-4">
+                <div>
+                  <p className="flex items-center gap-1.5 text-[11px] font-black text-amber-900">
+                    <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                    <span>ملخص إنجازاتكِ المباشر</span>
                   </p>
-                </>
-              )}
+                  <p className="mt-2 flex items-baseline gap-1.5">
+                    <span className="text-2xl font-black tabular-nums text-violet-900">
+                      {summary.points}
+                    </span>
+                    <span className="text-xs font-bold text-slate-600">نقطة</span>
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-black">
+                    <span className="rounded-lg border border-violet-100 bg-white/90 px-2.5 py-1 text-violet-900">
+                      {summary.completedCount} من {summary.totalActivities} نشاطاً
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-white/90 px-2.5 py-1 text-amber-900">
+                      <Medal className="h-3 w-3 shrink-0 text-amber-500" />
+                      <span>{summary.goldMedals} ذهبية</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 text-slate-700">
+                      <Medal className="h-3 w-3 shrink-0 text-slate-400" />
+                      <span>{summary.silverMedals} فضية</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-white/90 px-2.5 py-1 text-orange-800">
+                      <Flame className="h-3 w-3 shrink-0 text-orange-500" />
+                      <span>{summary.streak.streak} يوم</span>
+                    </span>
+                  </div>
+                </div>
+
+                {showProfileLink ? (
+                  <Link
+                    to="/profile"
+                    className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-3.5 py-2 text-xs font-black text-white shadow-xs transition hover:bg-violet-800"
+                  >
+                    <span>افتحي ملفكِ الكامل</span>
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                ) : (
+                  <p className="mt-3 text-[11px] font-semibold leading-5 text-slate-500">
+                    أكملي الأنشطة والاختبارات في الأقسام لترتفع نقاطكِ وتُفتح الأوسمة تلقائياً.
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">

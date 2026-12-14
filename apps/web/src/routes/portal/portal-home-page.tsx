@@ -6,12 +6,12 @@ import {
   PenLine,
   BookOpen,
   UserRound,
-  Flame,
-  Medal,
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter, SaudiEmblemIcon } from '../../components/portal/portal-nav';
 import { EnglishSparkLogo } from '../../components/portal/english-spark-logo';
+import { TeacherPinnedMessageCard } from '../../components/portal/teacher-pinned-message-card';
+import { StudentIdentityPanel } from '../../components/portal/student-identity-panel';
 import { portalSections } from '../../data/content/portal-sections';
 import { SectionIcon, getSectionTheme } from '../../components/portal/portal-icons';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
@@ -45,6 +45,9 @@ export default function PortalHomePage() {
       <PortalNav />
 
       <main className="relative z-10 flex-1">
+        {/* رسالة المعلمة التحفيزية المثبتة إن وجدت */}
+        <TeacherPinnedMessageCard />
+
         {/* Hero Section */}
         <section className="animate-page-enter mx-auto max-w-4xl px-4 pt-8 pb-12 text-center sm:pt-12 sm:pb-16">
           {/* Official English Spark Logo Lockup */}
@@ -116,48 +119,33 @@ export default function PortalHomePage() {
           </div>
         </section>
 
-        {/* Student Profile Quick Entry */}
-        <section className="animate-page-enter mx-auto max-w-6xl px-4 pb-6">
-          <Link
-            to="/profile"
-            className="group flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl sm:rounded-3xl border border-violet-200/90 bg-gradient-to-l from-violet-50/90 via-white to-amber-50/60 p-4 sm:p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md"
-          >
-            <div className="flex items-center gap-3.5 text-right">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-700 text-white shadow-md shadow-violet-700/20">
-                <UserRound className="h-6 w-6 shrink-0" />
+        {/* ملف الطالبة وحفظ الإنجاز مباشرة من الرئيسية */}
+        <section className="animate-page-enter mx-auto max-w-6xl px-4 pb-8">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-black text-amber-900">
+                <Sparkles className="h-3 w-3 shrink-0 text-amber-600" />
+                <span>ملف الطالبة وتقدّمكِ</span>
               </span>
-              <div>
-                <h2 className="text-sm sm:text-base font-black text-slate-950">
-                  {summary.identity
-                    ? `أهلاً بكِ يا ${summary.identity.name}`
-                    : 'افتحي ملفكِ الشخصي في English Spark'}
-                </h2>
-                <p className="mt-0.5 text-xs font-semibold text-slate-600">
-                  {summary.identity
-                    ? `${summary.points} نقطة · ${summary.completedCount} من ${summary.totalActivities} نشاطاً · ${summary.goldMedals} ذهبية`
-                    : 'سجّلي اسمكِ وصفكِ لمتابعة نقاطكِ وأوسمتكِ وتقدّمكِ في كل مهارة — بلا كود من المعلمة.'}
-                </p>
-              </div>
+              <h2 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">
+                احفظي إنجازكِ... وتابعي تقدّمكِ في كل مهارة
+              </h2>
+              <p className="mt-1 text-xs font-semibold text-slate-500">
+                أنشئي ملفكِ مرة واحدة ليبقى رصيدكِ وأوسمتكِ معكِ على كل جهاز، بلا كود من المعلمة.
+              </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {summary.identity && (
-                <>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-black text-orange-800">
-                    <Flame className="h-3.5 w-3.5 shrink-0 text-orange-600" />
-                    <span>{summary.streak.streak} يوم</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-black text-amber-900">
-                    <Medal className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                    <span>{summary.points} نقطة</span>
-                  </span>
-                </>
-              )}
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-violet-700 px-4 py-2 text-xs font-black text-white shadow-xs transition group-hover:bg-violet-800">
-                <span>{summary.identity ? 'عرض ملفي' : 'افتحي ملفكِ'}</span>
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-              </span>
-            </div>
-          </Link>
+            {summary.identity && (
+              <Link
+                to="/profile"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-black text-violet-900 shadow-xs transition hover:bg-violet-100"
+              >
+                <UserRound className="h-3.5 w-3.5 shrink-0" />
+                <span>افتحي ملفكِ الكامل</span>
+              </Link>
+            )}
+          </div>
+
+          <StudentIdentityPanel showProfileLink />
         </section>
 
         {/* Luminous Glassmorphic National Initiative Banner — مبادرة في القلب وطن وقيادة */}
