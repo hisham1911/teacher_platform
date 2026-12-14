@@ -11,6 +11,7 @@ export interface QuizCompletionResult {
 export interface InlineQuizProps {
   questions: QuizQuestion[];
   contextType?: 'grammar' | 'reading' | 'listening';
+  compactFinished?: boolean;
   onComplete?: (result: QuizCompletionResult) => void;
   onRestart?: () => void;
 }
@@ -77,6 +78,7 @@ function playQuizTone(isCorrect: boolean) {
 export function InlineQuiz({
   questions,
   contextType,
+  compactFinished = false,
   onComplete,
   onRestart,
 }: InlineQuizProps) {
@@ -130,6 +132,32 @@ export function InlineQuiz({
 
   if (finished) {
     const percentage = Math.round((score / questions.length) * 100);
+    if (compactFinished) {
+      return (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200/80 bg-white/95 px-4 py-3 shadow-xs sm:px-5"
+          dir="rtl"
+        >
+          <div className="flex flex-wrap items-center gap-2 text-xs font-black text-slate-800 sm:text-sm">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>النتيجة:</span>
+            <span className="tabular-nums text-violet-900" dir="ltr">
+              {score} / {questions.length}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="tabular-nums text-emerald-700">{percentage}%</span>
+          </div>
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-4 text-xs font-black text-violet-800 transition hover:bg-violet-100 active:scale-95"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+            <span>إعادة الاختبار</span>
+          </button>
+        </div>
+      );
+    }
     const passed = percentage >= 75;
     return (
       <div

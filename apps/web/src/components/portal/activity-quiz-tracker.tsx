@@ -112,6 +112,7 @@ export function ActivityQuizTracker({
       <InlineQuiz
         questions={questions}
         contextType={axis}
+        compactFinished={Boolean(recorded)}
         onComplete={handleComplete}
         onRestart={handleRestart}
       />

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import WritingActivityPage from './writing-activity-page';
 import {
@@ -29,19 +29,20 @@ describe('WritingActivityPage achievement card integration', () => {
       { syncCloud: false },
     );
 
-    renderParagraphPrompt();
+    const { container } = renderParagraphPrompt();
 
     fireEvent.change(screen.getByLabelText(/اكتب إجابتك باللغة الإنجليزية/i), {
       target: { value: 'I wake up early and eat breakfast every morning' },
     });
     fireEvent.click(screen.getByRole('button', { name: /تحقق من الإجابة وعرض النموذج/i }));
 
-    expect(screen.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
-    expect(screen.getByText('هند العتيبي')).toBeInTheDocument();
-    expect(screen.getByText('80 / 100')).toBeInTheDocument();
-    expect(screen.getByText('80%')).toBeInTheDocument();
-    expect(screen.getByText('+80 نقطة')).toBeInTheDocument();
-    expect(screen.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
+    const card = within(container.querySelector('#spark-achievement-card-print') as HTMLElement);
+    expect(card.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
+    expect(card.getByText('هند العتيبي')).toBeInTheDocument();
+    expect(card.getByText('80 / 100')).toBeInTheDocument();
+    expect(card.getByText('80%')).toBeInTheDocument();
+    expect(card.getByText('+80 نقطة')).toBeInTheDocument();
+    expect(card.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /طباعة البطاقة/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /مشاركة عبر واتساب/i })).toHaveAttribute(
       'href',
@@ -50,7 +51,7 @@ describe('WritingActivityPage achievement card integration', () => {
   });
 
   it('creates a profile on submission when none exists and then renders the writing achievement card', () => {
-    renderParagraphPrompt();
+    const { container } = renderParagraphPrompt();
 
     fireEvent.change(screen.getByLabelText(/اكتب إجابتك باللغة الإنجليزية/i), {
       target: { value: 'I wake up at six and pray Fajr then go to school' },
@@ -66,10 +67,11 @@ describe('WritingActivityPage achievement card integration', () => {
 
     const createdIdentity = getStudentIdentity();
     expect(createdIdentity?.name).toBe('ندى العمري');
-    expect(screen.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
-    expect(screen.getByText('ندى العمري')).toBeInTheDocument();
-    expect(screen.getByText('80 / 100')).toBeInTheDocument();
-    expect(screen.getByText('+80 نقطة')).toBeInTheDocument();
+    const card = within(container.querySelector('#spark-achievement-card-print') as HTMLElement);
+    expect(card.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
+    expect(card.getByText('ندى العمري')).toBeInTheDocument();
+    expect(card.getByText('80 / 100')).toBeInTheDocument();
+    expect(card.getByText('+80 نقطة')).toBeInTheDocument();
 
     const rewards = getRewardsByStudent('ندى العمري', createdIdentity?.studentKey);
     expect(rewards).toHaveLength(1);

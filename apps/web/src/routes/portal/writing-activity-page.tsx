@@ -217,7 +217,7 @@ export default function WritingActivityPage() {
       <PublicBackdrop />
       <PortalNav />
 
-      <div className="relative z-10 mx-auto w-full max-w-4xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+      <div className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
         {/* Header Breadcrumb */}
         <header className="mb-5 flex items-center justify-between">
           <Link

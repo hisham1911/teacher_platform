@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ActivityAchievementCard } from './activity-achievement-card';
 
@@ -8,7 +8,7 @@ describe('ActivityAchievementCard', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders student details, English Spark identity, Arabic date, teacher name, print button, and WhatsApp share link', () => {
+  it('renders celebration band, landscape printable certificate, Arabic date, teacher name, print button, and WhatsApp share link', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined);
 
     const { container } = render(
@@ -28,25 +28,31 @@ describe('ActivityAchievementCard', () => {
       </MemoryRouter>,
     );
 
+    // Celebration band above the certificate
+    expect(screen.getByText('تألّق رائع يا ريم فهد!')).toBeInTheDocument();
+    expect(screen.getByText(/تم تسجيل الإنجاز في القواعد Grammar/i)).toBeInTheDocument();
+
+    // Printable landscape certificate
     const printableCard = container.querySelector('#spark-achievement-card-print');
     expect(printableCard).not.toBeNull();
     expect(printableCard).toHaveAttribute('dir', 'rtl');
 
-    expect(screen.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
-    expect(screen.getByText('ريم فهد')).toBeInTheDocument();
-    expect(screen.getByText('الصف الثاني متوسط')).toBeInTheDocument();
-    expect(screen.getByText(/«المضارع البسيط»/)).toBeInTheDocument();
-    expect(screen.getAllByText('القواعد Grammar').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('4 / 4')).toBeInTheDocument();
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('+100 نقطة')).toBeInTheDocument();
-    expect(screen.getByText('وسام ذهبي')).toBeInTheDocument();
-    expect(screen.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
+    const card = within(printableCard as HTMLElement);
+    expect(card.getByText('بطاقة إنجاز وتميّز')).toBeInTheDocument();
+    expect(card.getByText('ريم فهد')).toBeInTheDocument();
+    expect(card.getByText(/الصف الثاني متوسط/)).toBeInTheDocument();
+    expect(card.getByText(/«المضارع البسيط»/)).toBeInTheDocument();
+    expect(card.getByText('القواعد Grammar')).toBeInTheDocument();
+    expect(card.getByText('4 / 4')).toBeInTheDocument();
+    expect(card.getByText('100%')).toBeInTheDocument();
+    expect(card.getByText('+100 نقطة')).toBeInTheDocument();
+    expect(card.getByText('وسام ذهبي')).toBeInTheDocument();
+    expect(card.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
 
     const expectedDate = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(
       new Date('2026-12-14T10:00:00.000Z'),
     );
-    expect(screen.getByText(expectedDate)).toBeInTheDocument();
+    expect(card.getByText(expectedDate)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /طباعة البطاقة/i }));
     expect(printSpy).toHaveBeenCalledTimes(1);
@@ -60,8 +66,8 @@ describe('ActivityAchievementCard', () => {
     expect(decoded).toContain('معلمات اللغة الإنجليزية');
   });
 
-  it('displays writing score out of 100 and points cleanly', () => {
-    render(
+  it('displays writing score out of 100 and points cleanly inside the certificate', () => {
+    const { container } = render(
       <MemoryRouter>
         <ActivityAchievementCard
           studentName="سارة خالد"
@@ -77,10 +83,11 @@ describe('ActivityAchievementCard', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('80 / 100')).toBeInTheDocument();
-    expect(screen.getByText('80%')).toBeInTheDocument();
-    expect(screen.getByText('+80 نقطة')).toBeInTheDocument();
-    expect(screen.getAllByText('الكتابة Writing').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('وسام فضي')).toBeInTheDocument();
+    const card = within(container.querySelector('#spark-achievement-card-print') as HTMLElement);
+    expect(card.getByText('80 / 100')).toBeInTheDocument();
+    expect(card.getByText('80%')).toBeInTheDocument();
+    expect(card.getByText('+80 نقطة')).toBeInTheDocument();
+    expect(card.getByText('الكتابة Writing')).toBeInTheDocument();
+    expect(card.getByText('وسام فضي')).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ActivityQuizTracker } from './activity-quiz-tracker';
 import { saveStudentIdentity } from '../../data/api-client/student-identity-client';
@@ -28,7 +28,7 @@ describe('ActivityQuizTracker', () => {
       { syncCloud: false },
     );
 
-    render(
+    const { container } = render(
       <MemoryRouter>
         <ActivityQuizTracker
           activitySlug="present-simple"
@@ -43,13 +43,18 @@ describe('ActivityQuizTracker', () => {
     fireEvent.click(screen.getByRole('button', { name: /عرض النتيجة النهائية/i }));
 
     expect(screen.getByText(/تم تسجيل الإنجاز في القواعد Grammar/i)).toBeInTheDocument();
-    expect(screen.getByText(/بطاقة إنجاز وتميّز/i)).toBeInTheDocument();
-    expect(screen.getByText('ليان محمد')).toBeInTheDocument();
-    expect(screen.getAllByText('1 / 1').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText(/وسام ذهبي/i)).toBeInTheDocument();
-    expect(screen.getByText(/\+100 نقطة/)).toBeInTheDocument();
-    expect(screen.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
+    expect(screen.getByText('تألّق رائع يا ليان محمد!')).toBeInTheDocument();
+
+    const printableCard = container.querySelector('#spark-achievement-card-print');
+    expect(printableCard).not.toBeNull();
+    const card = within(printableCard as HTMLElement);
+    expect(card.getByText(/بطاقة إنجاز وتميّز/i)).toBeInTheDocument();
+    expect(card.getByText('ليان محمد')).toBeInTheDocument();
+    expect(card.getByText('1 / 1')).toBeInTheDocument();
+    expect(card.getByText('100%')).toBeInTheDocument();
+    expect(card.getByText(/وسام ذهبي/i)).toBeInTheDocument();
+    expect(card.getByText('+100 نقطة')).toBeInTheDocument();
+    expect(card.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /طباعة البطاقة/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /مشاركة عبر واتساب/i })).toHaveAttribute(
       'href',
