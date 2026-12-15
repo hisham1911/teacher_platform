@@ -547,4 +547,13 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+
+  #teacher-results-print {
+    overflow: visible !important;
+  }
+
+  #teacher-results-print table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
 }

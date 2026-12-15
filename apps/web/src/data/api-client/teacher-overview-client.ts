@@ -22,6 +22,7 @@ import {
 } from './guestbook-client';
 import {
   DEFAULT_STUDENT_GRADE,
+  STUDENT_GRADE_OPTIONS,
   normalizeStudentName,
 } from './student-identity-client';
 import {
@@ -80,6 +81,281 @@ export interface TeacherOverview {
   stats: TeacherOverviewStats;
 }
 
+export type CanonicalStudentGrade = (typeof STUDENT_GRADE_OPTIONS)[number];
+export const OTHER_GRADE_KEY = '__other__' as const;
+export type GradeGroupKey = CanonicalStudentGrade | typeof OTHER_GRADE_KEY;
+export type GradeStage = 'middle' | 'secondary' | 'other';
+
+export interface GradeMetadata {
+  key: GradeGroupKey;
+  label: string;
+  shortLabel: string;
+  stage: GradeStage;
+  stageLabel: string;
+  fileSlug: string;
+}
+
+export const CANONICAL_GRADE_METADATA: readonly GradeMetadata[] = [
+  {
+    key: 'الصف الأول متوسط',
+    label: 'الصف الأول متوسط',
+    shortLabel: 'أول متوسط',
+    stage: 'middle',
+    stageLabel: 'المرحلة المتوسطة',
+    fileSlug: 'grade-1-middle',
+  },
+  {
+    key: 'الصف الثاني متوسط',
+    label: 'الصف الثاني متوسط',
+    shortLabel: 'ثاني متوسط',
+    stage: 'middle',
+    stageLabel: 'المرحلة المتوسطة',
+    fileSlug: 'grade-2-middle',
+  },
+  {
+    key: 'الصف الثالث متوسط',
+    label: 'الصف الثالث متوسط',
+    shortLabel: 'ثالث متوسط',
+    stage: 'middle',
+    stageLabel: 'المرحلة المتوسطة',
+    fileSlug: 'grade-3-middle',
+  },
+  {
+    key: 'المرحلة الثانوية — أول ثانوي',
+    label: 'المرحلة الثانوية — أول ثانوي',
+    shortLabel: 'أول ثانوي',
+    stage: 'secondary',
+    stageLabel: 'المرحلة الثانوية',
+    fileSlug: 'grade-1-secondary',
+  },
+  {
+    key: 'المرحلة الثانوية — ثاني ثانوي',
+    label: 'المرحلة الثانوية — ثاني ثانوي',
+    shortLabel: 'ثاني ثانوي',
+    stage: 'secondary',
+    stageLabel: 'المرحلة الثانوية',
+    fileSlug: 'grade-2-secondary',
+  },
+  {
+    key: 'المرحلة الثانوية — ثالث ثانوي',
+    label: 'المرحلة الثانوية — ثالث ثانوي',
+    shortLabel: 'ثالث ثانوي',
+    stage: 'secondary',
+    stageLabel: 'المرحلة الثانوية',
+    fileSlug: 'grade-3-secondary',
+  },
+];
+
+export const OTHER_GRADE_METADATA: GradeMetadata = {
+  key: OTHER_GRADE_KEY,
+  label: 'صفوف أخرى / غير محددة',
+  shortLabel: 'أخرى',
+  stage: 'other',
+  stageLabel: 'أخرى',
+  fileSlug: 'other',
+};
+
+const GRADE_METADATA_BY_KEY = new Map<GradeGroupKey, GradeMetadata>([
+  ...CANONICAL_GRADE_METADATA.map((meta) => [meta.key, meta] as const),
+  [OTHER_GRADE_KEY, OTHER_GRADE_METADATA],
+]);
+
+const NORMALIZED_GRADE_LOOKUP = new Map<string, CanonicalStudentGrade>(
+  STUDENT_GRADE_OPTIONS.map((grade) => [normalizeStudentName(grade), grade]),
+);
+
+export function getGradeMetadata(key: GradeGroupKey): GradeMetadata {
+  return GRADE_METADATA_BY_KEY.get(key) ?? OTHER_GRADE_METADATA;
+}
+
+/**
+ * Resolves any stored grade string (including competition suffixes like "الصف الأول متوسط • ...")
+ * to one of the 6 canonical preparatory/secondary classes, or null if non-class/unknown.
+ */
+export function resolveCanonicalGrade(raw?: string): CanonicalStudentGrade | null {
+  if (!raw) return null;
+  const base = raw.split(/[•·|]/)[0]?.trim();
+  if (!base) return null;
+
+  const normalized = normalizeStudentName(base);
+  const exact = NORMALIZED_GRADE_LOOKUP.get(normalized);
+  if (exact) return exact;
+
+  const isMiddle = normalized.includes('متوسط');
+  const isSecondary =
+    normalized.includes('ثانوي') || normalized.includes('الثانويه');
+  if (!isMiddle && !isSecondary) return null;
+
+  const hasFirst = /(?:^|\s)(?:الاول|اول|1)(?:\s|$)/.test(normalized);
+  const hasSecond = /(?:^|\s)(?:الثاني|ثاني|2)(?:\s|$)/.test(normalized);
+  const hasThird = /(?:^|\s)(?:الثالث|ثالث|3)(?:\s|$)/.test(normalized);
+
+  if (isMiddle) {
+    if (hasFirst) return 'الصف الأول متوسط';
+    if (hasSecond) return 'الصف الثاني متوسط';
+    if (hasThird) return 'الصف الثالث متوسط';
+  }
+  if (isSecondary) {
+    if (hasFirst) return 'المرحلة الثانوية — أول ثانوي';
+    if (hasSecond) return 'المرحلة الثانوية — ثاني ثانوي';
+    if (hasThird) return 'المرحلة الثانوية — ثالث ثانوي';
+  }
+
+  return null;
+}
+
+export function resolveGradeGroupKey(raw?: string): GradeGroupKey {
+  return resolveCanonicalGrade(raw) ?? OTHER_GRADE_KEY;
+}
+
+export interface TeacherGradeSummary {
+  gradeKey: GradeGroupKey;
+  label: string;
+  shortLabel: string;
+  stage: GradeStage;
+  stageLabel: string;
+  fileSlug: string;
+  studentsCount: number;
+  attemptsCount: number;
+  averageMastery: number;
+  totalPoints: number;
+}
+
+export interface GradeGroup<T> {
+  gradeKey: GradeGroupKey;
+  meta: GradeMetadata;
+  items: T[];
+}
+
+export function computeOverviewStats(
+  students: TeacherOverviewStudent[],
+  attempts: TeacherOverviewAttempt[],
+): TeacherOverviewStats {
+  const registeredStudents = students.filter(
+    (student) => !student.studentKey.startsWith('local:'),
+  );
+  const totalPoints = registeredStudents.reduce(
+    (sum, student) => sum + student.points,
+    0,
+  );
+  const averageMastery =
+    attempts.length === 0
+      ? 0
+      : Math.round(
+          attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) /
+            attempts.length,
+        );
+
+  return {
+    studentsCount: registeredStudents.length,
+    attemptsCount: attempts.length,
+    averageMastery,
+    totalPoints,
+  };
+}
+
+function groupByGradeKey<T>(
+  items: T[],
+  getGrade: (item: T) => string | undefined,
+): GradeGroup<T>[] {
+  const buckets = new Map<GradeGroupKey, T[]>();
+  for (const item of items) {
+    const key = resolveGradeGroupKey(getGrade(item));
+    const list = buckets.get(key);
+    if (list) {
+      list.push(item);
+    } else {
+      buckets.set(key, [item]);
+    }
+  }
+
+  const orderedKeys: GradeGroupKey[] = [
+    ...CANONICAL_GRADE_METADATA.map((meta) => meta.key),
+    OTHER_GRADE_KEY,
+  ];
+
+  const groups: GradeGroup<T>[] = [];
+  for (const gradeKey of orderedKeys) {
+    const groupItems = buckets.get(gradeKey);
+    if (!groupItems || groupItems.length === 0) continue;
+    groups.push({
+      gradeKey,
+      meta: getGradeMetadata(gradeKey),
+      items: groupItems,
+    });
+  }
+  return groups;
+}
+
+export function groupStudentsByGrade(
+  students: TeacherOverviewStudent[],
+): GradeGroup<TeacherOverviewStudent>[] {
+  return groupByGradeKey(students, (student) => student.grade);
+}
+
+export function groupAttemptsByGrade(
+  attempts: TeacherOverviewAttempt[],
+): GradeGroup<TeacherOverviewAttempt>[] {
+  return groupByGradeKey(attempts, (attempt) => attempt.studentGrade);
+}
+
+export function computeGradeSummaries(
+  students: TeacherOverviewStudent[],
+  attempts: TeacherOverviewAttempt[],
+): TeacherGradeSummary[] {
+  const registeredStudents = students.filter(
+    (student) => !student.studentKey.startsWith('local:'),
+  );
+  const studentsByGrade = new Map<GradeGroupKey, TeacherOverviewStudent[]>();
+  for (const student of registeredStudents) {
+    const key = resolveGradeGroupKey(student.grade);
+    const list = studentsByGrade.get(key);
+    if (list) {
+      list.push(student);
+    } else {
+      studentsByGrade.set(key, [student]);
+    }
+  }
+
+  const attemptsByGrade = new Map<GradeGroupKey, TeacherOverviewAttempt[]>();
+  for (const attempt of attempts) {
+    const key = resolveGradeGroupKey(attempt.studentGrade);
+    const list = attemptsByGrade.get(key);
+    if (list) {
+      list.push(attempt);
+    } else {
+      attemptsByGrade.set(key, [attempt]);
+    }
+  }
+
+  const toSummary = (meta: GradeMetadata): TeacherGradeSummary => {
+    const gradeStudents = studentsByGrade.get(meta.key) ?? [];
+    const gradeAttempts = attemptsByGrade.get(meta.key) ?? [];
+    const stats = computeOverviewStats(gradeStudents, gradeAttempts);
+    return {
+      gradeKey: meta.key,
+      label: meta.label,
+      shortLabel: meta.shortLabel,
+      stage: meta.stage,
+      stageLabel: meta.stageLabel,
+      fileSlug: meta.fileSlug,
+      studentsCount: stats.studentsCount,
+      attemptsCount: stats.attemptsCount,
+      averageMastery: stats.averageMastery,
+      totalPoints: stats.totalPoints,
+    };
+  };
+
+  const summaries = CANONICAL_GRADE_METADATA.map(toSummary);
+  const hasOther =
+    (studentsByGrade.get(OTHER_GRADE_KEY)?.length ?? 0) > 0 ||
+    (attemptsByGrade.get(OTHER_GRADE_KEY)?.length ?? 0) > 0;
+  if (hasOther) {
+    summaries.push(toSummary(OTHER_GRADE_METADATA));
+  }
+  return summaries;
+}
+
 function timestamp(value?: string): number {
   const time = value ? new Date(value).getTime() : 0;
   return Number.isFinite(time) ? time : 0;
@@ -107,12 +383,19 @@ function resultToAttempt(
   result: StudentQuizResultRecord,
   studentKey: string,
   studentGrade: string,
+  preferFallbackGrade = false,
 ): TeacherOverviewAttempt {
+  const resolvedGrade = preferFallbackGrade
+    ? (resolveCanonicalGrade(studentGrade) ??
+      resolveCanonicalGrade(result.studentGrade) ??
+      (result.studentGrade || studentGrade))
+    : (resolveCanonicalGrade(result.studentGrade) ??
+      (result.studentGrade || studentGrade));
   return {
     id: `result:${result.id}`,
     studentKey,
     studentName: result.studentName,
-    studentGrade: result.studentGrade || studentGrade,
+    studentGrade: resolvedGrade,
     category: result.category,
     activityTitle: result.activityTitle,
     score: Number(result.score ?? 0),
@@ -315,6 +598,7 @@ export function buildTeacherOverview(
           { ...result, studentName: bucket.name },
           bucket.studentKey,
           bucket.grade,
+          true,
         ),
       );
     }

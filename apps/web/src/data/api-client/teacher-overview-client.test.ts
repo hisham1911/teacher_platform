@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildTeacherOverview } from './teacher-overview-client';
+import {
+  buildTeacherOverview,
+  computeGradeSummaries,
+  groupAttemptsByGrade,
+  groupStudentsByGrade,
+  OTHER_GRADE_KEY,
+  resolveCanonicalGrade,
+  resolveGradeGroupKey,
+} from './teacher-overview-client';
 import {
   deleteCloudProgressSnapshot,
   type ProgressSnapshot,
@@ -191,5 +199,160 @@ describe('teacher-overview-client (buildTeacherOverview)', () => {
     expect(resultsDelete).toBeDefined();
     expect(resultsDelete?.url).toContain('11');
     expect(resultsDelete?.url).not.toContain('13');
+  });
+
+  it('resolves canonical grades including competition suffixes and short Arabic variants', () => {
+    expect(resolveCanonicalGrade('الصف الأول متوسط')).toBe('الصف الأول متوسط');
+    expect(resolveCanonicalGrade('المرحلة الثانوية — ثالث ثانوي')).toBe(
+      'المرحلة الثانوية — ثالث ثانوي',
+    );
+    expect(
+      resolveCanonicalGrade('المرحلة الثانوية — أول ثانوي • 32,000 ⭐ (انسحاب ذكي)'),
+    ).toBe('المرحلة الثانوية — أول ثانوي');
+    expect(
+      resolveCanonicalGrade('الصف الأول متوسط • صاروخ الإنجليزية (150 نقطة)'),
+    ).toBe('الصف الأول متوسط');
+    expect(resolveCanonicalGrade('اول ثانوي')).toBe('المرحلة الثانوية — أول ثانوي');
+    expect(resolveCanonicalGrade('ثاني متوسط')).toBe('الصف الثاني متوسط');
+    expect(resolveCanonicalGrade('الصف الثالث المتوسط')).toBe('الصف الثالث متوسط');
+    expect(resolveCanonicalGrade('ولي أمر')).toBeNull();
+    expect(resolveCanonicalGrade('')).toBeNull();
+    expect(resolveCanonicalGrade('عام')).toBeNull();
+    expect(resolveGradeGroupKey('ولي أمر')).toBe(OTHER_GRADE_KEY);
+  });
+
+  it('normalizes suffixed competition grades inside buildTeacherOverview and groups/summarizes by canonical school order', () => {
+    const snapshots: ProgressSnapshot[] = [
+      {
+        studentKey: 'ESP-SEC-1',
+        name: 'ليان الحربي',
+        grade: 'المرحلة الثانوية — أول ثانوي',
+        pin: '1111',
+        rewards: [
+          {
+            id: 'r-sec-1',
+            studentName: 'ليان الحربي',
+            studentKey: 'ESP-SEC-1',
+            axis: 'grammar',
+            activitySlug: 'conditionals',
+            activityTitle: 'الجمل الشرطية',
+            points: 100,
+            score: 5,
+            total: 5,
+            percentage: 100,
+            medal: 'gold',
+            completedAt: '2026-12-10T12:00:00.000Z',
+          },
+        ],
+        results: [],
+        points: 100,
+        lessons: 1,
+        goldMedals: 1,
+        silverMedals: 0,
+        lastActiveAt: '2026-12-10T12:00:00.000Z',
+        updatedAt: '2026-12-10T12:00:00.000Z',
+      },
+      {
+        studentKey: 'ESP-MID-1',
+        name: 'سارة القحطاني',
+        grade: 'الصف الأول متوسط',
+        pin: '2222',
+        rewards: [],
+        results: [],
+        points: 0,
+        lessons: 0,
+        goldMedals: 0,
+        silverMedals: 0,
+        lastActiveAt: '2026-12-10T09:00:00.000Z',
+        updatedAt: '2026-12-10T09:00:00.000Z',
+      },
+    ];
+
+    const results: StudentQuizResultRecord[] = [
+      {
+        id: 'res-speed-1',
+        studentName: 'سارة القحطاني',
+        studentKey: 'ESP-MID-1',
+        studentGrade: 'الصف الأول متوسط • صاروخ الإنجليزية (150 نقطة)',
+        category: 'speed',
+        activityTitle: 'تحدي السرعة',
+        score: 12,
+        totalQuestions: 15,
+        percentage: 80,
+        createdAt: '2026-12-10T11:00:00.000Z',
+      },
+      {
+        id: 'res-legacy-million',
+        studentName: 'زائرة سابقة',
+        studentGrade: 'المرحلة الثانوية — أول ثانوي • 32,000 ⭐ (انسحاب ذكي)',
+        category: 'million',
+        activityTitle: 'تحدي Spark',
+        score: 10,
+        totalQuestions: 15,
+        percentage: 67,
+        createdAt: '2026-12-10T10:00:00.000Z',
+      },
+    ];
+
+    const overview = buildTeacherOverview(snapshots, results, SAMPLE_TOTALS);
+
+    const speedAttempt = overview.attempts.find((a) => a.activityTitle === 'تحدي السرعة');
+    expect(speedAttempt?.studentGrade).toBe('الصف الأول متوسط');
+
+    const legacyAttempt = overview.attempts.find((a) => a.studentName === 'زائرة سابقة');
+    expect(legacyAttempt?.studentGrade).toBe('المرحلة الثانوية — أول ثانوي');
+
+    const studentGroups = groupStudentsByGrade(overview.students);
+    expect(studentGroups.map((g) => g.gradeKey)).toEqual([
+      'الصف الأول متوسط',
+      'المرحلة الثانوية — أول ثانوي',
+    ]);
+
+    const attemptGroups = groupAttemptsByGrade(overview.attempts);
+    expect(attemptGroups.map((g) => g.gradeKey)).toEqual([
+      'الصف الأول متوسط',
+      'المرحلة الثانوية — أول ثانوي',
+    ]);
+
+    const summaries = computeGradeSummaries(overview.students, overview.attempts);
+    // Only 6 canonical grades since no unmatched OTHER_GRADE_KEY records exist
+    expect(summaries).toHaveLength(6);
+    const firstMiddle = summaries.find((s) => s.gradeKey === 'الصف الأول متوسط');
+    const firstSecondary = summaries.find(
+      (s) => s.gradeKey === 'المرحلة الثانوية — أول ثانوي',
+    );
+    expect(firstMiddle).toMatchObject({
+      studentsCount: 1,
+      attemptsCount: 1,
+      averageMastery: 80,
+      totalPoints: 60,
+    });
+    expect(firstSecondary).toMatchObject({
+      studentsCount: 1,
+      attemptsCount: 2,
+      averageMastery: 84,
+      totalPoints: 100,
+    });
+
+    // Adding an unmatched record appends OTHER_GRADE_KEY
+    const withOther = computeGradeSummaries(overview.students, [
+      ...overview.attempts,
+      {
+        id: 'res-other',
+        studentKey: '',
+        studentName: 'ولي أمر',
+        studentGrade: 'ولي أمر',
+        category: 'placement',
+        activityTitle: 'تحديد المستوى',
+        score: 7,
+        total: 10,
+        percentage: 70,
+        createdAt: '2026-12-10T08:00:00.000Z',
+        source: 'result',
+      },
+    ]);
+    expect(withOther).toHaveLength(7);
+    expect(withOther[6]?.gradeKey).toBe(OTHER_GRADE_KEY);
+    expect(withOther[6]?.attemptsCount).toBe(1);
   });
 });
