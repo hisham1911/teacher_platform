@@ -4,7 +4,6 @@ import {
   Award,
   Sparkles,
   CheckCircle2,
-  ChevronRight,
   ChevronLeft,
   ArrowLeft,
   Volume2,
@@ -48,6 +47,7 @@ import {
 import {
   getStudentIdentity,
   normalizeStudentName,
+  STUDENT_IDENTITY_UPDATED_EVENT,
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
@@ -221,6 +221,18 @@ export default function NationalJourneyPage() {
   useEffect(() => {
     setLikedIds(new Set(getLikedEntries()));
     void loadVoicesWall();
+
+    const syncIdentity = () => {
+      const id = getStudentIdentity();
+      if (id) {
+        setStudentName(id.name);
+        setStudentGrade(resolveNationalGrade(id.grade));
+      }
+    };
+    window.addEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
+    return () => {
+      window.removeEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
+    };
   }, []);
 
   useEffect(() => {
@@ -783,11 +795,11 @@ export default function NationalJourneyPage() {
             <button
               type="button"
               onClick={handleResetJourney}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
               title="خروج"
               aria-label="خروج"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5 shrink-0" />
             </button>
 
             <div className="flex flex-1 flex-col gap-1 px-2">
@@ -810,7 +822,7 @@ export default function NationalJourneyPage() {
             <button
               type="button"
               onClick={toggleAudioMute}
-              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
                 !audioMuted
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                   : 'border-slate-200 bg-white text-slate-400'
@@ -818,10 +830,10 @@ export default function NationalJourneyPage() {
               title={audioMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
             >
               {audioMuted ? (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-5 w-5 shrink-0" />
               ) : (
                 <Volume2
-                  className={`h-4 w-4 shrink-0 text-emerald-700 ${
+                  className={`h-5 w-5 shrink-0 text-emerald-700 ${
                     audioPlaying ? 'animate-pulse' : ''
                   }`}
                 />
@@ -1000,24 +1012,24 @@ export default function NationalJourneyPage() {
         </div>
       )}
 
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-3.5 sm:px-6 pb-20 pt-4 sm:pt-8 print:max-w-none print:p-0">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 sm:px-6 pb-20 pt-5 sm:pt-8 print:max-w-none print:p-0">
         <div className="mb-4 flex items-center justify-between gap-2 print:hidden">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-            <Link className="hover:text-emerald-800 transition py-1" to="/">
+          <nav aria-label="مسار التنقل" className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+            <Link className="inline-flex min-h-8 items-center hover:text-emerald-800 transition py-1" to="/">
               الرئيسية
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+            <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <span className="font-black text-emerald-800 truncate max-w-[200px] sm:max-w-none inline-flex items-center gap-1.5">
               <SaudiEmblemIcon className="h-4 w-4 text-emerald-700 shrink-0" />
               <span>{NATIONAL_INITIATIVE_META.initiativeTitleAr}</span>
             </span>
-          </div>
+          </nav>
 
           <div className="flex items-center gap-2 justify-end">
             <button
               type="button"
               onClick={toggleAudioMute}
-              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-2xs transition active:scale-95 ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-2xs transition active:scale-95 ${
                 !audioMuted
                   ? 'border-amber-300 bg-amber-50 text-amber-950'
                   : 'border-slate-200 bg-white text-slate-500'
@@ -1040,32 +1052,32 @@ export default function NationalJourneyPage() {
         {/* Top Segmented Tab Bar */}
         {(phase === 'welcome' || phase === 'voices-wall') && (
           <div className="mb-6 flex items-center justify-center print:hidden">
-            <div className="inline-flex rounded-2xl border border-emerald-200/90 bg-white/90 p-1.5 shadow-2xs backdrop-blur-md">
+            <div className="inline-flex w-full sm:w-auto rounded-2xl border border-emerald-200/90 bg-white/95 p-1.5 shadow-2xs backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setPhase('welcome')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition active:scale-95 ${
+                className={`flex-1 sm:flex-initial inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition active:scale-95 ${
                   phase === 'welcome'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-800 text-white shadow-xs'
                     : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60'
                 }`}
               >
                 <SaudiEmblemIcon
-                  className={`h-4 w-4 ${phase === 'welcome' ? 'text-amber-300' : 'text-emerald-700'}`}
+                  className={`h-4 w-4 shrink-0 ${phase === 'welcome' ? 'text-amber-300' : 'text-emerald-700'}`}
                 />
                 <span>رحلة المجد والتحدي</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPhase('voices-wall')}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition active:scale-95 ${
+                className={`flex-1 sm:flex-initial inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition active:scale-95 ${
                   phase === 'voices-wall'
                     ? 'bg-gradient-to-r from-emerald-700 to-teal-800 text-white shadow-xs'
                     : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/60'
                 }`}
               >
                 <MessageSquareHeart
-                  className={`h-4 w-4 ${phase === 'voices-wall' ? 'text-amber-300' : 'text-emerald-600'}`}
+                  className={`h-4 w-4 shrink-0 ${phase === 'voices-wall' ? 'text-amber-300' : 'text-emerald-600'}`}
                 />
                 <span>جدار أصوات تحب الوطن ({voices.length})</span>
               </button>
@@ -1075,8 +1087,8 @@ export default function NationalJourneyPage() {
 
         {/* PHASE 1: WELCOME */}
         {phase === 'welcome' && (
-          <div className="space-y-6 animate-page-enter">
-            <div className="overflow-hidden rounded-3xl border border-emerald-200/90 bg-white/95 p-4 sm:p-10 shadow-md backdrop-blur-xl text-center">
+          <div className="space-y-8 animate-page-enter">
+            <div className="overflow-hidden rounded-3xl border border-emerald-200/90 bg-white/95 p-5 sm:p-10 shadow-md backdrop-blur-xl text-center">
               <SaudiNationalBannerArtwork />
 
               <div className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3.5 py-1 text-xs font-black text-emerald-900">
@@ -1084,9 +1096,9 @@ export default function NationalJourneyPage() {
                 <span dir="ltr">JOURNEY OF GLORY · رحلة المجد</span>
               </div>
 
-              <h1 className="mt-2.5 text-2xl sm:text-4xl font-black text-slate-950">
+              <h1 className="mt-2.5 text-2xl sm:text-4xl font-black leading-[1.35] text-slate-950">
                 {NATIONAL_INITIATIVE_META.officialInitiativeTitleAr}
-                <span className="block text-sm sm:text-base font-bold text-emerald-800 mt-1">
+                <span className="block text-sm sm:text-base font-bold text-emerald-800 mt-1.5">
                   {NATIONAL_INITIATIVE_META.initiativeTitleAr}
                 </span>
               </h1>
@@ -1096,7 +1108,7 @@ export default function NationalJourneyPage() {
               >
                 {NATIONAL_INITIATIVE_META.mottoEn}
               </p>
-              <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm font-semibold leading-relaxed text-slate-600">
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs sm:text-base font-semibold leading-relaxed text-slate-600">
                 رحلة تفاعلية في حب المملكة العربية السعودية؛ نستكشف فيها تاريخنا، مدننا، طبيعتنا،
                 وتراثنا الأصيل باللغة الإنجليزية، ونختتمها بكتابة رسالة للمستقبل والحصول على شهادة{' '}
                 <strong className="text-emerald-900">
@@ -1105,16 +1117,16 @@ export default function NationalJourneyPage() {
                 .
               </p>
 
-              <div className="mx-auto mt-5 max-w-xl rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-b from-emerald-50/60 to-white p-4 sm:p-6 text-right shadow-xs">
+              <div className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-b from-emerald-50/60 to-white p-4 sm:p-6 text-right shadow-xs">
                 <h2 className="text-xs sm:text-sm font-black text-emerald-950 mb-3 flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
                   <span>سجّلي اسمكِ لبدء الرحلة وإصدار شهادة سفيرة الوطن:</span>
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label
                       htmlFor="ambassador-name-input"
-                      className="block text-xs font-bold text-slate-700 mb-1"
+                      className="block text-xs font-bold text-slate-700 mb-1.5"
                     >
                       اسم الطالبة الثلاثي <span className="text-rose-500">*</span>
                     </label>
@@ -1131,7 +1143,7 @@ export default function NationalJourneyPage() {
                   <div>
                     <label
                       htmlFor="ambassador-grade-select"
-                      className="block text-xs font-bold text-slate-700 mb-1"
+                      className="block text-xs font-bold text-slate-700 mb-1.5"
                     >
                       الصف الدراسي
                     </label>
@@ -1139,7 +1151,7 @@ export default function NationalJourneyPage() {
                       id="ambassador-grade-select"
                       value={studentGrade}
                       onChange={(e) => setStudentGrade(e.target.value)}
-                      className="w-full min-h-12 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-hidden focus:ring-2 focus:ring-emerald-200 transition"
+                      className="w-full min-h-12 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-hidden focus:ring-2 focus:ring-emerald-200 transition cursor-pointer"
                     >
                       {GRADE_OPTIONS.map((g) => (
                         <option key={g} value={g}>
@@ -1157,45 +1169,49 @@ export default function NationalJourneyPage() {
                   className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 py-3.5 px-6 text-sm sm:text-base font-black text-white shadow-lg shadow-emerald-900/20 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Sparkles className="h-5 w-5 text-amber-300 shrink-0" />
-                  <span>ابدئي رحلة المجد الآن | Start the Journey 🇸🇦</span>
+                  <span>ابدئي رحلة المجد الآن | Start the Journey ✦</span>
                   <ArrowLeft className="h-4 w-4 shrink-0" />
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 text-right">
+              <div className="mt-6 flex items-stretch gap-2.5 overflow-x-auto pb-2 -mx-1 px-1 snap-x sm:grid sm:grid-cols-5 sm:overflow-visible sm:pb-0 text-right">
                 {NATIONAL_JOURNEY_STAGES.map((stg) => (
                   <div
                     key={stg.id}
-                    className="rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/50 to-white p-3 shadow-2xs"
+                    className="w-[156px] shrink-0 snap-start sm:w-auto flex flex-col justify-between rounded-2xl border border-emerald-100 bg-gradient-to-b from-emerald-50/50 to-white p-3.5 shadow-2xs"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-amber-300 shadow-xs">
-                        <StageBadgeIcon className="h-4 w-4" icon={stg.badgeIcon} />
+                        <StageBadgeIcon className="h-4 w-4 shrink-0" icon={stg.badgeIcon} />
                       </span>
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900 whitespace-nowrap">
                         المرحلة {stg.stageNumber}
                       </span>
                     </div>
-                    <h3 className="mt-2 text-xs font-black text-slate-900">{stg.badgeTitleAr}</h3>
-                    <p className="text-[10px] font-bold text-emerald-700" dir="ltr">
-                      {stg.badgeTitleEn}
-                    </p>
+                    <div className="mt-2.5">
+                      <h3 className="text-xs font-black text-slate-900 leading-snug">{stg.badgeTitleAr}</h3>
+                      <p className="mt-0.5 text-[10px] font-bold text-emerald-700" dir="ltr">
+                        {stg.badgeTitleEn}
+                      </p>
+                    </div>
                   </div>
                 ))}
 
-                <div className="col-span-2 sm:col-span-3 lg:col-span-1 rounded-2xl border-2 border-amber-300/80 bg-gradient-to-b from-amber-50/80 to-white p-3 shadow-xs">
+                <div className="w-[156px] shrink-0 snap-start sm:w-auto flex flex-col justify-between rounded-2xl border-2 border-amber-300/80 bg-gradient-to-b from-amber-50/80 to-white p-3.5 shadow-xs">
                   <div className="flex items-center justify-between gap-1">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow-xs">
-                      <Crown className="h-4 w-4" />
+                      <Crown className="h-4 w-4 shrink-0" />
                     </span>
-                    <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-black text-amber-950">
+                    <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-black text-amber-950 whitespace-nowrap">
                       المحطة الختامية
                     </span>
                   </div>
-                  <h3 className="mt-2 text-xs font-black text-slate-900">عهدٌ يرويه المستقبل</h3>
-                  <p className="text-[10px] font-bold text-amber-800" dir="ltr">
-                    My Promise, My Future
-                  </p>
+                  <div className="mt-2.5">
+                    <h3 className="text-xs font-black text-slate-900 leading-snug">عهدٌ يرويه المستقبل</h3>
+                    <p className="mt-0.5 text-[10px] font-bold text-amber-800" dir="ltr">
+                      My Promise, My Future
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

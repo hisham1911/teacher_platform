@@ -6,10 +6,11 @@ import {
   Flame,
   Trophy,
   RotateCcw,
-  ChevronRight,
+  ChevronLeft,
   ArrowLeft,
   Sparkles,
   X,
+  Zap,
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
@@ -18,6 +19,7 @@ import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guest
 import {
   getStudentIdentity,
   normalizeStudentName,
+  STUDENT_IDENTITY_UPDATED_EVENT,
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
@@ -109,7 +111,16 @@ export default function SpeedChallengePage() {
   useStageScrollReset(gameState);
 
   useEffect(() => {
+    const syncIdentity = () => {
+      const id = getStudentIdentity();
+      if (id) {
+        setPlayerName(id.name);
+        setPlayerGrade(id.grade);
+      }
+    };
+    window.addEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
     return () => {
+      window.removeEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
       if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     };
   }, []);
@@ -142,13 +153,13 @@ export default function SpeedChallengePage() {
       hasRecordedResultRef.current = true;
       playSound('gameover');
       const totalAnswered = correctCount + wrongCount;
-      let title = 'مشارك رائع';
+      let title = 'متسابقة رائعة';
       if (score >= 250) {
         title = 'أسطورة السرعة والذكاء';
       } else if (score >= 150) {
-        title = 'المفكر الصاروخي';
+        title = 'المفكّرة الصاروخية';
       } else if (score >= 80) {
-        title = 'بطل متقدّم';
+        title = 'بطلة متقدّمة';
       }
       const totalQuestions = Math.max(1, totalAnswered);
       const percentage = Math.round((correctCount / totalQuestions) * 100);
@@ -180,7 +191,7 @@ export default function SpeedChallengePage() {
           ? resolvedIdentity.studentKey
           : undefined;
       void studentResultsClient.recordResult({
-        studentName: cleanName || 'طالب متميز',
+        studentName: cleanName || 'طالبة متميزة',
         studentKey: matchedStudentKey,
         category: 'speed',
         activityTitle: 'تحدي السرعة Spark',
@@ -252,17 +263,17 @@ export default function SpeedChallengePage() {
   }
 
   // Title rank evaluation
-  let rankTitle = 'مشارك رائع';
-  let rankDesc = 'بداية جيدة! كل تدريب إضافي سيزيد من سرعتك ودقتك.';
+  let rankTitle = 'متسابقة رائعة';
+  let rankDesc = 'بداية موفّقة! كل تدريب إضافي سيزيد من سرعتكِ ودقّتكِ.';
   if (score >= 250) {
     rankTitle = 'أسطورة السرعة والذكاء';
-    rankDesc = 'أداء استثنائي وخارق! سرعة بديهة ودقة عالية تضعك في قمة الأبطال.';
+    rankDesc = 'أداء استثنائي وخارق! سرعة بديهة ودقة عالية تضعكِ في قمة البطلات.';
   } else if (score >= 150) {
-    rankTitle = 'المفكر الصاروخي';
-    rankDesc = 'سرعة فائقة وتركيز مدهش! استطعت إحراز نقاط رائعة جداً.';
+    rankTitle = 'المفكّرة الصاروخية';
+    rankDesc = 'سرعة فائقة وتركيز مدهش! استطعتِ إحراز نقاط رائعة جداً.';
   } else if (score >= 80) {
-    rankTitle = 'بطل متقدّم';
-    rankDesc = 'سرعة جيدة وتركيز ممتاز! يمكنك كسر رقمك القياسي بمحاولة ثانية.';
+    rankTitle = 'بطلة متقدّمة';
+    rankDesc = 'سرعة جيدة وتركيز ممتاز! يمكنكِ كسر رقمكِ القياسي بمحاولة ثانية.';
   }
 
   // =========================================================================
@@ -281,23 +292,23 @@ export default function SpeedChallengePage() {
             <button
               type="button"
               onClick={() => setGameState('lobby')}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white transition"
               title="خروج"
               aria-label="خروج"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5 shrink-0" />
             </button>
 
             {/* Score */}
             <div className="flex flex-col items-center">
               <span className="text-[10px] font-bold text-slate-400">النقاط</span>
-              <span className="text-lg sm:text-xl font-black text-amber-400">{score}</span>
+              <span className="text-lg sm:text-xl font-black text-amber-400 tabular-nums">{score}</span>
             </div>
 
             {/* Timer */}
             <div className="flex flex-col items-center">
               <div
-                className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl border-2 text-base sm:text-lg font-black transition-colors ${
+                className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-xl border-2 text-base sm:text-lg font-black tabular-nums transition-colors ${
                   timeLeft <= 10
                     ? 'border-rose-500 bg-rose-500/20 text-rose-400 animate-pulse'
                     : 'border-slate-700 bg-slate-800 text-white'
@@ -312,7 +323,7 @@ export default function SpeedChallengePage() {
             <div className="flex flex-col items-center">
               <span className="text-[10px] font-bold text-slate-400">التتابع</span>
               <span
-                className={`text-lg sm:text-xl font-black transition-transform ${
+                className={`text-lg sm:text-xl font-black tabular-nums transition-transform ${
                   streak >= 3 ? 'text-rose-400 scale-110' : 'text-slate-300'
                 }`}
               >
@@ -374,182 +385,227 @@ export default function SpeedChallengePage() {
       <PublicBackdrop />
       <PortalNav />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-8 sm:py-10">
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
         {/* Breadcrumb */}
-        <div className="mb-4 self-start flex items-center gap-1.5 text-xs font-bold text-slate-500">
-          <Link to="/competitions" className="hover:text-violet-700 transition">
+        <nav aria-label="مسار التنقل" className="mb-5 flex items-center gap-1.5 text-xs font-bold text-slate-500">
+          <Link to="/competitions" className="inline-flex min-h-8 items-center hover:text-violet-700 transition">
             المسابقات
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-rose-700 font-black">تحدي السرعة 60 ثانية</span>
-        </div>
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <span className="font-black text-rose-700">تحدي السرعة 60 ثانية</span>
+        </nav>
 
         {/* LOBBY STAGE */}
         {gameState === 'lobby' && (
-          <div className="w-full rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-6 text-center shadow-xs sm:p-10 backdrop-blur-xl">
-            <span className="mx-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl sm:rounded-3xl bg-gradient-to-br from-rose-500 via-pink-600 to-amber-500 text-white shadow-lg shadow-rose-500/20">
-              <Timer className="h-8 w-8 sm:h-10 sm:w-10" />
-            </span>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black tracking-widest text-rose-600" dir="ltr">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>60-SECOND SPEED CHALLENGE</span>
-            </span>
-            <h1 className="mt-1 text-2xl sm:text-4xl font-black text-slate-950">
-              تحدي السرعة 60 ثانية
-            </h1>
-            <p className="mx-auto mt-2.5 max-w-lg text-xs sm:text-sm font-semibold leading-relaxed text-slate-600">
-              لديك 60 ثانية لحل أكبر قدر ممكن من الأسئلة السريعة! كل إجابة صحيحة تمنحك نقاطاً، وكل 3 إجابات متتالية تضاعف نقاطك 🔥
-            </p>
+          <div className="space-y-8 animate-page-enter">
+            {/* Hero Header */}
+            <section className="rounded-3xl border border-rose-200/70 bg-white/90 p-6 text-center shadow-xs backdrop-blur-xl sm:p-9">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-amber-500 text-white shadow-lg shadow-rose-500/20 sm:h-18 sm:w-18 sm:rounded-3xl">
+                <Timer className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
+              </div>
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-[11px] font-black text-rose-800">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                <span dir="ltr">60-SECOND SPEED CHALLENGE</span>
+              </div>
+              <h1 className="mt-2.5 text-2xl font-black leading-[1.35] text-slate-950 sm:text-4xl">
+                تحدي السرعة 60 ثانية
+              </h1>
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs font-semibold leading-relaxed text-slate-600 sm:text-base">
+                لديكِ 60 ثانية للإجابة عن أكبر عدد ممكن من الأسئلة السريعة في القواعد والمفردات! كل إجابة صحيحة تمنحكِ نقاطاً، وكل 3 إجابات متتالية تضاعف رصيدكِ 🔥
+              </p>
+            </section>
 
-            <div className="mx-auto mt-6 max-w-md space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-right">
+            {/* Balanced 2-Column Lobby Surface */}
+            <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+              {/* Student Registration & Start Card */}
+              <div className="flex flex-col space-y-6 rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-xs backdrop-blur-xl sm:p-7 lg:col-span-7">
                 <div>
-                  <label htmlFor="speed-player-name" className="mb-1 block text-xs font-bold text-slate-700">
-                    اسم الكريم:
-                  </label>
-                  <input
-                    id="speed-player-name"
-                    type="text"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    placeholder="اكتب اسمك للبدء..."
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-center sm:text-right text-base font-bold text-slate-900 placeholder-slate-400 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100"
-                  />
+                  <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/70">
+                      <Zap className="h-5 w-5 shrink-0" />
+                    </span>
+                    <div>
+                      <h2 className="text-base font-black text-slate-950 sm:text-lg">
+                        بيانات المتسابقة وبدء الجولة
+                      </h2>
+                      <p className="text-xs font-semibold text-slate-500">
+                        أدخلي اسمكِ وصفّكِ الدراسي لتسجيل نتيجتكِ في لوحة الشرف وملفكِ.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="speed-player-name" className="mb-1.5 block text-xs font-bold text-slate-700">
+                        اسم الطالبة <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="speed-player-name"
+                        type="text"
+                        value={playerName}
+                        onChange={(e) => setPlayerName(e.target.value)}
+                        placeholder="اكتبي اسمكِ للبدء..."
+                        className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-base font-bold text-slate-900 placeholder-slate-400 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100 sm:text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="speed-player-grade" className="mb-1.5 block text-xs font-bold text-slate-700">
+                        الصف الدراسي
+                      </label>
+                      <select
+                        id="speed-player-grade"
+                        value={playerGrade}
+                        onChange={(e) => setPlayerGrade(e.target.value)}
+                        className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100 cursor-pointer"
+                      >
+                        {GRADE_OPTIONS.map((g) => (
+                          <option key={g} value={g}>
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {playerName.trim().length >= 2 && !playerName.trim().includes(' ') && (
+                    <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-bold text-amber-800 animate-page-enter">
+                      💡 فضلاً اكتبي الاسم الثنائي أو الثلاثي لتوثيق نتيجتكِ بوضوح في لوحة الشرف
+                    </p>
+                  )}
                 </div>
-                <div>
-                  <label htmlFor="speed-player-grade" className="mb-1 block text-xs font-bold text-slate-700">
-                    الصف الدراسي:
-                  </label>
-                  <select
-                    id="speed-player-grade"
-                    value={playerGrade}
-                    onChange={(e) => setPlayerGrade(e.target.value)}
-                    className="w-full min-h-[46px] rounded-2xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100 cursor-pointer"
+
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={handleStart}
+                    disabled={playerName.trim().length < 2}
+                    className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-6 py-3.5 text-sm font-black text-white shadow-md shadow-rose-500/25 transition hover:brightness-110 active:scale-95 disabled:from-slate-200 disabled:to-slate-300 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                   >
-                    {GRADE_OPTIONS.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
+                    <span>انطلقي في التحدي الآن!</span>
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
+                  </button>
                 </div>
               </div>
 
-              {playerName.trim().length >= 2 && !playerName.trim().includes(' ') && (
-                <p className="text-xs font-bold text-amber-600 animate-page-enter">
-                  💡 فضلاً اكتب الاسم الثنائي أو الثلاثي لتوثيق نتيجتك في لوحة الشرف
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={handleStart}
-                disabled={playerName.trim().length < 2}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 py-3.5 text-xs sm:text-sm font-black text-white shadow-md shadow-rose-500/25 transition hover:brightness-110 active:scale-95 disabled:from-slate-200 disabled:to-slate-300 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
-              >
-                <span>انطلق في التحدي!</span>
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-right">
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
-                <Clock className="h-5 w-5 text-amber-500" />
-                <h2 className="mt-2 text-xs sm:text-sm font-bold text-slate-900">60 ثانية فقط</h2>
-                <p className="text-[11px] text-slate-500">الوقت يمر بسرعة</p>
+              {/* Rules & Scoring Card */}
+              <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/95 p-5 shadow-xs backdrop-blur-xl sm:p-7 lg:col-span-5">
+                <div>
+                  <h2 className="text-base font-black text-slate-950 sm:text-lg">
+                    نظام النقاط وقواعد الجولة
+                  </h2>
+                  <p className="mt-1 text-xs font-semibold text-slate-500">
+                    سرعة البديهة مع الدقة ترفع رصيدكِ وتمنحكِ لقباً أعلى.
+                  </p>
+                  <div className="mt-4 space-y-2.5">
+                    <div className="flex items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/55 p-3.5">
+                      <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                      <div>
+                        <h3 className="text-xs font-black text-slate-900 sm:text-sm">60 ثانية متواصلة</h3>
+                        <p className="mt-0.5 text-xs font-medium text-slate-600">
+                          أجيبي على أكبر عدد من الأسئلة قبل انتهاء العد التنازلي.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3 rounded-2xl border border-rose-100 bg-rose-50/55 p-3.5">
+                      <Flame className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+                      <div>
+                        <h3 className="text-xs font-black text-slate-900 sm:text-sm">مضاعفة التتابع</h3>
+                        <p className="mt-0.5 text-xs font-medium text-slate-600">
+                          3 إجابات صحيحة متتالية تضاعف النقاط ×2، و5 متتالية ×3!
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3 rounded-2xl border border-violet-100 bg-violet-50/55 p-3.5">
+                      <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-violet-600" />
+                      <div>
+                        <h3 className="text-xs font-black text-slate-900 sm:text-sm">نقاط ومراتب</h3>
+                        <p className="mt-0.5 text-xs font-medium text-slate-600">
+                          نافسي زميلاتكِ وتصدّري لوحة شرف أبطال السرعة.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
-                <Flame className="h-5 w-5 text-rose-500" />
-                <h2 className="mt-2 text-xs sm:text-sm font-bold text-slate-900">مضاعف الحماس</h2>
-                <p className="text-[11px] text-slate-500">نقاط مضاعفة مع التتابع</p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-3.5">
-                <Trophy className="h-5 w-5 text-purple-500" />
-                <h2 className="mt-2 text-xs sm:text-sm font-bold text-slate-900">رقم قياسي</h2>
-                <p className="text-[11px] text-slate-500">نافس وتصدر المراتب</p>
-              </div>
-            </div>
-          </div>
-        )}
+            </section>
 
-        {gameState === 'lobby' && (
-          <ChampionsLeaderboard
-            category="speed"
-            variant="light"
-            showTabs={false}
-            limit={10}
-            title="لوحة شرف أبطال السرعة ⚡"
-            subtitle="أسرع 10 أبطال في الإجابات الصحيحة خلال 60 ثانية"
-            className="w-full max-w-3xl mt-8"
-          />
-        )}
-
-        {/* TIME'S UP STAGE */}
-        {gameState === 'timesup' && (
-          <div className="w-full rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-6 text-center shadow-xs sm:p-10 backdrop-blur-xl">
-            <span className="mx-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-400 via-rose-500 to-purple-600 text-white shadow-lg shadow-amber-500/20">
-              <Trophy className="h-8 w-8 sm:h-10 sm:w-10" />
-            </span>
-            <span className="mt-4 inline-block text-xs font-black tracking-wider text-rose-600" dir="ltr">
-              TIME IS UP!
-            </span>
-            <h1 className="mt-1 text-2xl sm:text-4xl font-black text-slate-950">انتهت الـ 60 ثانية!</h1>
-
-            <div className="my-5 rounded-2xl border border-amber-300 bg-amber-50/90 p-4">
-              <span className="text-xs font-bold text-amber-800">الرتبة المحققة لـ {playerName}:</span>
-              <h2 className="mt-1 text-xl sm:text-2xl font-black text-amber-900">{rankTitle}</h2>
-              <p className="mt-1 text-xs text-amber-700">{rankDesc}</p>
-            </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                <span className="text-[11px] font-bold text-slate-500">مجموع النقاط</span>
-                <div className="mt-1 text-xl sm:text-2xl font-black text-amber-600">{score}</div>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                <span className="text-[11px] font-bold text-slate-500">إجابات صحيحة</span>
-                <div className="mt-1 text-xl sm:text-2xl font-black text-emerald-600">{correctCount}</div>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                <span className="text-[11px] font-bold text-slate-500">إجابات خاطئة</span>
-                <div className="mt-1 text-xl sm:text-2xl font-black text-rose-600">{wrongCount}</div>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                <span className="text-[11px] font-bold text-slate-500">أعلى تتابع</span>
-                <div className="mt-1 text-xl sm:text-2xl font-black text-purple-600">{maxStreak} 🔥</div>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleStart}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-7 py-3 text-xs sm:text-sm font-black text-white shadow-md hover:brightness-110 active:scale-95 transition"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>العب مرة أخرى</span>
-              </button>
-              <Link
-                to="/competitions"
-                className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-xs transition"
-              >
-                العودة للمسابقات
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {gameState === 'timesup' && (
-          <div className="w-full max-w-3xl mt-8">
             <ChampionsLeaderboard
               category="speed"
               variant="light"
               showTabs={false}
               limit={10}
-              title="لوحة شرف أبطال السرعة ⚡"
-              subtitle="قارن رصيدك في لوحة الشرف"
+              title="لوحة شرف بطلات السرعة ⚡"
+              subtitle="أسرع 10 طالبات في الإجابات الصحيحة خلال 60 ثانية"
+              className="w-full"
+            />
+          </div>
+        )}
+
+        {/* TIME'S UP STAGE */}
+        {gameState === 'timesup' && (
+          <div className="space-y-8 animate-page-enter">
+            <div className="mx-auto w-full max-w-3xl rounded-3xl border border-slate-200/90 bg-white/95 p-6 text-center shadow-xs backdrop-blur-xl sm:p-10">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-purple-600 text-white shadow-lg shadow-amber-500/20 sm:h-20 sm:w-20 sm:rounded-3xl">
+                <Trophy className="h-8 w-8 shrink-0 sm:h-10 sm:w-10" />
+              </span>
+              <span className="mt-4 inline-block text-xs font-black tracking-wider text-rose-600" dir="ltr">
+                TIME IS UP!
+              </span>
+              <h1 className="mt-1 text-2xl font-black text-slate-950 sm:text-4xl">انتهت الـ 60 ثانية!</h1>
+
+              <div className="my-5 rounded-2xl border border-amber-300 bg-amber-50/90 p-4 sm:p-5">
+                <span className="text-xs font-bold text-amber-800">الرتبة المحققة للطالبة {playerName}:</span>
+                <h2 className="mt-1 text-xl font-black text-amber-950 sm:text-2xl">{rankTitle}</h2>
+                <p className="mt-1 text-xs font-semibold text-amber-800 sm:text-sm">{rankDesc}</p>
+              </div>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-3.5">
+                  <span className="text-[11px] font-bold text-amber-800">مجموع النقاط</span>
+                  <div className="mt-1 text-xl font-black text-amber-700 tabular-nums sm:text-2xl">{score}</div>
+                </div>
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
+                  <span className="text-[11px] font-bold text-emerald-800">إجابات صحيحة</span>
+                  <div className="mt-1 text-xl font-black text-emerald-700 tabular-nums sm:text-2xl">{correctCount}</div>
+                </div>
+                <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-3.5">
+                  <span className="text-[11px] font-bold text-rose-800">إجابات خاطئة</span>
+                  <div className="mt-1 text-xl font-black text-rose-700 tabular-nums sm:text-2xl">{wrongCount}</div>
+                </div>
+                <div className="rounded-2xl border border-violet-100 bg-violet-50/60 p-3.5">
+                  <span className="text-[11px] font-bold text-violet-800">أعلى تتابع</span>
+                  <div className="mt-1 text-xl font-black text-violet-700 tabular-nums sm:text-2xl">{maxStreak} 🔥</div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-7 py-3 text-xs font-black text-white shadow-md transition hover:brightness-110 active:scale-95 sm:w-auto sm:text-sm"
+                >
+                  <RotateCcw className="h-4 w-4 shrink-0" />
+                  <span>أعيدي التحدي</span>
+                </button>
+                <Link
+                  to="/competitions"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-3 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 sm:w-auto sm:text-sm"
+                >
+                  العودة للمسابقات
+                </Link>
+              </div>
+            </div>
+
+            <ChampionsLeaderboard
+              category="speed"
+              variant="light"
+              showTabs={false}
+              limit={10}
+              title="لوحة شرف بطلات السرعة ⚡"
+              subtitle="قارني رصيدكِ في لوحة الشرف"
+              className="w-full"
             />
           </div>
         )}

@@ -5,7 +5,8 @@ import {
   Trophy,
   RotateCcw,
   Sparkles,
-  ChevronRight,
+  ChevronLeft,
+  ArrowLeft,
   CheckCircle2,
   XCircle,
   X,
@@ -24,6 +25,7 @@ import { GRADE_OPTIONS, studentResultsClient } from '../../data/api-client/guest
 import {
   getStudentIdentity,
   normalizeStudentName,
+  STUDENT_IDENTITY_UPDATED_EVENT,
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
@@ -130,7 +132,16 @@ export default function MillionChallengePage() {
   const feedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const syncIdentity = () => {
+      const id = getStudentIdentity();
+      if (id) {
+        setName(id.name);
+        setGrade(id.grade);
+      }
+    };
+    window.addEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
     return () => {
+      window.removeEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
       if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     };
   }, []);
@@ -222,7 +233,7 @@ export default function MillionChallengePage() {
         ? resolvedIdentity.studentKey
         : undefined;
     void studentResultsClient.recordResult({
-      studentName: cleanName || 'طالب متميز',
+      studentName: cleanName || 'طالبة متميزة',
       studentKey: matchedStudentKey,
       category: 'million',
       activityTitle: 'تحدي المليون Spark',
@@ -349,11 +360,11 @@ export default function MillionChallengePage() {
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sky-200 hover:bg-white/10 hover:text-white transition"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sky-200 hover:bg-white/10 hover:text-white transition"
               title="خروج من المسابقة"
               aria-label="خروج"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5 shrink-0" />
             </button>
 
             <div className="flex flex-1 flex-col gap-1 px-1 sm:px-3 min-w-0">
@@ -467,12 +478,12 @@ export default function MillionChallengePage() {
             {/* Question & Lifelines & 4 Options */}
             <div className="lg:col-span-9 flex flex-col justify-center space-y-2.5 sm:space-y-3.5">
               {/* 3 Lifelines Header */}
-              <div className="flex items-center justify-center gap-2 sm:gap-3">
+              <div className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
                 <button
                   type="button"
                   onClick={handleFiftyFifty}
                   disabled={usedLifelines.fiftyFifty || selected !== null}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
                     usedLifelines.fiftyFifty
                       ? 'border-white/5 bg-white/5 text-white/30 line-through cursor-not-allowed'
                       : 'border-amber-400/40 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25 active:scale-95 shadow-sm'
@@ -487,14 +498,14 @@ export default function MillionChallengePage() {
                   type="button"
                   onClick={handleHint}
                   disabled={usedLifelines.hint || selected !== null || !question.hint}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
                     usedLifelines.hint
                       ? 'border-white/5 bg-white/5 text-white/30 line-through cursor-not-allowed'
                       : 'border-amber-400/40 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25 active:scale-95 shadow-sm'
                   }`}
                   title={usedLifelines.hint ? 'تم استخدام التلميح' : 'تلميح المعلمة'}
                 >
-                  <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
+                  <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                   <span>تلميح</span>
                 </button>
 
@@ -502,14 +513,14 @@ export default function MillionChallengePage() {
                   type="button"
                   onClick={handleSwitchQuestion}
                   disabled={usedLifelines.switchQuestion || selected !== null}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] sm:text-xs font-black transition ${
                     usedLifelines.switchQuestion
                       ? 'border-white/5 bg-white/5 text-white/30 line-through cursor-not-allowed'
                       : 'border-amber-400/40 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25 active:scale-95 shadow-sm'
                   }`}
                   title={usedLifelines.switchQuestion ? 'تم استخدام تبديل السؤال' : 'تبديل السؤال بسؤال بديل'}
                 >
-                  <Shuffle className="h-3.5 w-3.5 text-amber-400" />
+                  <Shuffle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                   <span>تبديل</span>
                 </button>
               </div>
@@ -613,7 +624,7 @@ export default function MillionChallengePage() {
             <div className="flex-1 min-w-0">
               {isCorrectFeedback === true ? (
                 <span className="text-emerald-300">
-                  ✨ إجابة صحيحة! أحسنت، رصيدك الآن: ⭐ {question.points.toLocaleString()} نقطة!
+                  ✨ إجابة صحيحة! أحسنتِ، رصيدكِ الآن: ⭐ {question.points.toLocaleString()} نقطة!
                 </span>
               ) : isCorrectFeedback === false ? (
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-rose-200">
@@ -628,7 +639,7 @@ export default function MillionChallengePage() {
                       🛡️ تم تأمين {calculateGuaranteedPoints(currentLevel).toLocaleString()} نقطة في محطة الأمان!
                     </span>
                   ) : (
-                    <span className="text-sky-300/80">لم تصل لمحطة الأمان بعد.</span>
+                    <span className="text-sky-300/80">لم تصلي لمحطة الأمان بعد.</span>
                   )}
                 </div>
               ) : (
@@ -665,197 +676,228 @@ export default function MillionChallengePage() {
     <div className="challenge-shell flex min-h-dvh flex-col" dir="rtl">
       <PortalNav variant="dark" />
 
-      <main className="relative z-10 flex min-h-[calc(100dvh-6.5rem)] flex-1 flex-col items-center justify-center px-4 py-8 sm:py-12">
-        <div className="mb-4 self-start max-w-xl w-full mx-auto flex items-center gap-1.5 text-xs font-bold text-sky-200/70">
-          <Link className="hover:text-amber-400 transition" to="/competitions">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+        <nav aria-label="مسار التنقل" className="mb-5 flex items-center gap-1.5 text-xs font-bold text-sky-200/75">
+          <Link className="inline-flex min-h-8 items-center hover:text-amber-400 transition" to="/competitions">
             المسابقات والتحديات
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-sky-300/60" />
           <span className="text-amber-400 font-black">تحدي المليون Spark</span>
-        </div>
+        </nav>
 
         {stage === 'welcome' && (
-          <div className="challenge-panel challenge-enter w-full max-w-xl py-8 px-5 sm:p-10 space-y-6 text-center">
-            <div>
-              <span className="mb-3 inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.3)]">
-                <Award className="h-8 w-8 sm:h-9 sm:w-9" />
+          <div className="space-y-8 animate-page-enter">
+            {/* Hero Header */}
+            <section className="challenge-panel challenge-enter px-5 py-7 text-center sm:px-9 sm:py-10">
+              <span className="mb-3 inline-flex h-15 w-15 sm:h-17 sm:w-17 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.3)]">
+                <Award className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
               </span>
-              <p className="text-xs font-black tracking-[0.2em] text-[var(--challenge-accent)]">
-                SPARK CHALLENGE
+              <p className="text-xs font-black tracking-[0.2em] text-[var(--challenge-accent)]" dir="ltr">
+                SPARK MILLION CHALLENGE
               </p>
-              <h1 className="mt-1.5 text-2xl font-black text-white sm:text-4xl">تحدي المليون Spark</h1>
-            </div>
+              <h1 className="mt-1.5 text-2xl font-black leading-[1.35] text-white sm:text-4xl">
+                تحدي المليون Spark
+              </h1>
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs font-semibold leading-relaxed text-sky-100/85 sm:text-base">
+                تسلّقي سلّم المجد من 15 سؤالاً متدرّجاً في اللغة الإنجليزية، واستخدمي وسائل المساعدة الثلاث للوصول إلى الجائزة الكبرى!
+              </p>
+            </section>
 
-            {/* Input with Grade & Start Button */}
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-right">
+            {/* Balanced 2-Column Lobby Surface */}
+            <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+              {/* Registration & Start Card */}
+              <div className="challenge-panel flex flex-col space-y-6 p-5 sm:p-7 lg:col-span-7">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-sky-200">
-                    اسم الطالب / الطالبة:
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="مثال: سارة أحمد الخالدي..."
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full min-h-12 rounded-2xl bg-white/10 px-4 py-2.5 text-center sm:text-right text-base font-bold text-white placeholder-white/40 outline-none ring-2 ring-white/10 transition-all focus:bg-white/15 focus:ring-[var(--challenge-accent)]"
-                    maxLength={35}
-                  />
+                  <div className="mb-5 flex items-center gap-3 border-b border-white/10 pb-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/15 text-amber-300">
+                      <Sparkles className="h-5 w-5 shrink-0" />
+                    </span>
+                    <div>
+                      <h2 className="text-base font-black text-white sm:text-lg">
+                        بيانات المتسابقة وبدء التحدي
+                      </h2>
+                      <p className="text-xs font-semibold text-sky-200/75">
+                        تُحفظ نقاطكِ في لوحة الشرف وملفكِ فور انتهاء الجولة.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 text-right">
+                    <div>
+                      <label htmlFor="million-player-name" className="mb-1.5 block text-xs font-bold text-sky-200">
+                        اسم الطالبة <span className="text-amber-300">*</span>
+                      </label>
+                      <input
+                        id="million-player-name"
+                        type="text"
+                        placeholder="مثال: سارة أحمد الخالدي..."
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full min-h-12 rounded-2xl bg-white/10 px-4 py-2.5 text-base font-bold text-white placeholder-white/40 outline-none ring-2 ring-white/10 transition-all focus:bg-white/15 focus:ring-[var(--challenge-accent)] sm:text-sm"
+                        maxLength={35}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="million-player-grade" className="mb-1.5 block text-xs font-bold text-sky-200">
+                        الصف الدراسي
+                      </label>
+                      <select
+                        id="million-player-grade"
+                        value={grade}
+                        onChange={(e) => setGrade(e.target.value)}
+                        className="w-full min-h-12 rounded-2xl bg-slate-800/90 border border-white/20 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none focus:ring-2 focus:ring-[var(--challenge-accent)] cursor-pointer"
+                      >
+                        {GRADE_OPTIONS.map((g) => (
+                          <option key={g} value={g} className="bg-slate-900 text-white">
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {name.trim().length >= 2 && !name.trim().includes(' ') && (
+                    <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-200 animate-page-enter">
+                      💡 فضلاً اكتبي الاسم الثنائي أو الثلاثي لتوثيق نتيجتكِ بوضوح في لوحة الشرف
+                    </p>
+                  )}
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-sky-200">
-                    الصف الدراسي:
-                  </label>
-                  <select
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value)}
-                    className="w-full min-h-12 rounded-2xl bg-slate-800/90 border border-white/20 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white outline-none focus:ring-2 focus:ring-[var(--challenge-accent)] cursor-pointer"
+
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={handleStart}
+                    disabled={name.trim().length < 2}
+                    className="w-full flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 px-8 py-3.5 text-sm sm:text-base font-black text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40 cursor-pointer"
                   >
-                    {GRADE_OPTIONS.map((g) => (
-                      <option key={g} value={g} className="bg-slate-900 text-white">
-                        {g}
-                      </option>
-                    ))}
-                  </select>
+                    <Sparkles className="h-5 w-5 shrink-0" />
+                    <span>ابدئي التحدي الآن</span>
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
+                  </button>
                 </div>
               </div>
 
-              {name.trim().length >= 2 && !name.trim().includes(' ') && (
-                <p className="text-xs font-bold text-amber-300 animate-page-enter">
-                  💡 فضلاً اكتب الاسم الثنائي أو الثلاثي لتوثيق نتيجتك في لوحة الشرف
+              {/* Challenge Rules Card */}
+              <div className="challenge-panel flex flex-col justify-between p-5 sm:p-7 lg:col-span-5">
+                <div>
+                  <h2 className="text-base font-black text-white sm:text-lg">قواعد التحدي ومحطات الأمان</h2>
+                  <p className="mt-1 text-xs font-semibold text-sky-200/75">
+                    راجعي آلية الصعود ووسائل المساعدة قبل بدء المسابقة.
+                  </p>
+                  <ul className="mt-4 flex flex-col gap-2.5 text-xs sm:text-sm font-semibold leading-relaxed text-sky-100">
+                    <li className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3">
+                      <span className="text-[var(--challenge-accent)] font-black shrink-0">1.</span>
+                      <span>15 سؤالاً متدرّج الصعوبة للوصول إلى جائزة المليون نقطة.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
+                      <span className="text-emerald-400 font-black shrink-0">2.</span>
+                      <span>محطتا أمان تضمنان رصيدكِ: المستوى 5 (1,000 نقطة) والمستوى 10 (32,000 نقطة).</span>
+                    </li>
+                    <li className="flex items-start gap-2.5 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3">
+                      <span className="text-amber-300 font-black shrink-0">3.</span>
+                      <span>3 وسائل مساعدة: حذف خيارين (50:50)، تلميح المعلمة، وتبديل السؤال.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5 rounded-xl border border-sky-400/20 bg-sky-500/10 p-3">
+                      <span className="text-sky-300 font-black shrink-0">4.</span>
+                      <span>يمكنكِ الانسحاب في أي وقت وتأمين رصيدكِ الحالي، وانتبهي فالإجابة الخاطئة تنهي الجولة!</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <ChampionsLeaderboard
+              category="million"
+              variant="dark"
+              showTabs={false}
+              limit={10}
+              title="لوحة شرف بطلات المليون 🏆"
+              subtitle="أعلى 10 طالبات حقّقن أكبر عدد من النقاط والجوائز"
+              className="w-full"
+            />
+          </div>
+        )}
+
+        {stage === 'result' && (
+          <div className="space-y-8 animate-page-enter">
+            <div
+              className={`challenge-panel challenge-enter mx-auto w-full max-w-2xl py-8 px-5 sm:p-10 space-y-6 text-center ${
+                resultReason === 'win'
+                  ? 'challenge-result-win'
+                  : 'challenge-result-lose'
+              }`}
+            >
+              <div>
+                <span className="mb-4 inline-flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl sm:rounded-3xl bg-white/10 text-white shadow-xl backdrop-blur-md">
+                  {resultReason === 'win' ? (
+                    <Trophy className="h-8 w-8 shrink-0 sm:h-10 sm:w-10 text-amber-400" />
+                  ) : resultReason === 'safe_haven' ? (
+                    <Shield className="h-8 w-8 shrink-0 sm:h-10 sm:w-10 text-emerald-400" />
+                  ) : resultReason === 'walked' ? (
+                    <Award className="h-8 w-8 shrink-0 sm:h-10 sm:w-10 text-sky-400" />
+                  ) : (
+                    <RotateCcw className="h-8 w-8 shrink-0 sm:h-10 sm:w-10 text-rose-400" />
+                  )}
+                </span>
+
+                <h2 className="text-2xl sm:text-4xl font-black text-white leading-[1.35]">
+                  {resultReason === 'win'
+                    ? `مبروك يا ${name}! الفوز الكبير في تحدي Spark! 🏆`
+                    : resultReason === 'walked'
+                    ? `قرار ذكي يا ${name}! تم الانسحاب وتأمين الرصيد بنجاح 👏`
+                    : resultReason === 'safe_haven'
+                    ? `محاولة ممتازة يا ${name}! تم الوصول لمحطة الأمان 🛡️`
+                    : `محاولة جيدة يا ${name}! حظاً أوفر في الجولة القادمة`}
+                </h2>
+
+                <p className="mt-2 text-sm sm:text-base font-bold text-sky-200">
+                  {resultReason === 'win'
+                    ? 'أنتِ بطلة Spark وحققتِ العلامة الكاملة عن جدارة واستحقاق!'
+                    : resultReason === 'walked'
+                    ? `تم تأمين رصيدكِ بنجاح عند المستوى ${finalLevel} من 15`
+                    : resultReason === 'safe_haven'
+                    ? `توقفتِ عند المستوى ${finalLevel} وخرجتِ برصيد محطة الأمان المضمون!`
+                    : finalLevel === 0
+                    ? 'لم تجتازي السؤال الأول — حاولي مرة أخرى!'
+                    : `اجتزتِ ${finalLevel} من 15 مستوى (توقفتِ عند السؤال ${finalLevel + 1})`}
                 </p>
-              )}
+              </div>
 
-              <button
-                type="button"
-                onClick={handleStart}
-                disabled={name.trim().length < 2}
-                className="w-full flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 px-8 py-3.5 text-base font-black text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40 cursor-pointer"
-              >
-                <Sparkles className="h-5 w-5" />
-                <span>ابدأ التحدي الآن</span>
-              </button>
+              <div className="inline-flex items-center gap-2.5 rounded-2xl bg-black/40 px-6 py-3 border border-white/10">
+                <span className="text-xs sm:text-sm font-bold text-sky-300">الرصيد النهائي المحقق:</span>
+                <span className="text-2xl sm:text-3xl font-black text-[var(--challenge-accent)] tabular-nums">
+                  ⭐ {finalPoints.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={handleRestart}
+                  className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--challenge-accent)] px-7 py-3.5 text-xs sm:text-sm font-black text-slate-950 transition hover:brightness-105 active:scale-95 sm:w-auto"
+                >
+                  <RotateCcw className="h-4 w-4 shrink-0" />
+                  <span>أعيدي التحدي</span>
+                </button>
+                <Link
+                  className="w-full inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 bg-white/5 px-6 py-3.5 text-xs sm:text-sm font-bold text-white transition hover:bg-white/10 sm:w-auto"
+                  to="/competitions"
+                >
+                  العودة للمسابقات
+                </Link>
+              </div>
             </div>
 
-            <div className="rounded-2xl bg-white/5 p-4 text-right border border-white/10">
-              <ul className="flex flex-col gap-2 text-xs sm:text-sm font-semibold leading-relaxed text-sky-100">
-                <li className="flex items-start gap-2">
-                  <span className="text-[var(--challenge-accent)] font-black">1.</span>
-                  <span>15 سؤالاً متدرج الصعوبة للوصول إلى جائزة المليون نقطة.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-emerald-400 font-black">2.</span>
-                  <span>محطتا أمان تضمن رصيدك: المستوى 5 (1,000 نقطة) والمستوى 10 (32,000 نقطة).</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-amber-400 font-black">3.</span>
-                  <span>3 وسائل مساعدة: حذف خيارين (50:50)، تلميح المعلمة، وتبديل السؤال.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-sky-300 font-black">4.</span>
-                  <span>يمكنك الانسحاب في أي وقت وتأمين رصيدك الحالي كاملاً!</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-rose-400 font-black">5.</span>
-                  <span>احذر: أي إجابة خاطئة تنهي الجولة فوراً!</span>
-                </li>
-              </ul>
-            </div>
+            <ChampionsLeaderboard
+              category="million"
+              variant="dark"
+              showTabs={false}
+              limit={10}
+              title="لوحة شرف بطلات المليون 🏆"
+              subtitle="قارني رصيدكِ ببطلات التحدي المتصدرات"
+              className="w-full"
+            />
           </div>
-        )}
-
-        {stage === 'welcome' && (
-          <ChampionsLeaderboard
-            category="million"
-            variant="dark"
-            showTabs={false}
-            limit={10}
-            title="لوحة شرف أبطال المليون 🏆"
-            subtitle="أعلى 10 أبطال حققوا أكبر عدد من النقاط والجوائز"
-            className="w-full max-w-xl mt-6"
-          />
-        )}
-
-        {stage === 'result' && (
-          <div
-            className={`challenge-panel challenge-enter w-full max-w-xl py-8 px-5 sm:p-10 space-y-6 text-center ${
-              resultReason === 'win'
-                ? 'challenge-result-win'
-                : 'challenge-result-lose'
-            }`}
-          >
-            <div>
-              <span className="mb-4 inline-flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl sm:rounded-3xl bg-white/10 text-white shadow-xl backdrop-blur-md">
-                {resultReason === 'win' ? (
-                  <Trophy className="h-8 w-8 sm:h-10 sm:w-10 text-amber-400" />
-                ) : resultReason === 'safe_haven' ? (
-                  <Shield className="h-8 w-8 sm:h-10 sm:w-10 text-emerald-400" />
-                ) : resultReason === 'walked' ? (
-                  <Award className="h-8 w-8 sm:h-10 sm:w-10 text-sky-400" />
-                ) : (
-                  <RotateCcw className="h-8 w-8 sm:h-10 sm:w-10 text-rose-400" />
-                )}
-              </span>
-
-              <h2 className="text-2xl sm:text-4xl font-black text-white">
-                {resultReason === 'win'
-                  ? `مبروك يا ${name}! الفوز الكبير في تحدي Spark! 🏆`
-                  : resultReason === 'walked'
-                  ? `قرار ذكي يا ${name}! تم الانسحاب وتأمين الرصيد بنجاح 👏`
-                  : resultReason === 'safe_haven'
-                  ? `محاولة ممتازة يا ${name}! تم الوصول لمحطة الأمان 🛡️`
-                  : `محاولة جيدة يا ${name}! حظاً أوفر في الجولة القادمة`}
-              </h2>
-
-              <p className="mt-2 text-sm sm:text-base font-bold text-sky-200">
-                {resultReason === 'win'
-                  ? 'أنت بطل Spark الرسمي وحققت العلامة الكاملة عن جدارة واستحقاق!'
-                  : resultReason === 'walked'
-                  ? `تم تأمين رصيدك بنجاح عند المستوى ${finalLevel} من 15`
-                  : resultReason === 'safe_haven'
-                  ? `توقفت عند المستوى ${finalLevel} وخرجت برصيد محطة الأمان المضمون!`
-                  : finalLevel === 0
-                  ? 'لم تجتز السؤال الأول — حاول مرة أخرى!'
-                  : `اجتزت ${finalLevel} من 15 مستوى (توقفت عند السؤال ${finalLevel + 1})`}
-              </p>
-            </div>
-
-            <div className="inline-flex items-center gap-2.5 rounded-2xl bg-black/40 px-6 py-3 border border-white/10">
-              <span className="text-xs sm:text-sm font-bold text-sky-300">الرصيد النهائي المحقق:</span>
-              <span className="text-2xl sm:text-3xl font-black text-[var(--challenge-accent)]">
-                ⭐ {finalPoints.toLocaleString()}
-              </span>
-            </div>
-
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={handleRestart}
-                className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--challenge-accent)] px-7 py-3.5 text-xs sm:text-sm font-black text-slate-950 transition hover:brightness-105 active:scale-95 sm:w-auto"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>العب مرة أخرى</span>
-              </button>
-              <Link
-                className="w-full inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 bg-white/5 px-6 py-3.5 text-xs sm:text-sm font-bold text-white transition hover:bg-white/10 sm:w-auto"
-                to="/competitions"
-              >
-                العودة للمسابقات
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {stage === 'result' && (
-          <ChampionsLeaderboard
-            category="million"
-            variant="dark"
-            showTabs={false}
-            limit={10}
-            title="لوحة شرف أبطال المليون 🏆"
-            subtitle="قارن رصيدك بأبطال التحدي المتصدرين"
-            className="w-full max-w-xl mt-6"
-          />
         )}
       </main>
 

@@ -97,8 +97,8 @@ describe('PlacementTestPage & Question Bank', () => {
       </MemoryRouter>
     );
 
-    const nameInput = screen.getByLabelText(/اسم الكريم/i);
-    const startButtons = screen.getAllByRole('button', { name: /ابدأ تقييم/i });
+    const nameInput = screen.getByLabelText(/اسم الطالبة/i);
+    const startButtons = screen.getAllByRole('button', { name: /ابدئي تقييم/i });
 
     expect(startButtons[0]).toBeDisabled();
 
@@ -114,12 +114,12 @@ describe('PlacementTestPage & Question Bank', () => {
       </MemoryRouter>
     );
 
-    const nameInput = screen.getByLabelText(/اسم الكريم/i);
+    const nameInput = screen.getByLabelText(/اسم الطالبة/i);
     fireEvent.change(nameInput, { target: { value: 'رغد محمد' } });
 
     // Choose Level 2 test
     const startL2Btn = screen.getByRole('button', {
-      name: /ابدأ تقييم المستوى الثاني — المتوسط/i,
+      name: /ابدئي تقييم المستوى الثاني — المتوسط/i,
     });
     fireEvent.click(startL2Btn);
 

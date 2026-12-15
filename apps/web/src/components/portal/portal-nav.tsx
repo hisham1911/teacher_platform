@@ -112,32 +112,58 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
   const checkScroll = useCallback(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    const maxScroll = scrollWidth - clientWidth;
-    if (maxScroll <= 4) {
+    const cRect = el.getBoundingClientRect();
+    if (cRect.width === 0) {
       setCanScrollLeft(false);
       setCanScrollRight(false);
       return;
     }
-    const absScroll = Math.abs(scrollLeft);
-    setCanScrollRight(absScroll > 6);
-    setCanScrollLeft(absScroll < maxScroll - 6);
+    const first = el.firstElementChild as HTMLElement | null;
+    const last = el.lastElementChild as HTMLElement | null;
+    if (!first || !last) return;
+    const firstRect = first.getBoundingClientRect();
+    const lastRect = last.getBoundingClientRect();
+    // In RTL: first item ("الرئيسية") sits at the right edge; last item ("سجل الزوار") sits at the left edge.
+    setCanScrollRight(firstRect.right > cRect.right + 4);
+    setCanScrollLeft(lastRect.left < cRect.left - 4);
   }, []);
 
-  useEffect(() => {
+  const scrollActivePillIntoView = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const activePill = container.querySelector<HTMLElement>('[data-active-nav-pill="true"]');
+    if (!activePill) {
+      checkScroll();
+      return;
+    }
+    const cRect = container.getBoundingClientRect();
+    if (cRect.width === 0) {
+      checkScroll();
+      return;
+    }
+    const aRect = activePill.getBoundingClientRect();
+    const targetDelta = aRect.left + aRect.width / 2 - (cRect.left + cRect.width / 2);
+    if (Math.abs(targetDelta) > 2 && typeof container.scrollBy === 'function') {
+      container.scrollBy({ left: targetDelta, behavior: 'auto' });
+    }
     checkScroll();
-    const handleResize = () => checkScroll();
-    window.addEventListener('resize', handleResize);
-    const t = setTimeout(checkScroll, 120);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      clearTimeout(t);
-    };
   }, [checkScroll]);
 
   useEffect(() => {
-    checkScroll();
-  }, [pathname, checkScroll]);
+    let rafId = 0;
+    const syncScroll = () => {
+      scrollActivePillIntoView();
+    };
+    rafId = requestAnimationFrame(syncScroll);
+    const handleResize = () => scrollActivePillIntoView();
+    window.addEventListener('resize', handleResize);
+    const t = setTimeout(syncScroll, 120);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(t);
+    };
+  }, [pathname, scrollActivePillIntoView]);
 
   const scrollLeftDirection = () => {
     if (!scrollContainerRef.current) return;
@@ -291,13 +317,15 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
         <div
           ref={scrollContainerRef}
           onScroll={checkScroll}
-          className={`border-t px-2 py-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex items-center gap-1.5 transition-colors ${
+          className={`border-t px-3 py-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex items-center gap-1.5 transition-colors ${
             isDark ? 'border-white/10 bg-slate-900/98' : 'border-slate-100/80 bg-slate-50/98'
           }`}
         >
           <Link
             to="/"
-            className={`shrink-0 flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+            aria-current={pathname === '/' ? 'page' : undefined}
+            data-active-nav-pill={pathname === '/' ? 'true' : undefined}
+            className={`shrink-0 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
               pathname === '/'
                 ? isDark
                   ? 'bg-amber-400 text-slate-950 shadow-xs'
@@ -307,7 +335,7 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
                 : 'bg-white text-slate-700 border border-slate-200/70 hover:bg-slate-100'
             }`}
           >
-            <Home className="h-3.5 w-3.5" />
+            <Home className="h-3.5 w-3.5 shrink-0" />
             <span>الرئيسية</span>
           </Link>
           {navLinks.map((link) => {
@@ -320,7 +348,9 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
               <Link
                 key={link.path}
                 to={link.path}
-                className={`shrink-0 flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                aria-current={isActive ? 'page' : undefined}
+                data-active-nav-pill={isActive ? 'true' : undefined}
+                className={`shrink-0 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
                   isActive
                     ? isDark
                       ? 'bg-amber-400 text-slate-950 shadow-xs'
@@ -331,7 +361,7 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 ${
+                  className={`h-3.5 w-3.5 shrink-0 ${
                     isActive ? (isDark ? 'text-slate-950' : 'text-white') : isDark ? 'text-slate-400' : 'text-slate-400'
                   }`}
                 />

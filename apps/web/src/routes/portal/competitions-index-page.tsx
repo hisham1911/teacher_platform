@@ -103,9 +103,9 @@ export default function CompetitionsIndexPage() {
               </span>
             </div>
 
-            <h1 className="text-balance text-3xl font-black text-slate-950 sm:text-4xl md:text-5xl">
+            <h1 className="text-balance text-3xl font-black leading-[1.35] text-slate-950 sm:text-4xl sm:leading-[1.32] md:text-5xl md:leading-[1.3]">
               تحديات ومسابقات
-              <span className="mt-1 block bg-gradient-to-r from-amber-600 via-violet-600 to-indigo-600 bg-clip-text text-transparent sm:mt-2">
+              <span className="mt-1.5 block bg-gradient-to-r from-amber-600 via-violet-600 to-indigo-600 bg-clip-text pt-0.5 pb-2.5 leading-[1.42] text-transparent sm:mt-2">
                 تختبر مهاراتكِ وتزيد حماسكِ ✦
               </span>
             </h1>

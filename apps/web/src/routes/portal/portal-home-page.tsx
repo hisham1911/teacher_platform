@@ -96,9 +96,9 @@ export default function PortalHomePage() {
             </span>
           </div>
 
-          <h1 className="text-balance text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+          <h1 className="text-balance text-3xl font-black leading-[1.32] tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.28] lg:text-6xl">
             تعلّمي الإنجليزية
-            <span className="mt-1 block bg-gradient-to-r from-violet-700 via-purple-600 to-indigo-700 bg-clip-text text-transparent sm:mt-2">
+            <span className="mt-1.5 block bg-gradient-to-r from-violet-700 via-purple-600 to-indigo-700 bg-clip-text pt-0.5 pb-2 leading-[1.4] text-transparent sm:mt-2">
               بطريقة مبسطة وممتعة ✦
             </span>
           </h1>

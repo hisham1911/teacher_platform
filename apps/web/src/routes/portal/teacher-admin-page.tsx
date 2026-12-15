@@ -830,17 +830,17 @@ export default function TeacherAdminPage() {
         <PublicBackdrop />
         <PortalNav />
 
-        <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-12">
-          <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-violet-100 bg-white/95 p-6 shadow-xl backdrop-blur-xl sm:p-8">
+        <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
+          <div className="w-full max-w-md overflow-hidden rounded-3xl border border-violet-200/80 bg-white/95 p-6 shadow-xl backdrop-blur-xl sm:p-8">
             <div className="text-center">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white shadow-lg shadow-violet-600/30">
-                <ShieldCheck className="h-7 w-7" />
+              <div className="mx-auto mb-3.5 flex h-15 w-15 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white shadow-lg shadow-violet-600/25">
+                <ShieldCheck className="h-7 w-7 shrink-0" />
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-3 py-0.5 text-xs font-black text-violet-800">
-                <Sparkles className="h-3 w-3" />
-                English Spark
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/80 bg-violet-50 px-3 py-0.5 text-xs font-black text-violet-800">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span>English Spark</span>
               </span>
-              <h1 className="mt-2 text-xl sm:text-2xl font-black text-slate-900">
+              <h1 className="mt-2.5 text-xl sm:text-2xl font-black leading-[1.35] text-slate-950">
                 لوحة معلمات اللغة الإنجليزية
               </h1>
               <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-500">
@@ -850,7 +850,7 @@ export default function TeacherAdminPage() {
 
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">اسم المعلمة</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">اسم المعلمة</label>
                 <div className="relative">
                   <input
                     type="text"
@@ -858,13 +858,13 @@ export default function TeacherAdminPage() {
                     value={usernameInput}
                     onChange={(e) => setUsernameInput(e.target.value)}
                     placeholder="maryam"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-200 transition"
+                    className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-200 transition"
                   />
-                  <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 shrink-0" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">الرقم السري</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">الرقم السري</label>
                 <div className="relative">
                   <input
                     type="password"
@@ -875,35 +875,35 @@ export default function TeacherAdminPage() {
                       setLoginError(false);
                     }}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-200 transition"
+                    className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-violet-500 focus:outline-hidden focus:ring-2 focus:ring-violet-200 transition"
                     autoFocus
                   />
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 shrink-0" />
                 </div>
               </div>
               {loginError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-bold text-rose-700 text-center">
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-700 text-center">
                   اسم المستخدم أو كلمة المرور غير صحيحة
                 </div>
               )}
               <button
                 type="submit"
-                className="w-full rounded-2xl bg-gradient-to-r from-violet-700 to-indigo-700 py-3 text-sm font-black text-white shadow-md shadow-violet-700/20 hover:from-violet-800 hover:to-indigo-800 transition active:scale-98"
+                className="min-h-12 w-full rounded-2xl bg-gradient-to-r from-violet-700 to-indigo-700 py-3 text-sm font-black text-white shadow-md shadow-violet-700/20 hover:from-violet-800 hover:to-indigo-800 transition active:scale-[0.99]"
               >
                 تسجيل الدخول إلى اللوحة
               </button>
               <div className="pt-2 text-center">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-violet-700"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-bold text-slate-500 hover:text-violet-700 transition"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0" />
                   <span>العودة إلى <span dir="ltr">English Spark</span></span>
                 </Link>
               </div>
             </form>
           </div>
-        </div>
+        </main>
         <PortalFooter />
       </div>
     );
@@ -923,173 +923,321 @@ export default function TeacherAdminPage() {
         </div>
       )}
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
         {/* Top Header Card */}
-        <section className="rounded-2xl sm:rounded-3xl border border-violet-100 bg-white/95 p-5 shadow-sm backdrop-blur-xl sm:p-6 mb-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3.5">
+        <section className="rounded-3xl border border-violet-100 bg-white/95 p-5 shadow-sm backdrop-blur-xl sm:p-7 mb-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start sm:items-center gap-3.5">
               <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 text-white shadow-md shadow-violet-600/20">
-                <Sparkles className="h-6 w-6 sm:h-7 sm:w-7" />
+                <Sparkles className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg sm:text-2xl font-black text-slate-900">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-lg sm:text-2xl font-black text-slate-950">
                     أهلاً بكم: {teacherSession?.name || TEACHER_OFFICIAL_NAME}
                   </h1>
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-800">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-black text-emerald-800 whitespace-nowrap">
                     جلسة نشطة
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs sm:text-sm font-semibold text-slate-500">
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed">
                   لوحة إشراف المعلمات • إدارة تعليم جازان — متوسطة وثانوية الجرادية — متابعة استفسارات الدروس والنتائج
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
               <button
                 type="button"
                 onClick={() => void loadData()}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-50"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs disabled:opacity-50"
                 title="جلب أحدث الرسائل وسجلات الطالبات"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-violet-600 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 shrink-0 text-violet-600 ${loading ? 'animate-spin' : ''}`} />
                 <span>تحديث البيانات</span>
               </button>
               <Link
                 to="/grammar"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs"
               >
-                <BookOpen className="h-3.5 w-3.5 text-violet-600" />
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-violet-600" />
                 <span>تصفح الدروس</span>
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
                 <span>تسجيل الخروج</span>
               </button>
             </div>
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4 border-t border-slate-100 pt-5">
-            <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
-              <div className="flex items-center justify-between">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 border-t border-slate-100 pt-5">
+            <div className="rounded-2xl border border-violet-100 bg-violet-50/55 p-4">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-violet-700">إجمالي الأسئلة</span>
-                <MessageCircleQuestion className="h-4 w-4 text-violet-600" />
+                <MessageCircleQuestion className="h-4 w-4 shrink-0 text-violet-600" />
               </div>
-              <p className="mt-2 text-2xl font-black text-violet-950">{stats.totalQuestions}</p>
-              <span className="text-[10px] text-slate-400">حول جميع الدروس</span>
+              <p className="mt-2 text-2xl font-black text-violet-950 tabular-nums">{stats.totalQuestions}</p>
+              <span className="text-[11px] font-medium text-slate-500">حول جميع الدروس</span>
             </div>
 
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-2xl border border-amber-100 bg-amber-50/55 p-4">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-amber-700">بانتظار الإجابة</span>
-                <Clock className="h-4 w-4 text-amber-600" />
+                <Clock className="h-4 w-4 shrink-0 text-amber-600" />
               </div>
-              <p className="mt-2 text-2xl font-black text-amber-950">{stats.pending}</p>
-              <span className="text-[10px] text-slate-400">تحتاج رد المعلمة</span>
+              <p className="mt-2 text-2xl font-black text-amber-950 tabular-nums">{stats.pending}</p>
+              <span className="text-[11px] font-medium text-slate-500">تحتاج رد المعلمة</span>
             </div>
 
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/55 p-4">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-emerald-700">تمت الإجابة</span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
               </div>
-              <p className="mt-2 text-2xl font-black text-emerald-950">{stats.answered}</p>
-              <span className="text-[10px] text-slate-400">إجابات منشورة للجميع</span>
+              <p className="mt-2 text-2xl font-black text-emerald-950 tabular-nums">{stats.answered}</p>
+              <span className="text-[11px] font-medium text-slate-500">إجابات منشورة للجميع</span>
             </div>
 
-            <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-2xl border border-rose-100 bg-rose-50/55 p-4">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-rose-700">سجل الزوار</span>
-                <MessageSquareHeart className="h-4 w-4 text-rose-600" />
+                <MessageSquareHeart className="h-4 w-4 shrink-0 text-rose-600" />
               </div>
-              <p className="mt-2 text-2xl font-black text-rose-950">{stats.guestbookCount}</p>
-              <span className="text-[10px] text-slate-400">رسائل وصلت داعمة</span>
+              <p className="mt-2 text-2xl font-black text-rose-950 tabular-nums">{stats.guestbookCount}</p>
+              <span className="text-[11px] font-medium text-slate-500">رسائل وصلت داعمة</span>
             </div>
 
-            <div className="col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:col-span-1">
-              <div className="flex items-center justify-between">
+            <div className="col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/55 p-4 sm:col-span-2 lg:col-span-1">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-indigo-700">الطالبات المسجلات</span>
-                <Users className="h-4 w-4 text-indigo-600" />
+                <Users className="h-4 w-4 shrink-0 text-indigo-600" />
               </div>
-              <p className="mt-2 text-2xl font-black text-indigo-950">{stats.studentsCount}</p>
-              <span className="text-[10px] text-slate-400">ملفات وتقدّم الطالبات</span>
+              <p className="mt-2 text-2xl font-black text-indigo-950 tabular-nums">{stats.studentsCount}</p>
+              <span className="text-[11px] font-medium text-slate-500">ملفات وتقدّم الطالبات</span>
             </div>
           </div>
         </section>
 
-        {/* Main 5 Section Tabs */}
-        <section className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs lg:grid-cols-5 sm:gap-2.5">
+        {/* Main 5 Section Task Cards (Inspired by Ship of Knowledge Dashboard) */}
+        <section className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5 sm:gap-3">
           <button
             type="button"
             onClick={() => setDashboardSection('qna')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+            className={`group flex flex-col justify-between rounded-2xl border p-3.5 text-right transition ${
               dashboardSection === 'qna'
-                ? 'bg-violet-700 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'border-violet-700 bg-violet-700 text-white shadow-md shadow-violet-900/15'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-violet-300 hover:bg-violet-50/40 shadow-2xs'
             }`}
           >
-            <MessageCircleQuestion className="h-4 w-4 shrink-0" />
-            <span>استفسارات الدروس وسجل الزوار ({entries.length - nationalEntries.length})</span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  dashboardSection === 'qna'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-violet-50 text-violet-700 border border-violet-100'
+                }`}
+              >
+                <MessageCircleQuestion className="h-4 w-4 shrink-0" />
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                  dashboardSection === 'qna'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {entries.length - nationalEntries.length}
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="block text-xs font-black leading-snug">
+                استفسارات الدروس وسجل الزوار
+              </span>
+              <span
+                className={`mt-0.5 block text-[11px] font-medium ${
+                  dashboardSection === 'qna' ? 'text-violet-100' : 'text-slate-500'
+                }`}
+              >
+                الرد على أسئلة الطالبات والزوار
+              </span>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setDashboardSection('results')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+            className={`group flex flex-col justify-between rounded-2xl border p-3.5 text-right transition ${
               dashboardSection === 'results'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-900/15'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40 shadow-2xs'
             }`}
           >
-            <Users className="h-4 w-4 shrink-0" />
-            <span>الطالبات والتقدّم والنتائج ({overview?.stats.studentsCount ?? 0})</span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  dashboardSection === 'results'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-indigo-50 text-indigo-700 border border-indigo-100'
+                }`}
+              >
+                <Users className="h-4 w-4 shrink-0" />
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                  dashboardSection === 'results'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {overview?.stats.studentsCount ?? 0}
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="block text-xs font-black leading-snug">
+                الطالبات والتقدّم والنتائج
+              </span>
+              <span
+                className={`mt-0.5 block text-[11px] font-medium ${
+                  dashboardSection === 'results' ? 'text-indigo-100' : 'text-slate-500'
+                }`}
+              >
+                سجل الإنجاز والدرجات والميداليات
+              </span>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setDashboardSection('announcements')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+            className={`group flex flex-col justify-between rounded-2xl border p-3.5 text-right transition ${
               dashboardSection === 'announcements'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'border-amber-600 bg-amber-600 text-white shadow-md shadow-amber-900/15'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-amber-300 hover:bg-amber-50/40 shadow-2xs'
             }`}
           >
-            <Megaphone className="h-4 w-4 shrink-0" />
-            <span>الرسالة التحفيزية</span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  dashboardSection === 'announcements'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-amber-50 text-amber-700 border border-amber-100'
+                }`}
+              >
+                <Megaphone className="h-4 w-4 shrink-0" />
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+                  dashboardSection === 'announcements'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-amber-50 text-amber-800'
+                }`}
+              >
+                لوحة الشرف
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="block text-xs font-black leading-snug">
+                الرسالة التحفيزية
+              </span>
+              <span
+                className={`mt-0.5 block text-[11px] font-medium ${
+                  dashboardSection === 'announcements' ? 'text-amber-100' : 'text-slate-500'
+                }`}
+              >
+                كلمة تشجيعية تظهر في ملف الطالبة
+              </span>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setDashboardSection('national')}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition ${
+            className={`group flex flex-col justify-between rounded-2xl border p-3.5 text-right transition ${
               dashboardSection === 'national'
-                ? 'bg-emerald-700 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'border-emerald-700 bg-emerald-700 text-white shadow-md shadow-emerald-900/15'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 hover:bg-emerald-50/40 shadow-2xs'
             }`}
           >
-            <SaudiEmblemIcon
-              className={`h-4 w-4 shrink-0 ${dashboardSection === 'national' ? 'text-amber-300' : 'text-emerald-700'}`}
-            />
-            <span>وطن وقيادة · أصوات الوطن ({nationalEntries.length})</span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  dashboardSection === 'national'
+                    ? 'bg-white/15 text-amber-300'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                }`}
+              >
+                <SaudiEmblemIcon className="h-4 w-4 shrink-0" />
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                  dashboardSection === 'national'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {nationalEntries.length}
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="block text-xs font-black leading-snug">
+                وطن وقيادة · أصوات الوطن
+              </span>
+              <span
+                className={`mt-0.5 block text-[11px] font-medium ${
+                  dashboardSection === 'national' ? 'text-emerald-100' : 'text-slate-500'
+                }`}
+              >
+                مشاركات المبادرة والشهادات الوطنية
+              </span>
+            </div>
           </button>
 
           <button
             type="button"
             onClick={() => setDashboardSection('lessons')}
-            className={`col-span-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-black transition lg:col-span-1 ${
+            className={`group sm:col-span-2 lg:col-span-1 flex flex-col justify-between rounded-2xl border p-3.5 text-right transition ${
               dashboardSection === 'lessons'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'border-teal-700 bg-teal-700 text-white shadow-md shadow-teal-900/15'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-teal-300 hover:bg-teal-50/40 shadow-2xs'
             }`}
           >
-            <BookOpen className="h-4 w-4 shrink-0" />
-            <span>إدارة المحتوى التعليمي والدروس ({topicsList.length + passagesList.length + listeningList.length + writingList.length})</span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  dashboardSection === 'lessons'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-teal-50 text-teal-700 border border-teal-100'
+                }`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" />
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                  dashboardSection === 'lessons'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                {topicsList.length + passagesList.length + listeningList.length + writingList.length}
+              </span>
+            </div>
+            <div className="mt-2.5">
+              <span className="block text-xs font-black leading-snug">
+                إدارة المحتوى التعليمي والدروس
+              </span>
+              <span
+                className={`mt-0.5 block text-[11px] font-medium ${
+                  dashboardSection === 'lessons' ? 'text-teal-100' : 'text-slate-500'
+                }`}
+              >
+                القواعد والقراءة والاستماع والكتابة
+              </span>
+            </div>
           </button>
         </section>
 
@@ -1149,11 +1297,11 @@ export default function TeacherAdminPage() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <select
                   value={selectedTopic}
                   onChange={(e) => setSelectedTopic(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs focus:border-violet-500 focus:outline-hidden"
+                  className="min-h-10 w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-xs focus:border-violet-500 focus:outline-hidden"
                 >
                   <option value="all">جميع المواضيع</option>
                   <option value="guestbook">سجل الزوار العام</option>
@@ -1164,15 +1312,15 @@ export default function TeacherAdminPage() {
                     </option>
                   ))}
                 </select>
-                <div className="relative">
+                <div className="relative w-full sm:w-56">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="بحث في الأسئلة والأسماء..."
-                    className="w-44 sm:w-56 rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-violet-500 focus:outline-hidden"
+                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-2 text-xs font-bold text-slate-800 placeholder-slate-400 focus:border-violet-500 focus:outline-hidden"
                   />
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 shrink-0" />
                 </div>
               </div>
             </section>
@@ -1572,7 +1720,7 @@ export default function TeacherAdminPage() {
         {dashboardSection === 'lessons' && (
           <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-6">
             {/* Sub-skill Tab Navigation */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-4">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-b border-slate-100 pb-4">
               <button
                 type="button"
                 onClick={() => {
@@ -1582,13 +1730,13 @@ export default function TeacherAdminPage() {
                   setEditingListening(null);
                   setEditingWriting(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-black transition ${
                   activeSkill === 'grammar'
                     ? 'bg-violet-700 text-white shadow-xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'
                 }`}
               >
-                <BookOpen className="h-4 w-4" />
+                <BookOpen className="h-4 w-4 shrink-0" />
                 <span>📘 القواعد Grammar ({topicsList.length})</span>
               </button>
 
@@ -1601,13 +1749,13 @@ export default function TeacherAdminPage() {
                   setEditingListening(null);
                   setEditingWriting(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-black transition ${
                   activeSkill === 'reading'
                     ? 'bg-sky-600 text-white shadow-xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'
                 }`}
               >
-                <BookText className="h-4 w-4" />
+                <BookText className="h-4 w-4 shrink-0" />
                 <span>📖 القراءة والفهم Reading ({passagesList.length})</span>
               </button>
 
@@ -1620,13 +1768,13 @@ export default function TeacherAdminPage() {
                   setEditingListening(null);
                   setEditingWriting(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-black transition ${
                   activeSkill === 'listening'
                     ? 'bg-purple-600 text-white shadow-xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'
                 }`}
               >
-                <Headphones className="h-4 w-4" />
+                <Headphones className="h-4 w-4 shrink-0" />
                 <span>🎧 الاستماع Listening ({listeningList.length})</span>
               </button>
 
@@ -1639,13 +1787,13 @@ export default function TeacherAdminPage() {
                   setEditingListening(null);
                   setEditingWriting(null);
                 }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-black transition ${
                   activeSkill === 'writing'
                     ? 'bg-emerald-600 text-white shadow-xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'
                 }`}
               >
-                <PenLine className="h-4 w-4" />
+                <PenLine className="h-4 w-4 shrink-0" />
                 <span>✍️ الكتابة Writing ({writingList.length})</span>
               </button>
             </div>

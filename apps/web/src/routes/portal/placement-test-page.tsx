@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router';
 import {
   GraduationCap,
@@ -20,6 +20,7 @@ import {
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { EnglishSparkLogo } from '../../components/portal/english-spark-logo';
+import { PortalSectionHeader } from '../../components/portal/portal-section-primitives';
 import { useStageScrollReset } from '../../lib/scroll-reset';
 import {
   PLACEMENT_LEVELS_META,
@@ -31,6 +32,7 @@ import { TEACHER_OFFICIAL_NAME, studentResultsClient, GRADE_OPTIONS } from '../.
 import {
   getStudentIdentity,
   normalizeStudentName,
+  STUDENT_IDENTITY_UPDATED_EVENT,
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
@@ -57,6 +59,20 @@ export default function PlacementTestPage() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useStageScrollReset(stage, currentIndex);
+
+  useEffect(() => {
+    const syncIdentity = () => {
+      const id = getStudentIdentity();
+      if (id) {
+        setStudentName(id.name);
+        setStudentGrade(id.grade);
+      }
+    };
+    window.addEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
+    return () => {
+      window.removeEventListener(STUDENT_IDENTITY_UPDATED_EVENT, syncIdentity);
+    };
+  }, []);
 
   // Active question set
   const questions: PlacementQuestionItem[] = useMemo(() => {
@@ -199,7 +215,7 @@ export default function PlacementTestPage() {
     let standingEn = 'Foundation Pathway (Active Learner)';
     let standingBadgeClass = 'bg-teal-50 text-teal-800 border-teal-300';
     let evaluationStatementAr =
-      'أتم المشارك متطلبات التقييم التشخيصي الاستكشافي لتحديد المنطلق التعليمي، واستحق التوجيه لمسار التأسيس والمفردات اليومية.';
+      'أتمّت الطالبة متطلبات التقييم التشخيصي الاستكشافي لتحديد المنطلق التعليمي، واستحقّت التوجيه لمسار التأسيس والمفردات اليومية.';
     let evaluationStatementEn =
       'Completed the exploratory diagnostic evaluation, establishing the essential baseline for targeted foundational practice.';
     let levelBadgeColor = 'bg-emerald-50 text-emerald-800 border-emerald-300';
@@ -216,7 +232,7 @@ export default function PlacementTestPage() {
         standingBadgeClass = 'bg-gradient-to-r from-amber-500 to-yellow-600 text-white border-amber-300';
         levelBadgeColor = 'bg-purple-50 text-purple-800 border-purple-300';
         evaluationStatementAr =
-          'أظهر المشارك تميزاً استثنائياً وجدارة لغوية متقدمة في القواعد المركبة والمفردات الأكاديمية ومهارات التفكير التحليلي، مما يؤهله بثقة للاختبارات الدولية والمستويات الجامعية.';
+          'أظهرت الطالبة تميزاً استثنائياً وجدارة لغوية متقدمة في القواعد المركبة والمفردات الأكاديمية ومهارات التفكير التحليلي، مما يؤهّلها بثقة للاختبارات الدولية والمستويات المتقدمة.';
         evaluationStatementEn =
           'Demonstrated outstanding linguistic excellence and advanced command across complex grammar, lexical context, and critical reasoning benchmarks.';
         summaryAr =
@@ -230,7 +246,7 @@ export default function PlacementTestPage() {
         standingBadgeClass = 'bg-gradient-to-r from-indigo-600 to-blue-700 text-white border-indigo-300';
         levelBadgeColor = 'bg-blue-50 text-blue-800 border-blue-300';
         evaluationStatementAr =
-          'أظهر المشارك استيعاباً متقناً للجمل والأزمنة المركبة ومفردات التواصل الواقعي، مع كفاءة مستقلة تؤهله للانتقال الواثق نحو المستويات المتقدمة.';
+          'أظهرت الطالبة استيعاباً متقناً للجمل والأزمنة المركبة ومفردات التواصل الواقعي، مع كفاءة مستقلة تؤهّلها للانتقال الواثق نحو المستويات المتقدمة.';
         evaluationStatementEn =
           'Demonstrated sound linguistic competence and solid control of core tenses and functional vocabulary, demonstrating independent communicative fluency.';
         summaryAr =
@@ -244,7 +260,7 @@ export default function PlacementTestPage() {
         standingBadgeClass = 'bg-gradient-to-r from-teal-600 to-emerald-700 text-white border-teal-300';
         levelBadgeColor = 'bg-amber-50 text-amber-800 border-amber-300';
         evaluationStatementAr =
-          'أظهر المشارك معرفة سليمة بالمبادئ النحوية التأسيسية ومفردات المحادثة اليومية، مع قابلية عالية للتقدم السريع نحو المستوى المتوسط.';
+          'أظهرت الطالبة معرفة سليمة بالمبادئ النحوية التأسيسية ومفردات المحادثة اليومية، مع قابلية عالية للتقدم السريع نحو المستوى المتوسط.';
         evaluationStatementEn =
           'Demonstrated solid foundational grounding and daily communicative lexical control with high potential for progression.';
         summaryAr =
@@ -283,12 +299,12 @@ export default function PlacementTestPage() {
         cefrCode = 'A1 (Prep)';
         cefrTitleAr = 'المستوى التأسيسي في مسار البناء (A1 Developing)';
         cefrTitleEn = 'A1 Emerging Foundation';
-        standingAr = 'مشارك في مسار التعزيز التأسيسي';
+        standingAr = 'مسار التعزيز التأسيسي';
         standingEn = 'Foundation Pathway';
         standingBadgeClass = 'bg-gradient-to-r from-indigo-600 to-blue-700 text-white border-indigo-300';
         levelBadgeColor = 'bg-amber-50 text-amber-800 border-amber-300';
         evaluationStatementAr =
-          'أتم المشارك التقييم التشخيصي التأسيسي، وجرى تحديد الأولويات لتعزيز المفردات اليومية وأفعال الكينونة.';
+          'أتمّت الطالبة التقييم التشخيصي التأسيسي، وجرى تحديد الأولويات لتعزيز المفردات اليومية وأفعال الكينونة.';
         evaluationStatementEn =
           'Completed the foundational diagnostic check, establishing target priorities for daily vocabulary and basic structures.';
         summaryAr =
@@ -332,7 +348,7 @@ export default function PlacementTestPage() {
         standingBadgeClass = 'bg-gradient-to-r from-teal-600 to-indigo-700 text-white border-teal-300';
         levelBadgeColor = 'bg-amber-50 text-amber-800 border-amber-300';
         evaluationStatementAr =
-          'أتم المشارك التقييم التشخيصي للمرحلة المتوسطة محققاً الكفاءة الأساسية، مع التوجيه لمسار مراجعة الأزمنة والتراكيب النحوية.';
+          'أتمّت الطالبة التقييم التشخيصي للمرحلة المتوسطة محققةً الكفاءة الأساسية، مع التوجيه لمسار مراجعة الأزمنة والتراكيب النحوية.';
         evaluationStatementEn =
           'Successfully completed intermediate diagnostic assessment, establishing baseline competence and identifying core grammar growth areas.';
         summaryAr =
@@ -377,7 +393,7 @@ export default function PlacementTestPage() {
         standingBadgeClass = 'bg-gradient-to-r from-indigo-600 to-purple-700 text-white border-indigo-300';
         levelBadgeColor = 'bg-amber-50 text-amber-800 border-amber-300';
         evaluationStatementAr =
-          'أتم المشارك التقييم التشخيصي للمرحلة الثانوية محققاً الكفاءة المتوسطة، مع التوجيه للتركيز على القواعد المتقدمة وقراءة المقالات التحليلية.';
+          'أتمّت الطالبة التقييم التشخيصي للمرحلة الثانوية محققةً الكفاءة المتوسطة، مع التوجيه للتركيز على القواعد المتقدمة وقراءة المقالات التحليلية.';
         evaluationStatementEn =
           'Completed secondary diagnostic assessment, establishing the foundation for advanced syntax, critical reading, and vocabulary enrichment.';
         summaryAr =
@@ -421,11 +437,11 @@ export default function PlacementTestPage() {
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
               title="إنهاء والعودة"
               aria-label="خروج"
             >
-              <XCircle className="h-4 w-4" />
+              <XCircle className="h-5 w-5 shrink-0" />
             </button>
 
             <div className="flex flex-1 flex-col gap-1 px-1">
@@ -552,52 +568,52 @@ export default function PlacementTestPage() {
         <PortalNav />
       </div>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-20 pt-6 sm:pt-10 print:p-0 print:max-w-none">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-20 pt-6 sm:px-6 sm:pt-8 print:p-0 print:max-w-none">
         {/* Breadcrumb Navigation */}
-        <div className="mb-5 flex items-center gap-1.5 text-xs font-bold text-slate-500 print:hidden">
-          <Link to="/competitions" className="hover:text-violet-700 transition">
+        <nav aria-label="مسار التنقل" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-500 print:hidden">
+          <Link to="/competitions" className="inline-flex min-h-8 items-center whitespace-nowrap hover:text-violet-700 transition">
             المسابقات والتقييم
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           <span className="text-violet-700 font-black">اختبار تحديد المستوى والتشخيص اللغوي</span>
-        </div>
+        </nav>
 
         {/* ================================================================= */}
         {/* STAGE 1: LEVEL SELECTION HUB */}
         {/* ================================================================= */}
         {stage === 'select-level' && (
-          <div className="space-y-8 animate-page-enter">
+          <div className="space-y-10 animate-page-enter">
             {/* Hero Header */}
-            <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-white via-white/95 to-indigo-50/30 p-6 sm:p-10 shadow-xs backdrop-blur-xl ring-1 ring-slate-900/5 text-center">
-              <span className="mx-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white shadow-xl shadow-indigo-600/25">
-                <GraduationCap className="h-8 w-8 sm:h-10 sm:w-10" />
+            <section className="rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white/95 to-indigo-50/40 p-6 sm:p-10 shadow-xs backdrop-blur-xl ring-1 ring-slate-900/5 text-center">
+              <span className="mx-auto flex h-16 w-16 sm:h-18 sm:w-18 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white shadow-xl shadow-indigo-600/25">
+                <GraduationCap className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
               </span>
 
-              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-indigo-100/80 px-3.5 py-1 text-xs font-black text-indigo-900">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-                <span>ENGLISH LEVEL PLACEMENT & DIAGNOSTIC SYSTEM</span>
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3.5 py-1 text-xs font-black text-indigo-900">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                <span dir="ltr">ENGLISH LEVEL PLACEMENT & DIAGNOSTIC SYSTEM</span>
               </div>
 
-              <h1 className="mt-3 text-2xl sm:text-4xl font-black text-slate-950">
+              <h1 className="mt-3 text-2xl sm:text-4xl font-black leading-[1.35] text-slate-950">
                 اختبار تحديد المستوى والتشخيص اللغوي
               </h1>
-              <p className="mx-auto mt-2.5 max-w-2xl text-xs sm:text-sm font-semibold leading-relaxed text-slate-600">
-                منصة معتمدة وموجهة لطلاب وطالبات مدرسة متوسطة وثانوية الجرادية وكافة الزوار بإشراف{' '}
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs sm:text-base font-semibold leading-relaxed text-slate-600">
+                منصة تشخيصية معتمدة لطالبات مدرسة متوسطة وثانوية الجرادية بإشراف{' '}
                 <span className="font-black text-indigo-900">معلمات اللغة الإنجليزية</span>.
-                اختر مستواك المناسب أو خُض التقييم الشامل للحصول على تقرير أداء وشهادة تشخيصية رقمية.
+                اختاري مستواكِ المناسب أو خوضي التقييم الشامل للحصول على تقرير أداء وشهادة تشخيصية رقمية.
               </p>
 
-              {/* Participant Identity Inputs */}
-              <div className="mx-auto mt-7 max-w-xl rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4 sm:p-6 text-right">
+              {/* Student Identity Inputs */}
+              <div className="mx-auto mt-7 max-w-2xl rounded-2xl border border-indigo-200/80 bg-indigo-50/45 p-4 sm:p-6 text-right shadow-2xs">
                 <h2 className="text-xs sm:text-sm font-black text-indigo-950 mb-3 flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-indigo-600" />
-                  <span>بيانات المشارك للشهادة والتقرير:</span>
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600" />
+                  <span>بيانات الطالبة للشهادة والتقرير:</span>
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label htmlFor="student-name-input" className="block text-xs font-bold text-slate-700 mb-1">
-                      اسم الكريم <span className="text-rose-500">*</span>
+                    <label htmlFor="student-name-input" className="block text-xs font-bold text-slate-700 mb-1.5">
+                      اسم الطالبة <span className="text-rose-500">*</span>
                     </label>
                     <input
                       id="student-name-input"
@@ -605,20 +621,20 @@ export default function PlacementTestPage() {
                       required
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
-                      placeholder="مثال: رغد إبراهيم / هشام محمد"
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition"
+                      placeholder="مثال: رغد إبراهيم الخالدي"
+                      className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="student-grade-select" className="block text-xs font-bold text-slate-700 mb-1">
-                      الصف / الصفة
+                    <label htmlFor="student-grade-select" className="block text-xs font-bold text-slate-700 mb-1.5">
+                      الصف الدراسي
                     </label>
                     <select
                       id="student-grade-select"
                       value={studentGrade}
                       onChange={(e) => setStudentGrade(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-indigo-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition"
+                      className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base sm:text-sm font-bold text-slate-900 focus:border-indigo-600 focus:outline-hidden focus:ring-2 focus:ring-indigo-200 transition cursor-pointer"
                     >
                       {GRADE_OPTIONS.map((g) => (
                         <option key={g} value={g}>
@@ -630,27 +646,29 @@ export default function PlacementTestPage() {
                 </div>
 
                 {studentName.trim().length < 2 && (
-                  <p className="mt-2 text-[11px] font-semibold text-indigo-700">
-                    * يرجى إدخال الاسم لتفعيل أزرار بدء الاختبار وإصدار الشهادة.
+                  <p className="mt-2.5 text-xs font-semibold text-indigo-700">
+                    * يرجى إدخال الاسم لتفعيل أزرار بدء الاختبار وإصدار الشهادة الرقمية.
                   </p>
                 )}
               </div>
-            </div>
+            </section>
 
             {/* Level Choices Grid */}
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg sm:text-xl font-black text-slate-900">
-                    اختر مسار التقييم المناسب لك
-                  </h2>
-                  <p className="text-xs font-semibold text-slate-500">
-                    يمكنك خوض التشخيص المتدرج أو اختيار المستوى المطلوب مباشرة
-                  </p>
-                </div>
-              </div>
+            <section>
+              <PortalSectionHeader
+                eyebrow="مسارات التشخيص"
+                title="اختاري مسار التقييم المناسب لكِ"
+                subtitle="يمكنكِ خوض التشخيص المتدرّج الشامل أو اختيار المستوى المطلوب مباشرة."
+                icon={GraduationCap}
+                tone="violet"
+                action={
+                  <span className="text-[11px] font-bold text-slate-400">
+                    4 مسارات تشخيصية • شهادة CEFR رقمية
+                  </span>
+                }
+              />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 {PLACEMENT_LEVELS_META.map((lvl) => {
                   const isSelected = selectedLevelId === lvl.id;
                   const isReady = studentName.trim().length >= 2;
@@ -742,13 +760,13 @@ export default function PlacementTestPage() {
                             }
                           }}
                           disabled={!isReady}
-                          className={`group/btn w-full flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs sm:text-sm font-black transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+                          className={`group/btn w-full min-h-12 flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-xs sm:text-sm font-black transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
                             isSelected
                               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700'
                               : 'bg-slate-100 text-slate-800 hover:bg-indigo-50 hover:text-indigo-800'
                           }`}
                         >
-                          <span>ابدأ تقييم {lvl.titleAr}</span>
+                          <span>ابدئي تقييم {lvl.titleAr}</span>
                           <ArrowLeft className="h-4 w-4 shrink-0 transition-transform group-hover/btn:-translate-x-1" />
                         </button>
                       </div>
@@ -756,7 +774,7 @@ export default function PlacementTestPage() {
                   );
                 })}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
@@ -812,27 +830,27 @@ export default function PlacementTestPage() {
                 <button
                   type="button"
                   onClick={handlePrintCertificate}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700 transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-700 transition"
                 >
-                  <Printer className="h-4 w-4" />
+                  <Printer className="h-4 w-4 shrink-0" />
                   <span>طباعة / حفظ الشهادة الرقمية</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 shadow-xs hover:bg-slate-50 transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 shadow-xs hover:bg-slate-50 transition"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>خوض مستوى آخر</span>
+                  <RotateCcw className="h-4 w-4 shrink-0" />
+                  <span>خوضي مستوى آخر</span>
                 </button>
 
                 <Link
                   to="/grammar"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-200 transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-200 transition"
                 >
                   <span>استكشاف بطاقات القواعد</span>
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4 shrink-0" />
                 </Link>
               </div>
             </div>
@@ -925,7 +943,7 @@ export default function PlacementTestPage() {
                 )}
                 <p className="text-xs sm:text-sm font-medium text-slate-700 mt-4 leading-relaxed">
                   تقديرًا لإتمام تقييم تحديد المستوى اللغوي والتشخيص التحريري لمسار{' '}
-                  <span className="font-black text-indigo-950">({activeLevelMeta.titleAr})</span>، وأظهر أداءً معتمدًا يعكس مستوى الكفاءة والمعايير الآتية وفق الإطار الأوروبي المشترك (CEFR):
+                  <span className="font-black text-indigo-950">({activeLevelMeta.titleAr})</span>، وأظهرتِ أداءً معتمدًا يعكس مستوى الكفاءة والمعايير الآتية وفق الإطار الأوروبي المشترك (CEFR):
                 </p>
               </div>
 
@@ -1206,7 +1224,7 @@ export default function PlacementTestPage() {
                   مراجعة تفصيلية للإجابات والشروحات التعليمية
                 </h2>
                 <p className="mt-1 text-xs font-semibold text-slate-500">
-                  استفد من توضيحات معلمات اللغة الإنجليزية للأسئلة لتعزيز فهمك وتجنب الأخطاء مستقبلاً:
+                  استفيدي من توضيحات معلمات اللغة الإنجليزية للأسئلة لتعزيز فهمكِ وتجنّب الأخطاء مستقبلاً:
                 </p>
               </div>
 
