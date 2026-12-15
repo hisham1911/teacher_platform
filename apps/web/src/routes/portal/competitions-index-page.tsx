@@ -25,6 +25,7 @@ import {
   type CompetitionCategory,
 } from '../../data/api-client/competition-stats-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import { formatQuestionsCount } from '../../lib/arabic-format';
 
 function CompetitionIcon({ id, className = 'h-7 w-7' }: { id: string; className?: string }) {
   if (id === 'million') return <Award className={className} />;
@@ -254,7 +255,7 @@ export default function CompetitionsIndexPage() {
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <BookOpen className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{comp.questionCount} سؤالاً</span>
+                        <span>{comp.questionCountLabel ?? formatQuestionsCount(comp.questionCount)}</span>
                       </span>
                     </div>
                     <div

@@ -406,7 +406,7 @@ export async function restoreStudentIdentity(
     return { ok: false, error: 'أدخلي مفتاح الطالبة كما يظهر في ملفكِ.' };
   }
   if (!isStudentPinValid(cleanPin)) {
-    return { ok: false, error: 'رمز الدخول يتكوّن من ٤ أرقام.' };
+    return { ok: false, error: 'رمز الدخول يتكوّن من 4 أرقام.' };
   }
 
   const row = await fetchCloudIdentityRow(cleanKey);

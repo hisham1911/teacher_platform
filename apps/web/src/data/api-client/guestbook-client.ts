@@ -729,7 +729,7 @@ function resolveResultCategory(
     return parsed.category;
   }
   const title = parsed.activityTitle ?? '';
-  if (title.includes('المليون')) return 'million';
+  if (title.includes('المليون') || title.includes('تحدي Spark')) return 'million';
   if (title.includes('السرعة')) return 'speed';
   if (title.includes('سفيرة') || title.includes('وطن')) return 'competition';
   if (title.includes('المستوى') || title.includes('التشخيص')) return 'placement';

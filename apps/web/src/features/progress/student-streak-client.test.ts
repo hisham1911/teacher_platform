@@ -6,6 +6,12 @@ describe('student-streak-client', () => {
     localStorage.clear();
   });
 
+  it('returns 0 streak for a visitor with no studentKey and does not write to storage', () => {
+    expect(getStudentStreak().streak).toBe(0);
+    expect(recordDailyVisit().streak).toBe(0);
+    expect(localStorage.length).toBe(0);
+  });
+
   it('starts at 1 on the first day and stays idempotent on repeat visits the same day', () => {
     const day1 = new Date(2026, 11, 10, 10, 0, 0);
     const first = recordDailyVisit('ESP-AAA-1111', day1);

@@ -33,10 +33,12 @@ import {
 import {
   computeCompetitionPointsBySlug,
   computePointsBreakdown,
+  dedupeStudentRewards,
   getCompetitionPointsFromBreakdown,
   type CompetitionKind,
   type PointsBreakdown,
 } from './spark-points';
+import { computeStudentBadges, type StudentBadgeItem } from './student-badges';
 import {
   getStudentStreak,
   STUDENT_STREAK_UPDATED_EVENT,
@@ -55,6 +57,9 @@ export interface StudentProgressSummary {
   totalActivities: number;
   goldMedals: number;
   silverMedals: number;
+  badges: StudentBadgeItem[];
+  unlockedBadgesCount: number;
+  totalBadgesCount: number;
   axisProgress: AxisProgress[];
   overallProgress: OverallProgress;
   streak: StudentStreakData;
@@ -75,6 +80,7 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
     const emptyAxes = computeAxisProgress([], totals, []);
     const emptyOverall = computeOverallProgress(emptyAxes);
     const emptyBreakdown = computePointsBreakdown([], []);
+    const emptyBadges = computeStudentBadges({ rewards: [], results: [], streak: 0 });
     return {
       identity: null,
       rewards: [],
@@ -87,6 +93,9 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
       totalActivities: emptyOverall.total,
       goldMedals: 0,
       silverMedals: 0,
+      badges: emptyBadges,
+      unlockedBadgesCount: 0,
+      totalBadgesCount: emptyBadges.length,
       axisProgress: emptyAxes,
       overallProgress: emptyOverall,
       streak: getStudentStreak(),
@@ -94,13 +103,15 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
     };
   }
 
-  const rewards = getRewardsByStudent(identity.name, identity.studentKey);
+  const rewards = dedupeStudentRewards(getRewardsByStudent(identity.name, identity.studentKey));
   const results = filterResultsForIdentity(readLocalStudentResults(), identity);
   const pointsBreakdown = computePointsBreakdown(rewards, results);
   const competitionPoints = getCompetitionPointsFromBreakdown(pointsBreakdown);
   const competitionPointsBySlug = computeCompetitionPointsBySlug(rewards, results);
   const axisProgress = computeAxisProgress(rewards, totals, results);
   const overallProgress = computeOverallProgress(axisProgress);
+  const streak = getStudentStreak(identity.studentKey);
+  const badges = computeStudentBadges({ rewards, results, streak: streak.streak });
 
   return {
     identity,
@@ -114,9 +125,12 @@ function readSummary(identity: StudentIdentity | null): StudentProgressSummary {
     totalActivities: overallProgress.total,
     goldMedals: rewards.filter((reward) => reward.medal === 'gold').length,
     silverMedals: rewards.filter((reward) => reward.medal === 'silver').length,
+    badges,
+    unlockedBadgesCount: badges.filter((badge) => badge.unlocked).length,
+    totalBadgesCount: badges.length,
     axisProgress,
     overallProgress,
-    streak: getStudentStreak(identity.studentKey),
+    streak,
     lastActiveAt: latestDate([
       ...rewards.map((reward) => reward.completedAt),
       ...results.map((result) => result.createdAt),

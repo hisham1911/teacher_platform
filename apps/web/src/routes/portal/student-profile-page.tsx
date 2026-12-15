@@ -34,9 +34,11 @@ import type { AxisProgress, OverallProgress } from '../../features/progress/lear
 import type { ActivityAxis, AxisTone, PointsBreakdown } from '../../features/progress/spark-points';
 import { recordDailyVisit, type StudentStreakData } from '../../features/progress/student-streak-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
-
-const formatDate = (value: string | null): string =>
-  value ? new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(new Date(value)) : '—';
+import {
+  formatArabicLongDate,
+  formatDays,
+  formatPoints,
+} from '../../lib/arabic-format';
 
 const statToneClasses = {
   amber: 'text-amber-900',
@@ -76,9 +78,11 @@ function StatCell({
   return (
     <div className="bg-white px-4 py-3.5 text-center">
       <p className="text-[11px] font-bold text-slate-500">{label}</p>
-      <p className={`mt-1 text-xl font-black tabular-nums ${statToneClasses[tone]}`}>
-        {value}
-        {hint && <span className="ms-1 text-[11px] font-bold text-slate-400">{hint}</span>}
+      <p
+        className={`mt-1 inline-flex items-baseline justify-center gap-1.5 text-xl font-black tabular-nums ${statToneClasses[tone]}`}
+      >
+        <span>{value}</span>
+        {hint && <span className="text-[11px] font-bold text-slate-400">{hint}</span>}
       </p>
     </div>
   );
@@ -121,8 +125,8 @@ export default function StudentProfilePage() {
           points={summary.points}
           completedCount={summary.completedCount}
           totalActivities={summary.totalActivities}
-          goldMedals={summary.goldMedals}
-          silverMedals={summary.silverMedals}
+          unlockedBadgesCount={summary.unlockedBadgesCount}
+          totalBadgesCount={summary.totalBadgesCount}
           streakDays={identity ? summary.streak.streak : 0}
         />
 
@@ -188,58 +192,62 @@ function ProfileHero({
 
   return (
     <section className="mt-4 overflow-hidden rounded-3xl border border-violet-200/80 bg-white shadow-sm">
-      <div className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-l from-violet-50 via-white to-amber-50/70 p-5 sm:p-6">
+      <div className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-l from-violet-50 via-white to-amber-50/70 p-4 sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-12 -top-16 h-44 w-44 rounded-full bg-violet-300/20 blur-3xl"
         />
-        <div className="relative flex flex-wrap items-center gap-4">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-800 text-2xl font-black text-white shadow-md shadow-violet-800/20">
-            {initial}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-black text-slate-950 sm:text-2xl">
-                {identity ? identity.name : 'مرحباً بكِ في ملف الطالبة'}
-              </h1>
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center sm:gap-4">
+            <span className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-800 text-xl font-black text-white shadow-md shadow-violet-800/20 sm:h-16 sm:w-16 sm:text-2xl">
+              {initial}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-black leading-snug text-slate-950 sm:text-2xl">
+                  {identity ? identity.name : 'مرحباً بكِ في ملف الطالبة'}
+                </h1>
+                {identity && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black text-emerald-800">
+                    <BadgeCheck className="h-3 w-3 shrink-0" />
+                    <span>ملف نشط</span>
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500 sm:text-sm">
+                {identity
+                  ? `${identity.grade} · عضو منذ ${formatArabicLongDate(identity.createdAt)}`
+                  : 'أنشئي ملفكِ من الأسفل ليُحفظ رصيدكِ وأوسمتكِ تلقائياً بلا كود من المعلمة.'}
+              </p>
               {identity && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black text-emerald-800">
-                  <BadgeCheck className="h-3 w-3 shrink-0" />
-                  <span>ملف نشط</span>
-                </span>
+                <p
+                  className="mt-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-black text-slate-700"
+                  dir="ltr"
+                >
+                  <KeyRound className="h-3.5 w-3.5 shrink-0 text-violet-600" />
+                  <span>{identity.studentKey}</span>
+                </p>
               )}
             </div>
-            <p className="mt-1 text-xs font-semibold text-slate-500 sm:text-sm">
-              {identity
-                ? `${identity.grade} · عضو منذ ${formatDate(identity.createdAt)}`
-                : 'أنشئي ملفكِ من الأسفل ليُحفظ رصيدكِ وأوسمتكِ تلقائياً بلا كود من المعلمة.'}
-            </p>
-            {identity && (
-              <p
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 font-mono text-[11px] font-black text-slate-700"
-                dir="ltr"
-              >
-                <KeyRound className="h-3.5 w-3.5 shrink-0 text-violet-600" />
-                <span>{identity.studentKey}</span>
-              </p>
-            )}
           </div>
           {identity && (
-            <div className="rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-center">
-              <p className="flex items-center justify-center gap-1 text-[11px] font-black text-orange-800">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 sm:block sm:shrink-0 sm:text-center">
+              <p className="flex items-center gap-1 text-[11px] font-black text-orange-800 sm:justify-center">
                 <Flame className="h-3.5 w-3.5 shrink-0 text-orange-600" />
                 <span>سلسلة المواظبة</span>
               </p>
-              <p className="mt-0.5 text-2xl font-black tabular-nums text-orange-900">
-                {streak.streak} {streak.streak === 1 ? 'يوم' : 'أيام'}
-              </p>
-              <p className="text-[10px] font-bold text-orange-700">
-                {streak.isWelcomeBack
-                  ? 'أهلاً بعودتكِ 🌸'
-                  : streak.streak >= 2
-                    ? 'استمري بتألّق!'
-                    : 'بداية موفقة!'}
-              </p>
+              <div className="text-left sm:mt-0.5 sm:text-center">
+                <p className="text-lg font-black tabular-nums text-orange-900 sm:text-2xl">
+                  {formatDays(streak.streak)}
+                </p>
+                <p className="text-[10px] font-bold text-orange-700">
+                  {streak.isWelcomeBack
+                    ? 'أهلاً بعودتكِ 🌸'
+                    : streak.streak >= 2
+                      ? 'استمري بتألّق!'
+                      : 'بداية موفقة!'}
+                </p>
+              </div>
             </div>
           )}
         </div>
@@ -252,20 +260,20 @@ function ProfileStats({
   points,
   completedCount,
   totalActivities,
-  goldMedals,
-  silverMedals,
+  unlockedBadgesCount,
+  totalBadgesCount,
   streakDays,
 }: {
   points: number;
   completedCount: number;
   totalActivities: number;
-  goldMedals: number;
-  silverMedals: number;
+  unlockedBadgesCount: number;
+  totalBadgesCount: number;
   streakDays: number;
 }) {
   return (
-    <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-violet-200/80 bg-slate-100 shadow-sm sm:grid-cols-5">
-      <div className="col-span-2 bg-white px-4 py-3.5 text-center sm:col-span-1">
+    <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-violet-200/80 bg-slate-100 shadow-sm sm:grid-cols-4">
+      <div className="bg-white px-4 py-3.5 text-center">
         <p className="text-[11px] font-bold text-slate-500">نقاطكِ</p>
         <p className="mt-1 text-xl font-black tabular-nums text-amber-900">{points}</p>
       </div>
@@ -275,8 +283,12 @@ function ProfileStats({
         hint={`من ${totalActivities}`}
         tone="violet"
       />
-      <StatCell label="أوسمة ذهبية" value={goldMedals} tone="yellow" />
-      <StatCell label="أوسمة فضية" value={silverMedals} tone="slate" />
+      <StatCell
+        label="الأوسمة المكتسبة"
+        value={unlockedBadgesCount}
+        hint={`من ${totalBadgesCount}`}
+        tone="yellow"
+      />
       <StatCell label="أيام المواظبة" value={streakDays} tone="orange" />
     </div>
   );
@@ -297,7 +309,7 @@ function PointsBreakdownCard({
           <span>تفصيل نقاطكِ في English Spark</span>
         </h2>
         <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-800">
-          المجموع {total} نقطة
+          المجموع {formatPoints(total)}
         </span>
       </div>
       <ul className="mt-3 divide-y divide-slate-100">
@@ -314,7 +326,7 @@ function PointsBreakdownCard({
                 </span>
               </span>
               <span className="shrink-0 text-xs font-black tabular-nums text-violet-800">
-                {item.points} نقطة
+                {formatPoints(item.points)}
               </span>
             </li>
           );
@@ -350,7 +362,10 @@ function AxisProgressList({
             </p>
           </div>
           <ProgressBar percent={axis.percent} barClass={axisBarColors[axis.tone]} />
-          <span className="w-20 text-end text-xs font-black tabular-nums text-slate-700">
+          <span
+            className="w-20 text-end text-xs font-black tabular-nums text-slate-700"
+            dir="ltr"
+          >
             {axis.completed} / {axis.total}
           </span>
           <span className="w-12 text-end text-xs font-black tabular-nums text-violet-700">
@@ -363,7 +378,10 @@ function AxisProgressList({
           التقدّم الكلي في المنصة
         </p>
         <ProgressBar percent={overall.percent} barClass="bg-violet-700" />
-        <span className="w-20 text-end text-xs font-black tabular-nums text-violet-900">
+        <span
+          className="w-20 text-end text-xs font-black tabular-nums text-violet-900"
+          dir="ltr"
+        >
           {overall.completed} / {overall.total}
         </span>
         <span className="w-12 text-end text-xs font-black tabular-nums text-violet-800">

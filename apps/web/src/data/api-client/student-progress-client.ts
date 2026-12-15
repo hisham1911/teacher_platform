@@ -2,8 +2,14 @@
  * Low-level progress snapshot storage & cloud union-merge for English Spark.
  */
 import {
+  computeAxisProgress,
+  computeOverallProgress,
+  getEnglishSparkCatalogTotals,
+} from '../../features/progress/learning-progress';
+import {
   computeMedal,
   computePointsBreakdown,
+  dedupeStudentRewards,
   getCompetitionPointsFromBreakdown,
 } from '../../features/progress/spark-points';
 import type { ActivityRewardRecord } from './activity-rewards-client';
@@ -209,11 +215,15 @@ export function computeProgressSnapshot(
   rewards: ActivityRewardRecord[],
   results: StudentQuizResultRecord[],
 ): ProgressSnapshot {
-  const uniqueActivities = new Set(
-    rewards.map((reward) => `${reward.axis}:${reward.activitySlug}`),
+  const dedupedRewards = dedupeStudentRewards(rewards);
+  const axisProgress = computeAxisProgress(
+    dedupedRewards,
+    getEnglishSparkCatalogTotals(),
+    results,
   );
-  const breakdown = computePointsBreakdown(rewards, results);
-  const rewardsDates = rewards.map((reward) => reward.completedAt);
+  const overallProgress = computeOverallProgress(axisProgress);
+  const breakdown = computePointsBreakdown(dedupedRewards, results);
+  const rewardsDates = dedupedRewards.map((reward) => reward.completedAt);
   const resultsDates = results.map((result) => result.createdAt);
   const lastActiveAt =
     [identity.updatedAt, ...rewardsDates, ...resultsDates]
@@ -225,13 +235,13 @@ export function computeProgressSnapshot(
     name: identity.name,
     grade: identity.grade,
     pin: identity.pin,
-    rewards,
+    rewards: dedupedRewards,
     results,
     points: breakdown.total,
     competitionPoints: getCompetitionPointsFromBreakdown(breakdown),
-    lessons: uniqueActivities.size,
-    goldMedals: rewards.filter((reward) => reward.medal === 'gold').length,
-    silverMedals: rewards.filter((reward) => reward.medal === 'silver').length,
+    lessons: overallProgress.completed,
+    goldMedals: dedupedRewards.filter((reward) => reward.medal === 'gold').length,
+    silverMedals: dedupedRewards.filter((reward) => reward.medal === 'silver').length,
     lastActiveAt,
     updatedAt: lastActiveAt,
   };
@@ -288,18 +298,32 @@ function deduplicateSnapshots(rows: ProgressSnapshot[]): ProgressSnapshot[] {
     }
     const newer = timestamp(row.updatedAt) > timestamp(existing.updatedAt);
     const newerRow = newer ? row : existing;
+    const mergedRewards = mergeActivityRewards(existing.rewards, row.rewards);
+    const mergedResults = mergeStudentResults(existing.results, row.results);
+    const lastActiveAt =
+      timestamp(row.lastActiveAt) > timestamp(existing.lastActiveAt)
+        ? row.lastActiveAt
+        : existing.lastActiveAt;
+    const updatedAt =
+      timestamp(row.updatedAt) > timestamp(existing.updatedAt)
+        ? row.updatedAt
+        : existing.updatedAt;
+    const recomputed = computeProgressSnapshot(
+      {
+        name: newerRow.name || existing.name,
+        grade: newerRow.grade || existing.grade,
+        studentKey: row.studentKey,
+        pin: newerRow.pin || existing.pin,
+        createdAt: '',
+        updatedAt,
+      },
+      mergedRewards,
+      mergedResults,
+    );
     map.set(row.studentKey, {
-      ...newerRow,
-      rewards: mergeActivityRewards(existing.rewards, row.rewards),
-      results: mergeStudentResults(existing.results, row.results),
-      updatedAt: newerRow.updatedAt,
-      lastActiveAt:
-        timestamp(row.lastActiveAt) > timestamp(existing.lastActiveAt)
-          ? row.lastActiveAt
-          : existing.lastActiveAt,
-      name: newerRow.name || existing.name,
-      grade: newerRow.grade || existing.grade,
-      pin: newerRow.pin || existing.pin,
+      ...recomputed,
+      lastActiveAt,
+      updatedAt,
     });
   }
   return Array.from(map.values());

@@ -52,7 +52,7 @@ describe('ActivityQuizTracker', () => {
     expect(card.getByText('ليان محمد')).toBeInTheDocument();
     expect(card.getByText('1 / 1')).toBeInTheDocument();
     expect(card.getByText('100%')).toBeInTheDocument();
-    expect(card.getByText(/وسام ذهبي/i)).toBeInTheDocument();
+    expect(card.getByText(/ميدالية ذهبية/i)).toBeInTheDocument();
     expect(card.getByText('+100 نقطة')).toBeInTheDocument();
     expect(card.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /طباعة البطاقة/i })).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('ActivityQuizTracker', () => {
     expect(rewards[0]?.medal).toBe('gold');
   });
 
-  it('prompts for name and preparatory/secondary grade when no profile exists yet', () => {
+  it('warns before starting and prompts for name and grade when no profile exists yet', () => {
     render(
       <MemoryRouter>
         <ActivityQuizTracker
@@ -79,10 +79,18 @@ describe('ActivityQuizTracker', () => {
       </MemoryRouter>,
     );
 
+    expect(
+      screen.getByText(/تنبيه: نقاطكِ وتقدّمكِ لن تُحفظ بدون ملف طالبة/i),
+    ).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /goes/i }));
+    expect(
+      screen.getByText(/أنتِ تتدربين بدون ملف طالبة — لن تُحفظ نتيجتكِ/i),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /عرض النتيجة النهائية/i }));
 
-    expect(screen.getByText(/أحسنتِ! احفظي نقاطكِ في ملف الطالبة/i)).toBeInTheDocument();
+    expect(screen.getByText(/النتيجة غير محفوظة بعد/i)).toBeInTheDocument();
+    expect(screen.getByText(/أحسنتِ! احفظي نقاطكِ في ملف الطالبة الآن حتى لا تضيع/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText(/مثال: سارة بنت خالد/i), {
       target: { value: 'جود القحطاني' },

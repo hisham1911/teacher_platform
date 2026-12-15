@@ -31,30 +31,33 @@ function storageKeyFor(studentKey?: string): string {
 
 const canUseStorage = () => typeof localStorage !== 'undefined';
 
+const EMPTY_STREAK: StudentStreakData = {
+  streak: 0,
+  lastDate: '',
+  isWelcomeBack: false,
+  isFirstDay: false,
+};
+
 export function getStudentStreak(studentKey?: string): StudentStreakData {
-  if (!canUseStorage()) {
-    return {
-      streak: 1,
-      lastDate: formatLocalDay(new Date()),
-      isWelcomeBack: false,
-      isFirstDay: true,
-    };
+  const cleanKey = studentKey?.trim();
+  if (!cleanKey || !canUseStorage()) {
+    return { ...EMPTY_STREAK };
   }
 
   try {
-    const raw = localStorage.getItem(storageKeyFor(studentKey));
+    const raw = localStorage.getItem(storageKeyFor(cleanKey));
     if (!raw) {
-      return { streak: 1, lastDate: '', isWelcomeBack: false, isFirstDay: true };
+      return { ...EMPTY_STREAK };
     }
     const parsed = JSON.parse(raw) as Partial<StudentStreakData>;
     return {
-      streak: typeof parsed.streak === 'number' && parsed.streak > 0 ? parsed.streak : 1,
+      streak: typeof parsed.streak === 'number' && parsed.streak > 0 ? parsed.streak : 0,
       lastDate: typeof parsed.lastDate === 'string' ? parsed.lastDate : '',
       isWelcomeBack: Boolean(parsed.isWelcomeBack),
       isFirstDay: Boolean(parsed.isFirstDay),
     };
   } catch {
-    return { streak: 1, lastDate: '', isWelcomeBack: false, isFirstDay: true };
+    return { ...EMPTY_STREAK };
   }
 }
 
@@ -62,13 +65,14 @@ export function recordDailyVisit(
   studentKey?: string,
   now: Date = new Date(),
 ): StudentStreakData {
-  const today = formatLocalDay(now);
-  if (!canUseStorage()) {
-    return { streak: 1, lastDate: today, isWelcomeBack: false, isFirstDay: true };
+  const cleanKey = studentKey?.trim();
+  if (!cleanKey || !canUseStorage()) {
+    return { ...EMPTY_STREAK };
   }
 
+  const today = formatLocalDay(now);
   const yesterday = getYesterdayString(now);
-  const current = getStudentStreak(studentKey);
+  const current = getStudentStreak(cleanKey);
 
   if (current.lastDate === today) {
     return current;
@@ -96,7 +100,7 @@ export function recordDailyVisit(
   };
 
   try {
-    localStorage.setItem(storageKeyFor(studentKey), JSON.stringify(nextData));
+    localStorage.setItem(storageKeyFor(cleanKey), JSON.stringify(nextData));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent(STUDENT_STREAK_UPDATED_EVENT, { detail: nextData }),

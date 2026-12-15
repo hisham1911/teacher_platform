@@ -23,6 +23,7 @@ import {
 import { recordDailyVisit } from '../../features/progress/student-streak-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
 import type { ActivityAxis } from '../../features/progress/spark-points';
+import { formatPoints, formatStreakDays } from '../../lib/arabic-format';
 
 const axisIcons: Record<Exclude<ActivityAxis, 'competitions'>, typeof BookOpen> = {
   grammar: BookOpen,
@@ -35,12 +36,15 @@ export function HomeContinuityStrip() {
   const summary = useStudentProgressSummary();
 
   useEffect(() => {
-    recordDailyVisit(summary.identity?.studentKey);
+    if (summary.identity?.studentKey) {
+      recordDailyVisit(summary.identity.studentKey);
+    }
   }, [summary.identity?.studentKey]);
 
   const nextActivity = getNextRecommendedActivity(summary.rewards);
   const dailyTask = getDailyTask(summary.rewards);
   const streak = summary.streak;
+  const hasProfile = Boolean(summary.identity);
 
   if (!nextActivity || !dailyTask) {
     return null;
@@ -104,7 +108,7 @@ export function HomeContinuityStrip() {
                 <Flame className="h-6 w-6 shrink-0" />
               </span>
               <span className="rounded-full border border-amber-300/80 bg-amber-100/80 px-2.5 py-0.5 text-[10px] font-black text-amber-950 tabular-nums">
-                {streak.streak} {streak.streak === 1 ? 'يوم مواظبة' : 'أيام مواظبة'}
+                {formatStreakDays(streak.streak)}
               </span>
             </div>
 
@@ -113,16 +117,20 @@ export function HomeContinuityStrip() {
                 سلسلة أيام المواظبة
               </span>
               <h3 className="mt-1 text-base font-black text-slate-950 sm:text-lg">
-                {streak.streak > 1
-                  ? `يومكِ الـ ${streak.streak} على التوالي`
-                  : 'بداية رحلة مميزة'}
+                {!hasProfile
+                  ? 'ابدئي سلسلة مواظبتكِ'
+                  : streak.streak > 1
+                    ? `يومكِ الـ ${streak.streak} على التوالي`
+                    : 'بداية رحلة مميزة'}
               </h3>
               <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-600">
-                {streak.isWelcomeBack
-                  ? 'أهلاً بعودتكِ يا متألقة! سعيدات برؤيتكِ من جديد في English Spark.'
-                  : streak.streak > 1
-                    ? 'استمري في الحضور اليومي واجمعي نقاطكِ وأوسمتكِ في كل مهارة.'
-                    : 'زيارتكِ اليومية تبني مهارتكِ خطوة بخطوة وتحفظ سلسلتكِ دون ضغط.'}
+                {!hasProfile
+                  ? 'أنشئي ملف الطالبة أولاً ليُحتسب حضوركِ اليومي وتُحفظ سلسلتكِ دون ضغط.'
+                  : streak.isWelcomeBack
+                    ? 'أهلاً بعودتكِ يا متألقة! سعيدات برؤيتكِ من جديد في English Spark.'
+                    : streak.streak > 1
+                      ? 'استمري في الحضور اليومي واجمعي نقاطكِ وأوسمتكِ في كل مهارة.'
+                      : 'زيارتكِ اليومية تبني مهارتكِ خطوة بخطوة وتحفظ سلسلتكِ دون ضغط.'}
               </p>
             </div>
           </div>
@@ -153,10 +161,16 @@ export function HomeContinuityStrip() {
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-black ${
                   dailyTask.isCompleted
                     ? 'border border-emerald-300 bg-emerald-100/80 text-emerald-900'
-                    : 'border border-sky-300 bg-sky-100/80 text-sky-950'
+                    : hasProfile
+                      ? 'border border-sky-300 bg-sky-100/80 text-sky-950'
+                      : 'border border-amber-300 bg-amber-100/80 text-amber-950'
                 }`}
               >
-                {dailyTask.isCompleted ? 'مكتملة بنجاح ✓' : `+${dailyTask.pointsReward} نقطة`}
+                {dailyTask.isCompleted
+                  ? 'مكتملة بنجاح ✓'
+                  : hasProfile
+                    ? `حتى ${formatPoints(dailyTask.pointsReward)}`
+                    : 'تحتاج ملف طالبة لحفظ النقاط'}
               </span>
             </div>
 

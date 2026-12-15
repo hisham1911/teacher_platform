@@ -9,6 +9,12 @@ import {
 import { getBalancedGridCols } from '../../lib/portal-layout';
 import { getMergedGrammarTopics } from '../../data/api-client/guestbook-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import {
+  formatGrammarCardsCount,
+  formatQuestionsCount,
+  getAvailableItemsLabel,
+  getCompletedTileLabel,
+} from '../../lib/arabic-format';
 
 export default function GrammarIndexPage() {
   const grammarTopics = getMergedGrammarTopics();
@@ -33,7 +39,7 @@ export default function GrammarIndexPage() {
           tone="violet"
           icon={BookOpen}
           axisBadge="محور القواعد"
-          countBadge={`${grammarTopics.length} بطاقات تعليمية معتمدة`}
+          countBadge={`${formatGrammarCardsCount(grammarTopics.length)} تعليمية معتمدة`}
           extraBadge="شرح بصري + تمارين"
           titleAr="القواعد النحوية"
           titleEn="Grammar"
@@ -57,7 +63,8 @@ export default function GrammarIndexPage() {
             percent: grammarProgress?.percent ?? 0,
             points:
               summary.pointsBreakdown.items.find((i) => i.axis === 'grammar')?.points ?? 0,
-            itemSingular: 'قاعدة متاحة',
+            availableLabel: getAvailableItemsLabel(grammarTopics.length, 'grammar'),
+            completedLabel: getCompletedTileLabel(completedCount, true),
           }}
         />
 
@@ -70,7 +77,7 @@ export default function GrammarIndexPage() {
             tone="violet"
             action={
               <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-black text-slate-700">
-                {grammarTopics.length} بطاقات متاحة
+                {formatGrammarCardsCount(grammarTopics.length)} متاحة
               </span>
             }
           />
@@ -152,7 +159,7 @@ export default function GrammarIndexPage() {
                       {topic.questions.length > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
                           <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-600" />
-                          <span>{topic.questions.length} أسئلة تفاعلية</span>
+                          <span>{formatQuestionsCount(topic.questions.length)} تفاعلية</span>
                         </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">

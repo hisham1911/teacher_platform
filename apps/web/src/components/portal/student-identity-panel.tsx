@@ -30,6 +30,11 @@ import {
   type StudentIdentity,
 } from '../../data/api-client/student-identity-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import {
+  formatActivitiesOfTotal,
+  formatBadgesProgress,
+  formatDays,
+} from '../../lib/arabic-format';
 
 export function StudentIdentityPanel({
   className = '',
@@ -233,7 +238,7 @@ export function StudentIdentityPanel({
                 <span>إنشاء ملفي وحفظ إنجازاتي</span>
               </button>
               <p className="text-[11px] font-semibold leading-5 text-slate-400">
-                سيتم توليد مفتاح طالبة بصيغة <span dir="ltr">ESP-XXXX-XXXX</span> ورمز دخول من ٤
+                سيتم توليد مفتاح طالبة بصيغة <span dir="ltr">ESP-XXXX-XXXX</span> ورمز دخول من 4
                 أرقام فور الإنشاء.
               </p>
             </form>
@@ -261,7 +266,7 @@ export function StudentIdentityPanel({
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-bold text-slate-600">
-                  رمز الدخول (٤ أرقام)
+                  رمز الدخول (4 أرقام)
                 </span>
                 <input
                   type="text"
@@ -381,19 +386,20 @@ export function StudentIdentityPanel({
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-black">
                     <span className="rounded-lg border border-violet-100 bg-white/90 px-2.5 py-1 text-violet-900">
-                      {summary.completedCount} من {summary.totalActivities} نشاطاً
+                      {formatActivitiesOfTotal(summary.completedCount, summary.totalActivities)}
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-white/90 px-2.5 py-1 text-amber-900">
                       <Medal className="h-3 w-3 shrink-0 text-amber-500" />
-                      <span>{summary.goldMedals} ذهبية</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 text-slate-700">
-                      <Medal className="h-3 w-3 shrink-0 text-slate-400" />
-                      <span>{summary.silverMedals} فضية</span>
+                      <span>
+                        {formatBadgesProgress(
+                          summary.unlockedBadgesCount,
+                          summary.totalBadgesCount,
+                        )}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-white/90 px-2.5 py-1 text-orange-800">
                       <Flame className="h-3 w-3 shrink-0 text-orange-500" />
-                      <span>{summary.streak.streak} يوم</span>
+                      <span>{formatDays(summary.streak.streak)}</span>
                     </span>
                   </div>
                 </div>

@@ -194,7 +194,7 @@ export default function SpeedChallengePage() {
         studentName: cleanName || 'طالبة متميزة',
         studentKey: matchedStudentKey,
         category: 'speed',
-        activityTitle: 'تحدي السرعة Spark',
+        activityTitle: 'تحدي السرعة 60 ثانية',
         score: correctCount,
         totalQuestions,
         studentGrade: `${playerGrade} • ${title} (${score} نقطة)`,

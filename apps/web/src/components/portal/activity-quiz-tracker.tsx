@@ -3,7 +3,8 @@
  * automatically records English Spark points, medals, and streak to the student profile.
  */
 import { useState, type FormEvent } from 'react';
-import { Sparkles, Star, UserRound } from 'lucide-react';
+import { Link } from 'react-router';
+import { AlertTriangle, ArrowLeft, Sparkles, Star, UserRound } from 'lucide-react';
 import {
   recordActivityCompletion,
   type RecordedActivityCompletion,
@@ -17,6 +18,7 @@ import {
 } from '../../data/api-client/student-identity-client';
 import type { QuizQuestion } from '../../data/content/types';
 import { computeSkillActivityPoints } from '../../features/progress/spark-points';
+import { useStudentIdentity } from '../../features/progress/use-student-progress';
 import { ActivityAchievementCard } from './activity-achievement-card';
 import { InlineQuiz, type QuizCompletionResult } from './inline-quiz';
 
@@ -35,6 +37,7 @@ export function ActivityQuizTracker({
   axis,
   questions,
 }: ActivityQuizTrackerProps) {
+  const identity = useStudentIdentity();
   const [completion, setCompletion] = useState<QuizCompletionResult | null>(null);
   const [recorded, setRecorded] = useState<RecordedActivityCompletion | null>(null);
   const [nameInput, setNameInput] = useState(() => getStudentIdentity()?.name ?? '');
@@ -109,10 +112,40 @@ export function ActivityQuizTracker({
 
   return (
     <div className="space-y-4">
+      {!identity && !recorded && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-4 text-amber-950 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
+          dir="rtl"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+              <AlertTriangle className="h-5 w-5 shrink-0" />
+            </span>
+            <div>
+              <p className="text-xs font-black sm:text-sm">
+                تنبيه: نقاطكِ وتقدّمكِ لن تُحفظ بدون ملف طالبة
+              </p>
+              <p className="mt-0.5 text-[11px] font-semibold leading-5 text-amber-900">
+                يمكنكِ تجربة الأسئلة الآن، لكن لن يُحتسب النشاط في رصيدكِ أو محاوركِ إلا بعد إنشاء ملفكِ (أو استعادته) من صفحة الملف الشخصي أو بعد إنهاء الاختبار.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/profile"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-black text-white shadow-xs transition hover:bg-amber-700"
+          >
+            <span>إنشاء أو استعادة ملفي الآن</span>
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          </Link>
+        </div>
+      )}
+
       <InlineQuiz
         questions={questions}
         contextType={axis}
         compactFinished={Boolean(recorded)}
+        hasProfile={Boolean(identity)}
         onComplete={handleComplete}
         onRestart={handleRestart}
       />
@@ -120,20 +153,28 @@ export function ActivityQuizTracker({
       {completion && !recorded && (
         <form
           onSubmit={handleCreateProfileSubmit}
-          className="rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/40 to-amber-50/40 p-5 shadow-sm sm:p-6"
+          className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/90 via-white to-violet-50/40 p-5 shadow-sm sm:p-6"
           dir="rtl"
         >
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-sm">
               <Star className="h-5 w-5 shrink-0" />
             </span>
             <div>
-              <h3 className="text-base font-black text-slate-950 sm:text-lg">
-                أحسنتِ! احفظي نقاطكِ في ملف الطالبة
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[10px] font-black text-amber-900">
+                <AlertTriangle className="h-3 w-3 shrink-0" />
+                <span>النتيجة غير محفوظة بعد</span>
+              </span>
+              <h3 className="mt-1.5 text-base font-black text-slate-950 sm:text-lg">
+                أحسنتِ! احفظي نقاطكِ في ملف الطالبة الآن حتى لا تضيع
               </h3>
               <p className="mt-1 text-xs font-semibold text-slate-600">
                 سجّلي اسمكِ وصفكِ مرة واحدة الآن لتُحفظ نتيجتكِ ({completion.percentage}%) ويُنشأ
-                مفتاحكِ الشخصي تلقائياً.
+                مفتاحكِ الشخصي تلقائياً، أو{' '}
+                <Link to="/profile" className="font-black text-violet-700 underline hover:text-violet-900">
+                  استعيدي ملفكِ السابق بالمفتاح والرمز
+                </Link>
+                .
               </p>
             </div>
           </div>

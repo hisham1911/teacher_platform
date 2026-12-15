@@ -236,7 +236,7 @@ export default function MillionChallengePage() {
       studentName: cleanName || 'طالبة متميزة',
       studentKey: matchedStudentKey,
       category: 'million',
-      activityTitle: 'تحدي المليون Spark',
+      activityTitle: 'تحدي Spark',
       score: achievedLevel,
       totalQuestions: 15,
       studentGrade: gradeSummary,
@@ -253,7 +253,7 @@ export default function MillionChallengePage() {
     setStage('result');
     recordMillionOutcome(
       currentLevel,
-      `${grade} • ${banked.toLocaleString()} ⭐ (انسحاب ذكي)`,
+      `${grade} • ${banked.toLocaleString('en-US')} ⭐ (انسحاب ذكي)`,
       banked >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
     );
   }
@@ -291,7 +291,7 @@ export default function MillionChallengePage() {
           playTone('win');
           recordMillionOutcome(
             15,
-            `${grade} • 1,000,000 ⭐ (بطل المليون)`,
+            `${grade} • 1,000,000 ⭐ (بطلة تحدي Spark)`,
             'B2 - Advanced',
           );
         }
@@ -307,7 +307,7 @@ export default function MillionChallengePage() {
         setStage('result');
         recordMillionOutcome(
           levelIndex,
-          `${grade} • ${guaranteed.toLocaleString()} ⭐ (المستوى ${levelIndex})`,
+          `${grade} • ${guaranteed.toLocaleString('en-US')} ⭐ (المستوى ${levelIndex})`,
           guaranteed >= 32000 ? 'B1 - Intermediate' : 'A2 - Elementary',
         );
       }, 2600);
@@ -373,7 +373,7 @@ export default function MillionChallengePage() {
                   المستوى {question.level} من 15
                 </span>
                 <span className="text-[var(--challenge-accent)]">
-                  جائزة السؤال: ⭐ {question.points.toLocaleString()}
+                  جائزة السؤال: ⭐ {question.points.toLocaleString('en-US')}
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -387,7 +387,7 @@ export default function MillionChallengePage() {
             <div className="shrink-0 rounded-xl border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-center min-w-[72px]">
               <span className="block text-[9px] font-bold text-amber-200 whitespace-nowrap">رصيدك الحالي</span>
               <span className="block text-xs font-black text-amber-300 whitespace-nowrap" dir="ltr">
-                ⭐ {totalPoints.toLocaleString()}
+                ⭐ {totalPoints.toLocaleString('en-US')}
               </span>
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function MillionChallengePage() {
                         ? 'h-5 w-5 sm:h-6 sm:w-6 rounded-full border border-amber-400/60 bg-amber-400/20 text-amber-300 font-bold text-[9px] sm:text-[10px]'
                         : 'h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-white/15'
                     }`}
-                    title={`المستوى ${idx + 1}: ${q.points.toLocaleString()} نقطة${isMilestone ? ' (محطة أمان)' : ''}`}
+                    title={`المستوى ${idx + 1}: ${q.points.toLocaleString('en-US')} نقطة${isMilestone ? ' (محطة أمان)' : ''}`}
                   >
                     {isCurrent ? (
                       idx + 1
@@ -468,7 +468,7 @@ export default function MillionChallengePage() {
                           <span title="محطة أمان">🛡️</span>
                         ) : null}
                       </div>
-                      <span dir="ltr">⭐ {q.points.toLocaleString()}</span>
+                      <span dir="ltr">⭐ {q.points.toLocaleString('en-US')}</span>
                     </div>
                   );
                 })}
@@ -624,7 +624,7 @@ export default function MillionChallengePage() {
             <div className="flex-1 min-w-0">
               {isCorrectFeedback === true ? (
                 <span className="text-emerald-300">
-                  ✨ إجابة صحيحة! أحسنتِ، رصيدكِ الآن: ⭐ {question.points.toLocaleString()} نقطة!
+                  ✨ إجابة صحيحة! أحسنتِ، رصيدكِ الآن: ⭐ {question.points.toLocaleString('en-US')} نقطة!
                 </span>
               ) : isCorrectFeedback === false ? (
                 <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-rose-200">
@@ -636,7 +636,7 @@ export default function MillionChallengePage() {
                   </span>
                   {calculateGuaranteedPoints(currentLevel) > 0 ? (
                     <span className="text-amber-300">
-                      🛡️ تم تأمين {calculateGuaranteedPoints(currentLevel).toLocaleString()} نقطة في محطة الأمان!
+                      🛡️ تم تأمين {calculateGuaranteedPoints(currentLevel).toLocaleString('en-US')} نقطة في محطة الأمان!
                     </span>
                   ) : (
                     <span className="text-sky-300/80">لم تصلي لمحطة الأمان بعد.</span>
@@ -658,7 +658,7 @@ export default function MillionChallengePage() {
                   title="انسحاب وتأمين الرصيد الحالي"
                 >
                   <LogOut className="h-3.5 w-3.5 rotate-180 shrink-0" />
-                  <span>انسحاب ({totalPoints.toLocaleString()} ⭐)</span>
+                  <span>انسحاب ({totalPoints.toLocaleString('en-US')} ⭐)</span>
                 </button>
               ) : (
                 <span className="text-amber-300 whitespace-nowrap">
@@ -682,7 +682,7 @@ export default function MillionChallengePage() {
             المسابقات والتحديات
           </Link>
           <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-sky-300/60" />
-          <span className="text-amber-400 font-black">تحدي المليون Spark</span>
+          <span className="text-amber-400 font-black">تحدي Spark</span>
         </nav>
 
         {stage === 'welcome' && (
@@ -693,13 +693,13 @@ export default function MillionChallengePage() {
                 <Award className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
               </span>
               <p className="text-xs font-black tracking-[0.2em] text-[var(--challenge-accent)]" dir="ltr">
-                SPARK MILLION CHALLENGE
+                SPARK CHALLENGE
               </p>
               <h1 className="mt-1.5 text-2xl font-black leading-[1.35] text-white sm:text-4xl">
-                تحدي المليون Spark
+                تحدي Spark
               </h1>
               <p className="mx-auto mt-2.5 max-w-2xl text-xs font-semibold leading-relaxed text-sky-100/85 sm:text-base">
-                تسلّقي سلّم المجد من 15 سؤالاً متدرّجاً في اللغة الإنجليزية، واستخدمي وسائل المساعدة الثلاث للوصول إلى الجائزة الكبرى!
+                تسلّقي سلّم المجد من 15 سؤالاً متدرّجاً في اللغة الإنجليزية، واستخدمي وسائل المساعدة الثلاث للوصول إلى القمة!
               </p>
             </section>
 
@@ -787,7 +787,7 @@ export default function MillionChallengePage() {
                   <ul className="mt-4 flex flex-col gap-2.5 text-xs sm:text-sm font-semibold leading-relaxed text-sky-100">
                     <li className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3">
                       <span className="text-[var(--challenge-accent)] font-black shrink-0">1.</span>
-                      <span>15 سؤالاً متدرّج الصعوبة للوصول إلى جائزة المليون نقطة.</span>
+                      <span>15 سؤالاً متدرّج الصعوبة للوصول إلى القمة (1,000,000 نجمة).</span>
                     </li>
                     <li className="flex items-start gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
                       <span className="text-emerald-400 font-black shrink-0">2.</span>
@@ -811,7 +811,7 @@ export default function MillionChallengePage() {
               variant="dark"
               showTabs={false}
               limit={10}
-              title="لوحة شرف بطلات المليون 🏆"
+              title="لوحة شرف تحدي Spark 🏆"
               subtitle="أعلى 10 طالبات حقّقن أكبر عدد من النقاط والجوائز"
               className="w-full"
             />
@@ -866,7 +866,7 @@ export default function MillionChallengePage() {
               <div className="inline-flex items-center gap-2.5 rounded-2xl bg-black/40 px-6 py-3 border border-white/10">
                 <span className="text-xs sm:text-sm font-bold text-sky-300">الرصيد النهائي المحقق:</span>
                 <span className="text-2xl sm:text-3xl font-black text-[var(--challenge-accent)] tabular-nums">
-                  ⭐ {finalPoints.toLocaleString()}
+                  ⭐ {finalPoints.toLocaleString('en-US')}
                 </span>
               </div>
 
@@ -893,7 +893,7 @@ export default function MillionChallengePage() {
               variant="dark"
               showTabs={false}
               limit={10}
-              title="لوحة شرف بطلات المليون 🏆"
+              title="لوحة شرف تحدي Spark 🏆"
               subtitle="قارني رصيدكِ ببطلات التحدي المتصدرات"
               className="w-full"
             />

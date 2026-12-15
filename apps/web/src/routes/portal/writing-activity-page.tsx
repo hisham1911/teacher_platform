@@ -1,6 +1,8 @@
 import { useState, useId, useEffect, type FormEvent } from 'react';
 import { Link, useParams, Navigate } from 'react-router';
 import {
+  AlertTriangle,
+  ArrowLeft,
   Send,
   RotateCcw,
   Volume2,
@@ -32,6 +34,8 @@ import {
   STUDENT_GRADE_OPTIONS,
 } from '../../data/api-client/student-identity-client';
 import { computeWritingPoints } from '../../features/progress/spark-points';
+import { useStudentIdentity } from '../../features/progress/use-student-progress';
+import { formatCharsCount, formatPoints, formatWordsCount } from '../../lib/arabic-format';
 import { useSpeechPlayer } from '../../lib/speech-player';
 
 function playTone(type: 'correct' | 'submitted') {
@@ -69,6 +73,7 @@ function playTone(type: 'correct' | 'submitted') {
 export default function WritingActivityPage() {
   const { promptSlug } = useParams<{ promptSlug: string }>();
   const inputId = useId();
+  const identity = useStudentIdentity();
 
   const writingPrompts = getMergedWritingPrompts();
   const promptIndex = writingPrompts.findIndex((p) => p.slug === promptSlug);
@@ -228,7 +233,7 @@ export default function WritingActivityPage() {
       eyebrow={`محور الكتابة • ${categoryDisplay}`}
       titleAr={prompt.titleAr}
       titleEn={prompt.titleEn}
-      description={prompt.instructionAr}
+      description="تدريب تفاعلي في محور الكتابة مع التصحيح الفوري ونموذج الإجابة."
       tone="emerald"
       icon={PenLine}
       metaChips={[{ label: categoryDisplay, icon: PenLine }]}
@@ -249,12 +254,38 @@ export default function WritingActivityPage() {
         <ActivitySectionHeading
           icon={PenLine}
           title="مساحة الصياغة والكتابة"
-          description={prompt.instructionAr}
           badge={categoryDisplay}
           tone="emerald"
         />
 
         <div>
+            {!identity && !recordedReward && (
+              <div
+                role="alert"
+                className="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-4 text-amber-950 shadow-2xs sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+                    <AlertTriangle className="h-5 w-5 shrink-0" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-black sm:text-sm">
+                      تنبيه: نقاطكِ وتقدّمكِ لن تُحفظ بدون ملف طالبة
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-semibold leading-5 text-amber-900">
+                      يمكنكِ حل التدريب الآن، لكن لن تُضاف النقاط إلى رصيدكِ أو محور الكتابة إلا بعد إنشاء ملفكِ أو استعادته.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  to="/profile"
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-black text-white shadow-xs transition hover:bg-amber-700"
+                >
+                  <span>إنشاء أو استعادة ملفي الآن</span>
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                </Link>
+              </div>
+            )}
 
             <div className="mt-5 rounded-2xl bg-emerald-50/70 p-4 border border-emerald-100">
               <p className="text-xs sm:text-sm font-black text-emerald-950">
@@ -271,60 +302,6 @@ export default function WritingActivityPage() {
                 {prompt.promptText}
               </p>
             </div>
-
-            {/* Sentence word builder: answer area + available words */}
-            {prompt.scrambledWords && !submitted && (
-              <div className="mt-4 space-y-3">
-                <div>
-                  <p className="text-xs font-bold text-slate-500 mb-2">
-                    منطقة الإجابة — اضغط على أي كلمة لإزالتها وإعادتها للقائمة:
-                  </p>
-                  <div
-                    className={`flex min-h-14 flex-wrap items-center justify-start gap-2 text-left rounded-2xl border-2 border-dashed p-3 transition ${
-                      answerWords.length > 0
-                        ? 'border-emerald-300 bg-emerald-50/50'
-                        : 'border-slate-200 bg-slate-50/60'
-                    }`}
-                    dir="ltr"
-                  >
-                    {answerWords.length === 0 ? (
-                      <span className="text-xs font-bold text-slate-400" dir="rtl">
-                        اضغط على الكلمات من القائمة أدناه لبناء الجملة هنا...
-                      </span>
-                    ) : (
-                      answerWords.map((word, idx) => (
-                        <button
-                          key={`${word}-${idx}`}
-                          type="button"
-                          onClick={() => handleAnswerWordClick(idx)}
-                          className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs sm:text-sm font-black text-emerald-900 shadow-xs hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition active:scale-95"
-                          title="إزالة هذه الكلمة"
-                        >
-                          {word}
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-500 mb-2">
-                    الكلمات المتاحة — اضغط على الكلمة لإضافتها بالترتيب الصحيح:
-                  </p>
-                  <div className="flex flex-wrap items-center justify-start gap-2 text-left" dir="ltr">
-                    {availableWords.map((word, idx) => (
-                      <button
-                        key={`${word}-${idx}`}
-                        type="button"
-                        onClick={() => handleAvailableWordClick(idx)}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 shadow-xs hover:border-emerald-300 hover:bg-emerald-50 transition active:scale-95"
-                      >
-                        {word}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Keywords for guided paragraphs */}
             {prompt.keywords && (
@@ -347,49 +324,106 @@ export default function WritingActivityPage() {
 
             {/* Writing Form */}
             <form onSubmit={handleSubmit} className="mt-6">
-              <div className="flex items-center justify-between mb-2">
-                <label
-                  htmlFor={inputId}
-                  className="text-xs sm:text-sm font-bold text-slate-800"
-                >
-                  اكتب إجابتك باللغة الإنجليزية:
-                </label>
-                <span className="text-[11px] font-bold text-slate-400">
-                  {wordCount} كلمة • {studentText.length} حرف
-                </span>
-              </div>
-
               {isWordBuilder ? (
-                <div
-                  className="rounded-2xl border-2 border-slate-200 bg-slate-50/60 px-4 py-3.5 text-base font-bold text-slate-900 min-h-13 justify-start text-left"
-                  dir="ltr"
-                >
-                  {studentAnswer || (
-                    <span className="font-medium text-slate-400">Build your sentence above...</span>
+                <div className="space-y-3">
+                  <div>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-slate-500">
+                        منطقة الإجابة — اضغط على أي كلمة لإزالتها وإعادتها للقائمة:
+                      </p>
+                      <span className="text-[11px] font-bold text-slate-400">
+                        {formatWordsCount(wordCount)} • {formatCharsCount(studentAnswer.length)}
+                      </span>
+                    </div>
+                    <div
+                      className={`flex min-h-14 flex-wrap items-center justify-start gap-2 text-left rounded-2xl border-2 border-dashed p-3 transition ${
+                        answerWords.length > 0
+                          ? 'border-emerald-300 bg-emerald-50/50'
+                          : 'border-slate-200 bg-slate-50/60'
+                      }`}
+                      dir="ltr"
+                    >
+                      {answerWords.length === 0 ? (
+                        <span className="text-xs font-bold text-slate-400" dir="rtl">
+                          اضغط على الكلمات من القائمة أدناه لبناء الجملة هنا...
+                        </span>
+                      ) : submitted ? (
+                        <span className="text-base font-bold text-slate-900 px-1">
+                          {studentAnswer}
+                        </span>
+                      ) : (
+                        answerWords.map((word, idx) => (
+                          <button
+                            key={`${word}-${idx}`}
+                            type="button"
+                            onClick={() => handleAnswerWordClick(idx)}
+                            className="rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs sm:text-sm font-black text-emerald-900 shadow-xs hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition active:scale-95"
+                            title="إزالة هذه الكلمة"
+                          >
+                            {word}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                  {!submitted && (
+                    <div>
+                      <p className="text-xs font-bold text-slate-500 mb-2">
+                        الكلمات المتاحة — اضغط على الكلمة لإضافتها بالترتيب الصحيح:
+                      </p>
+                      <div className="flex flex-wrap items-center justify-start gap-2 text-left" dir="ltr">
+                        {availableWords.map((word, idx) => (
+                          <button
+                            key={`${word}-${idx}`}
+                            type="button"
+                            onClick={() => handleAvailableWordClick(idx)}
+                            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 shadow-xs hover:border-emerald-300 hover:bg-emerald-50 transition active:scale-95"
+                          >
+                            {word}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </div>
-              ) : prompt.category === 'paragraph' ? (
-                <textarea
-                  id={inputId}
-                  rows={5}
-                  dir="ltr"
-                  disabled={submitted}
-                  value={studentText}
-                  onChange={(e) => setStudentText(e.target.value)}
-                  placeholder="Type your paragraph here in English..."
-                  className="w-full rounded-2xl border-2 border-slate-200 bg-white p-4 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-slate-50 transition-all"
-                />
               ) : (
-                <input
-                  id={inputId}
-                  type="text"
-                  dir="ltr"
-                  disabled={submitted}
-                  value={studentText}
-                  onChange={(e) => setStudentText(e.target.value)}
-                  placeholder="Type your answer here in English..."
-                  className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3.5 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-slate-50 transition-all"
-                />
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <label
+                      htmlFor={inputId}
+                      className="text-xs sm:text-sm font-bold text-slate-800"
+                    >
+                      اكتب إجابتك باللغة الإنجليزية:
+                    </label>
+                    <span className="text-[11px] font-bold text-slate-400">
+                      {formatWordsCount(wordCount)} • {formatCharsCount(studentText.length)}
+                    </span>
+                  </div>
+
+                  {prompt.category === 'paragraph' ? (
+                    <textarea
+                      id={inputId}
+                      rows={5}
+                      dir="ltr"
+                      disabled={submitted}
+                      value={studentText}
+                      onChange={(e) => setStudentText(e.target.value)}
+                      placeholder="اكتب فقرتك باللغة الإنجليزية هنا..."
+                      className="w-full rounded-2xl border-2 border-slate-200 bg-white p-4 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-slate-50 transition-all"
+                    />
+                  ) : (
+                    <input
+                      id={inputId}
+                      type="text"
+                      dir="ltr"
+                      disabled={submitted}
+                      value={studentText}
+                      onChange={(e) => setStudentText(e.target.value)}
+                      placeholder="اكتب إجابتك باللغة الإنجليزية هنا..."
+                      className="w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3.5 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:bg-slate-50 transition-all"
+                    />
+                  )}
+                </>
               )}
 
               {!submitted ? (
@@ -463,13 +497,21 @@ export default function WritingActivityPage() {
             {writingOutcome && !recordedReward && (
               <form
                 onSubmit={handleSaveWritingProfile}
-                className="rounded-2xl sm:rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/40 to-amber-50/40 p-5 shadow-xs"
+                className="rounded-2xl sm:rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/90 via-white to-violet-50/40 p-5 shadow-xs"
               >
-                <h3 className="text-sm sm:text-base font-black text-slate-950">
-                  احفظي نقاط هذا التدريب ({writingOutcome.points} نقطة) في ملفكِ
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-[10px] font-black text-amber-900">
+                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                  <span>النتيجة غير محفوظة بعد</span>
+                </span>
+                <h3 className="mt-1.5 text-sm sm:text-base font-black text-slate-950">
+                  احفظي نقاط هذا التدريب ({formatPoints(writingOutcome.points)}) في ملفكِ
                 </h3>
                 <p className="mt-1 text-xs font-semibold text-slate-600">
-                  سجّلي اسمكِ وصفكِ لمرة واحدة لتُضاف نقاط الكتابة إلى رصيدكِ وتُحفظ أوسمتكِ.
+                  سجّلي اسمكِ وصفكِ لمرة واحدة لتُضاف نقاط الكتابة إلى رصيدكِ وتُحفظ أوسمتكِ، أو{' '}
+                  <Link to="/profile" className="font-black text-violet-700 underline hover:text-violet-900">
+                    استعيدي ملفكِ السابق بالمفتاح والرمز
+                  </Link>
+                  .
                 </p>
                 {profileError && (
                   <p className="mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
@@ -571,11 +613,11 @@ export default function WritingActivityPage() {
               </div>
 
               {/* Student's answer comparison */}
-              <div className="mb-5 rounded-2xl bg-amber-50/60 p-4 border border-amber-200/70" dir="ltr">
-                <p className="text-[10px] font-black uppercase tracking-wider text-amber-800 mb-1">
-                  Your Answer:
+              <div className="mb-5 rounded-2xl bg-amber-50/60 p-4 border border-amber-200/70">
+                <p className="text-[11px] font-black text-amber-800 mb-1">
+                  إجابتك:
                 </p>
-                <p className="text-sm sm:text-base font-semibold text-slate-800">{studentAnswer}</p>
+                <p className="text-sm sm:text-base font-semibold text-slate-800 text-left" dir="ltr">{studentAnswer}</p>
               </div>
 
               {/* Teacher Explanation */}

@@ -10,6 +10,7 @@ import {
   getMergedWritingPrompts,
 } from '../../data/api-client/guestbook-client';
 import { SKILL_AXES, type ActivityAxis } from './spark-points';
+import { formatQuestionsCount } from '../../lib/arabic-format';
 
 export interface PortalActivityDescriptor {
   axis: Exclude<ActivityAxis, 'competitions'>;
@@ -67,7 +68,7 @@ export function getOrderedEnglishSparkActivities(): PortalActivityDescriptor[] {
     slug: activity.slug,
     titleAr: activity.titleAr,
     titleEn: activity.titleEn,
-    description: `${activity.questions.length} أسئلة استماع وفهم سمعي`,
+    description: `${formatQuestionsCount(activity.questions.length)} استماع وفهم سمعي`,
     route: `/listening/${activity.slug}`,
     orderInAxis: index + 1,
     pointsHint: 100,
@@ -82,7 +83,7 @@ export function getOrderedEnglishSparkActivities(): PortalActivityDescriptor[] {
     description: prompt.instructionAr,
     route: `/writing/${prompt.slug}`,
     orderInAxis: index + 1,
-    pointsHint: 100,
+    pointsHint: prompt.category === 'paragraph' ? 80 : 100,
   }));
 
   return [...grammar, ...reading, ...listening, ...writing];

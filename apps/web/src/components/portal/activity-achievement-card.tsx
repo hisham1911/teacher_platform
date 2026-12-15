@@ -17,6 +17,7 @@ import {
 import type { ActivityRewardRecord } from '../../data/api-client/activity-rewards-client';
 import { TEACHER_OFFICIAL_NAME } from '../../data/api-client/guestbook-client';
 import type { ActivityMedal } from '../../features/progress/spark-points';
+import { formatArabicLongDate, formatPoints } from '../../lib/arabic-format';
 import { EnglishSparkLogo } from './english-spark-logo';
 
 export type AchievementSkillAxis = 'grammar' | 'reading' | 'listening' | 'writing';
@@ -57,34 +58,26 @@ function getMedalMeta(medal: ActivityMedal): {
 } {
   if (medal === 'gold') {
     return {
-      label: 'وسام ذهبي',
+      label: 'ميدالية ذهبية',
       pillClass:
         'from-amber-300 via-yellow-400 to-amber-500 text-amber-950 ring-1 ring-amber-500/40',
-      statusMessage: 'إتقان رائع! أُضيفت نقاطكِ ووسامكِ الذهبي إلى ملفكِ.',
+      statusMessage: 'إتقان رائع! أُضيفت نقاطكِ وميداليتكِ الذهبية إلى ملفكِ.',
     };
   }
   if (medal === 'silver') {
     return {
-      label: 'وسام فضي',
+      label: 'ميدالية فضية',
       pillClass:
         'from-slate-200 via-slate-300 to-slate-400 text-slate-900 ring-1 ring-slate-400/50',
-      statusMessage: 'أداء مميز! أُضيفت نقاطكِ ووسامكِ الفضي إلى ملفكِ.',
+      statusMessage: 'أداء مميز! أُضيفت نقاطكِ وميداليتكِ الفضية إلى ملفكِ.',
     };
   }
   return {
-    label: 'وسام الاجتهاد',
+    label: 'ميدالية الاجتهاد',
     pillClass:
       'from-orange-300 via-amber-400 to-orange-500 text-orange-950 ring-1 ring-orange-500/40',
     statusMessage: 'خطوة طيبة! يمكنكِ المحاولة مجدداً لرفع نقاطكِ.',
   };
-}
-
-function formatArabicDate(isoDate: string): string {
-  const parsed = new Date(isoDate);
-  if (!Number.isFinite(parsed.getTime())) {
-    return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(new Date());
-  }
-  return new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(parsed);
 }
 
 export function ActivityAchievementCard({
@@ -102,14 +95,15 @@ export function ActivityAchievementCard({
 }: ActivityAchievementCardProps) {
   const axisInfo = axisMeta[axis];
   const medalInfo = getMedalMeta(medal);
-  const completedDate = formatArabicDate(completedAt);
+  const completedDate = formatArabicLongDate(completedAt);
+  const signedPointsLabel = formatPoints(points, { signed: true });
 
   const shareText = [
     '✨ بطاقة إنجاز في English Spark',
     `الطالبة: ${studentName}`,
     `أتمّت نشاط «${activityTitle}» (${axisInfo.label})`,
     `النتيجة: ${score} من ${total} (${percentage}%)`,
-    `النقاط: +${points} نقطة (${medalInfo.label})`,
+    `النقاط: ${signedPointsLabel} (${medalInfo.label})`,
     `إشراف: ${TEACHER_OFFICIAL_NAME}`,
     `التاريخ: ${completedDate}`,
   ].join('\n');
@@ -254,7 +248,7 @@ export function ActivityAchievementCard({
               <div className="rounded-xl bg-violet-50/90 px-1.5 py-2 text-center sm:rounded-[14px] sm:px-3 sm:py-2.5">
                 <p className="text-[9px] font-bold text-violet-700">النقاط</p>
                 <p className="mt-0.5 whitespace-nowrap text-[13px] font-black tabular-nums text-violet-950 sm:text-base">
-                  +{points} نقطة
+                  {signedPointsLabel}
                 </p>
               </div>
               <div className="rounded-xl bg-amber-50/90 px-1.5 py-2 text-center sm:rounded-[14px] sm:px-3 sm:py-2.5">

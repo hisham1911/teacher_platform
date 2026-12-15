@@ -23,7 +23,7 @@ describe('GuestbookPage (سجل الزوار وكلمات الفخر)', () => {
     );
 
     expect(screen.getByRole('heading', { name: /سجل الزوار والتعليقات/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/اسم الكريم/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/الاسم الكريم/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/رسالتك أو تعليقك/i)).toBeInTheDocument();
 
     await waitFor(() => {

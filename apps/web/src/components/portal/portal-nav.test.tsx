@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { PortalNav } from './portal-nav';
+import { PortalFooter, PortalNav } from './portal-nav';
 import { saveStudentIdentity } from '../../data/api-client/student-identity-client';
 
 describe('PortalNav profile icon behavior', () => {
@@ -88,5 +88,20 @@ describe('PortalNav profile icon behavior', () => {
 
     fireEvent(window, new Event('resize'));
     expect(scrollBySpy).toHaveBeenCalledWith({ left: -330, behavior: 'auto' });
+  });
+
+  it('does not render privacy, terms, or teacher-admin links in student footer or mobile drawer', () => {
+    render(
+      <MemoryRouter>
+        <PortalNav />
+        <PortalFooter />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'فتح القائمة' }));
+
+    expect(screen.queryByRole('link', { name: /الخصوصية/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /الشروط/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /لوحة المعلمة/ })).not.toBeInTheDocument();
   });
 });

@@ -283,11 +283,18 @@ export function buildTeacherOverview(
     }
   }
 
+  const singleTrackCompetitions = new Set<TeacherAttemptCategory>([
+    'million',
+    'speed',
+    'competition',
+  ]);
   const attemptsByKey = new Map<string, TeacherOverviewAttempt>();
   const considerAttempt = (attempt: TeacherOverviewAttempt) => {
     const owner =
       attempt.studentKey || `name:${normalizeStudentName(attempt.studentName)}`;
-    const dedupeKey = `${owner}|${normalizeStudentName(attempt.activityTitle)}|${attempt.category}`;
+    const dedupeKey = singleTrackCompetitions.has(attempt.category)
+      ? `${owner}|${attempt.category}`
+      : `${owner}|${normalizeStudentName(attempt.activityTitle)}|${attempt.category}`;
     const existing = attemptsByKey.get(dedupeKey);
     if (!existing || isBetterAttempt(attempt, existing)) {
       attemptsByKey.set(dedupeKey, attempt);

@@ -27,6 +27,14 @@ import {
   getMergedWritingPrompts,
 } from '../../data/api-client/guestbook-client';
 import { portalCompetitions } from '../../data/content/competitions';
+import {
+  formatCompetitionTracksCount,
+  formatGrammarCardsCount,
+  formatListeningActivitiesCount,
+  formatQuestionsCount,
+  formatReadingTextsCount,
+  formatWritingExercisesCount,
+} from '../../lib/arabic-format';
 
 const sectionSubtitles: Record<string, string> = {
   grammar: 'بطاقات شرح وتمارين',
@@ -45,12 +53,12 @@ export default function PortalHomePage() {
   const writingCount = getMergedWritingPrompts().length;
 
   const sectionBadges: Record<string, string> = {
-    grammar: `${grammarCount} قواعد تفاعلية`,
-    reading: `${readingCount} نصوص وتمارين`,
-    listening: `${listeningCount} أنشطة صوتية`,
-    writing: `${writingCount} تدريبات كتابة`,
+    grammar: `${formatGrammarCardsCount(grammarCount)} تفاعلية`,
+    reading: `${formatReadingTextsCount(readingCount)} وتمارين`,
+    listening: `${formatListeningActivitiesCount(listeningCount)} صوتية`,
+    writing: `${formatWritingExercisesCount(writingCount)} كتابة`,
     speaking: 'معمل النطق والصوتيات',
-    competitions: `${portalCompetitions.length} تحديات كبرى`,
+    competitions: `${formatCompetitionTracksCount(portalCompetitions.length)} كبرى`,
     guestbook: 'كلمات الفخر والزوار',
   };
 
@@ -300,7 +308,7 @@ export default function PortalHomePage() {
                           {competition.badge}
                         </span>
                         <span className="shrink-0 whitespace-nowrap text-[10px] font-bold tabular-nums text-white/65">
-                          {competition.questionCount} سؤالاً
+                          {competition.questionCountLabel ?? formatQuestionsCount(competition.questionCount)}
                         </span>
                       </div>
                       <h3 className="mt-2.5 text-base font-black text-white sm:text-lg">

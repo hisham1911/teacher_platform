@@ -16,6 +16,7 @@ import {
   ActivitySectionHeading,
 } from '../../components/portal/portal-section-primitives';
 import { getMergedListeningActivities } from '../../data/api-client/guestbook-client';
+import { formatQuestionsCount } from '../../lib/arabic-format';
 import { useSpeechPlayer } from '../../lib/speech-player';
 
 export default function ListeningActivityPage() {
@@ -49,7 +50,7 @@ export default function ListeningActivityPage() {
           ? [{ label: 'فيديو كرتوني تفاعلي', icon: Video }]
           : [{ label: 'محادثة صوتية ناطقة', icon: Headphones }]),
         ...(activity.questions.length > 0
-          ? [{ label: `${activity.questions.length} أسئلة استماع`, icon: ListChecks }]
+          ? [{ label: `${formatQuestionsCount(activity.questions.length)} للاستماع`, icon: ListChecks }]
           : []),
       ]}
       infoCardTitle="نصائح الاستماع"
@@ -148,7 +149,7 @@ export default function ListeningActivityPage() {
             icon={CheckCircle2}
             title="أسئلة الفهم والاستيعاب السمعي"
             description="أجيبي على الأسئلة بناءً على ما استمعتِ إليه في المقطع."
-            badge={`${activity.questions.length} أسئلة`}
+            badge={formatQuestionsCount(activity.questions.length)}
             tone="purple"
           />
           <ActivityQuizTracker

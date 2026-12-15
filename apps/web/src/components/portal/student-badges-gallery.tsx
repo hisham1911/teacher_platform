@@ -5,6 +5,7 @@ import { Medal, Trophy } from 'lucide-react';
 import type { ActivityRewardRecord } from '../../data/api-client/activity-rewards-client';
 import type { StudentQuizResultRecord } from '../../data/api-client/guestbook-client';
 import { computeStudentBadges } from '../../features/progress/student-badges';
+import { formatBadgesProgress } from '../../lib/arabic-format';
 
 export function StudentBadgesGallery({
   rewards,
@@ -33,7 +34,7 @@ export function StudentBadgesGallery({
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-black text-amber-900">
           <Medal className="h-3.5 w-3.5 shrink-0 text-amber-600" />
           <span>
-            {unlockedCount} من {badges.length} أوسمة مكتسبة
+            {formatBadgesProgress(unlockedCount, badges.length)}
           </span>
         </span>
       </div>

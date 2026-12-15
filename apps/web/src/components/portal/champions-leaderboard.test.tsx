@@ -32,8 +32,8 @@ describe('ChampionsLeaderboard component', () => {
     render(<ChampionsLeaderboard showTabs={true} category="all" />);
 
     expect(screen.getByText(/لوحة شرف المتصدرين/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /أبطال تحدي المليون/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /أبطال تحدي السرعة/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /تحدي Spark/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /تحدي السرعة/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /تحديد المستوى/i })).toBeInTheDocument();
 
     await waitFor(() => {
@@ -61,7 +61,7 @@ describe('ChampionsLeaderboard component', () => {
 
     render(<ChampionsLeaderboard showTabs={true} category="all" />);
 
-    fireEvent.click(screen.getByRole('button', { name: /أبطال تحدي السرعة/i }));
+    fireEvent.click(screen.getByRole('button', { name: /تحدي السرعة/i }));
     await waitFor(() => {
       expect(screen.getAllByText(/أثير حسن عريشي/i)[0]).toBeInTheDocument();
     });

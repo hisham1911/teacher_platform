@@ -10,6 +10,12 @@ import { getBalancedGridCols } from '../../lib/portal-layout';
 import { getMergedReadingPassages } from '../../data/api-client/guestbook-client';
 import type { ReadingPassage } from '../../data/content/types';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import {
+  formatQuestionsCount,
+  formatReadingTextsCount,
+  getAvailableItemsLabel,
+  getCompletedTileLabel,
+} from '../../lib/arabic-format';
 
 function levelBadge(level: ReadingPassage['level']) {
   if (level === 'easy') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
@@ -46,7 +52,7 @@ export default function ReadingIndexPage() {
           tone="sky"
           icon={BookText}
           axisBadge="محور القراءة"
-          countBadge={`${readingPassages.length} نصوص تفاعلية`}
+          countBadge={`${formatReadingTextsCount(readingPassages.length)} تفاعلية`}
           extraBadge="نطق صوتي + أسئلة فهم"
           titleAr="القراءة والفهم"
           titleEn="Reading"
@@ -70,7 +76,8 @@ export default function ReadingIndexPage() {
             percent: readingProgress?.percent ?? 0,
             points:
               summary.pointsBreakdown.items.find((i) => i.axis === 'reading')?.points ?? 0,
-            itemSingular: 'نصاً متاحاً',
+            availableLabel: getAvailableItemsLabel(readingPassages.length, 'reading'),
+            completedLabel: getCompletedTileLabel(completedCount, false),
           }}
         />
 
@@ -83,7 +90,7 @@ export default function ReadingIndexPage() {
             tone="sky"
             action={
               <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-black text-slate-700">
-                {readingPassages.length} نصوص متاحة
+                {formatReadingTextsCount(readingPassages.length)} متاحة
               </span>
             }
           />
@@ -111,7 +118,7 @@ export default function ReadingIndexPage() {
                         {isCompleted && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800">
                             <CheckCircle2 className="h-3 w-3 shrink-0" />
-                            <span>مكتملة</span>
+                            <span>مكتمل</span>
                           </span>
                         )}
                         <span
@@ -145,7 +152,7 @@ export default function ReadingIndexPage() {
                     {passage.questions.length > 0 ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">
                         <CheckCircle2 className="h-3 w-3 shrink-0 text-sky-600" />
-                        <span>{passage.questions.length} أسئلة فهم</span>
+                        <span>{formatQuestionsCount(passage.questions.length)} للفهم</span>
                       </span>
                     ) : (
                       <span className="text-xs font-semibold text-slate-400">قراءة حرة</span>

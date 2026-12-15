@@ -51,6 +51,7 @@ import {
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
+import { formatArabicShortDate } from '../../lib/arabic-format';
 import { useStageScrollReset } from '../../lib/scroll-reset';
 
 type FlowPhase =
@@ -428,7 +429,7 @@ export default function NationalJourneyPage() {
         studentKey: matchedStudentKey,
         studentGrade,
         category: 'competition',
-        activityTitle: 'مبادرة في القلب وطن وقيادة (سفيرة الوطن)',
+        activityTitle: 'مبادرة في القلب وطن وقيادة',
         score: 5,
         totalQuestions: 5,
         verificationCode,
@@ -1542,7 +1543,7 @@ export default function NationalJourneyPage() {
                     ID: {verificationCode}
                   </span>
                   <span className="block text-xs font-bold text-slate-600 mt-0.5">
-                    {new Date().toLocaleDateString('ar-SA')}
+                    {formatArabicShortDate(new Date())}
                   </span>
                 </div>
               </div>

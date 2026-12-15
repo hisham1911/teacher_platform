@@ -71,10 +71,10 @@ describe('StudentProfilePage (/profile)', () => {
 
     expect(screen.getByRole('heading', { name: 'سارة خالد' })).toBeInTheDocument();
     expect(screen.getByText(/المجموع 180 نقطة/)).toBeInTheDocument();
-    expect(screen.getByText('أوسمة ذهبية')).toBeInTheDocument();
-    expect(screen.getByText('أوسمة فضية')).toBeInTheDocument();
+    expect(screen.getByText('الأوسمة المكتسبة')).toBeInTheDocument();
     expect(screen.getByText('معرض الأوسمة والإنجازات')).toBeInTheDocument();
-    expect(screen.getByText(/3 من 10 أوسمة مكتسبة/)).toBeInTheDocument();
+    expect(screen.getAllByText(/3 من 10 أوسمة مكتسبة/)).toHaveLength(2);
+    expect(screen.getByText(/عضو منذ/)?.textContent).not.toMatch(/[\u0660-\u0669]/);
     await waitFor(() => {
       expect(document.querySelector('[data-challenge-stats="speed"]')).toHaveTextContent(
         '0 محاولات',

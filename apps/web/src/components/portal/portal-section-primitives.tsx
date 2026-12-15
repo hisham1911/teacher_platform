@@ -13,6 +13,7 @@ import {
 import { PublicBackdrop } from '../layout/root-layout';
 import { PortalFooter, PortalNav } from './portal-nav';
 import { TEACHER_OFFICIAL_NAME } from '../../data/api-client/guestbook-client';
+import { formatPoints } from '../../lib/arabic-format';
 
 export type PortalTone = 'violet' | 'sky' | 'purple' | 'emerald' | 'amber' | 'rose';
 
@@ -187,6 +188,8 @@ export interface SkillIndexHeroProps {
     percent: number;
     points: number;
     itemSingular?: string;
+    availableLabel?: string;
+    completedLabel?: string;
   };
   rightPanel?: ReactNode;
   children?: ReactNode;
@@ -245,6 +248,12 @@ export function SkillIndexHero({
                 <span>{extraBadge}</span>
               </span>
             )}
+            {studentName && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-black text-white/95 backdrop-blur-md sm:text-xs">
+                <BadgeCheck className={`h-3.5 w-3.5 shrink-0 ${styles.accent}`} />
+                <span>أهلاً {studentName}</span>
+              </span>
+            )}
           </div>
 
           <h1 className="mt-4 text-balance text-2xl font-black leading-tight sm:text-4xl lg:text-5xl">
@@ -257,31 +266,24 @@ export function SkillIndexHero({
             {description}
           </p>
 
-          {(primaryAction || studentName) && (
+          {primaryAction && (
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              {primaryAction &&
-                (primaryAction.isExternal ? (
-                  <a
-                    href={primaryAction.to}
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black shadow-md shadow-slate-950/20 transition ${styles.cta}`}
-                  >
-                    <span>{primaryAction.label}</span>
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
-                  </a>
-                ) : (
-                  <Link
-                    to={primaryAction.to}
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black shadow-md shadow-slate-950/20 transition ${styles.cta}`}
-                  >
-                    <span>{primaryAction.label}</span>
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
-                  </Link>
-                ))}
-              {studentName && (
-                <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-bold text-white/85 backdrop-blur-md">
-                  <BadgeCheck className={`h-4 w-4 shrink-0 ${styles.accent}`} />
-                  <span>أهلاً {studentName}</span>
-                </span>
+              {primaryAction.isExternal ? (
+                <a
+                  href={primaryAction.to}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black shadow-md shadow-slate-950/20 transition ${styles.cta}`}
+                >
+                  <span>{primaryAction.label}</span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" />
+                </a>
+              ) : (
+                <Link
+                  to={primaryAction.to}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black shadow-md shadow-slate-950/20 transition ${styles.cta}`}
+                >
+                  <span>{primaryAction.label}</span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" />
+                </Link>
               )}
             </div>
           )}
@@ -319,7 +321,7 @@ export function SkillIndexHero({
 
             <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-white/70">
               <span className="tabular-nums">{progress.percent}% مكتمل</span>
-              <span className="tabular-nums">نقاط المحور: {progress.points} نقطة</span>
+              <span className="tabular-nums">نقاط المحور: {formatPoints(progress.points)}</span>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -328,14 +330,16 @@ export function SkillIndexHero({
                   {progress.total}
                 </span>
                 <span className="block text-[9px] font-bold text-white/55">
-                  {progress.itemSingular ?? 'نشاطاً متاحاً'}
+                  {progress.availableLabel ?? progress.itemSingular ?? 'متاح'}
                 </span>
               </span>
               <span className="rounded-xl border border-white/10 bg-white/[0.07] px-3 py-2 text-center">
                 <span className="block text-sm font-black tabular-nums text-white">
                   {progress.completed}
                 </span>
-                <span className="block text-[9px] font-bold text-white/55">منجزاً بنجاح</span>
+                <span className="block text-[9px] font-bold text-white/55">
+                  {progress.completedLabel ?? 'منجز بنجاح'}
+                </span>
               </span>
             </div>
           </div>

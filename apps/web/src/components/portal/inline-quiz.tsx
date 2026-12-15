@@ -12,6 +12,7 @@ export interface InlineQuizProps {
   questions: QuizQuestion[];
   contextType?: 'grammar' | 'reading' | 'listening';
   compactFinished?: boolean;
+  hasProfile?: boolean;
   onComplete?: (result: QuizCompletionResult) => void;
   onRestart?: () => void;
 }
@@ -79,6 +80,7 @@ export function InlineQuiz({
   questions,
   contextType,
   compactFinished = false,
+  hasProfile = true,
   onComplete,
   onRestart,
 }: InlineQuizProps) {
@@ -214,7 +216,7 @@ export function InlineQuiz({
             </span>
           </div>
           <span className="rounded-full bg-violet-100 px-3 py-0.5 font-bold text-violet-800">
-            النقاط: {score}
+            الإجابات الصحيحة: {score}
           </span>
         </div>
         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -289,22 +291,29 @@ export function InlineQuiz({
 
       {/* Action / Next Question button once answered */}
       {selected !== null && (
-        <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4 animate-page-enter">
-          <span className="text-xs font-bold text-slate-600">
-            {question.options[selected]?.isCorrect
-              ? '✅ إجابة صحيحة وممتازة!'
-              : getFeedbackMessage(question, contextType)}
-          </span>
-          <button
-            type="button"
-            onClick={handleNext}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-6 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm shadow-violet-700/20 hover:bg-violet-800 transition active:scale-95"
-          >
-            <span>
-              {currentIndex + 1 === questions.length ? 'عرض النتيجة النهائية' : 'السؤال التالي'}
+        <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4 animate-page-enter">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs font-bold text-slate-600">
+              {question.options[selected]?.isCorrect
+                ? '✅ إجابة صحيحة وممتازة!'
+                : getFeedbackMessage(question, contextType)}
             </span>
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-6 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm shadow-violet-700/20 hover:bg-violet-800 transition active:scale-95"
+            >
+              <span>
+                {currentIndex + 1 === questions.length ? 'عرض النتيجة النهائية' : 'السؤال التالي'}
+              </span>
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          </div>
+          {!hasProfile && (
+            <p className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-[11px] font-bold text-amber-900">
+              ملاحظة: أنتِ تتدربين بدون ملف طالبة — لن تُحفظ نتيجتكِ أو نقاطكِ حتى تُنشئي ملفكِ بعد إنهاء الاختبار.
+            </p>
+          )}
         </div>
       )}
     </div>

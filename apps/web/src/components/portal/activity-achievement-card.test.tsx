@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { formatArabicLongDate } from '../../lib/arabic-format';
 import { ActivityAchievementCard } from './activity-achievement-card';
 
 describe('ActivityAchievementCard', () => {
@@ -47,12 +48,10 @@ describe('ActivityAchievementCard', () => {
     expect(card.getByText('4 / 4')).toBeInTheDocument();
     expect(card.getByText('100%')).toBeInTheDocument();
     expect(card.getByText('+100 نقطة')).toBeInTheDocument();
-    expect(card.getByText('وسام ذهبي')).toBeInTheDocument();
+    expect(card.getByText('ميدالية ذهبية')).toBeInTheDocument();
     expect(card.getByText('معلمات اللغة الإنجليزية')).toBeInTheDocument();
 
-    const expectedDate = new Intl.DateTimeFormat('ar-SA', { dateStyle: 'long' }).format(
-      new Date('2026-12-14T10:00:00.000Z'),
-    );
+    const expectedDate = formatArabicLongDate('2026-12-14T10:00:00.000Z');
     expect(card.getByText(expectedDate)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /طباعة البطاقة/i }));
@@ -89,6 +88,6 @@ describe('ActivityAchievementCard', () => {
     expect(card.getByText('80%')).toBeInTheDocument();
     expect(card.getByText('+80 نقطة')).toBeInTheDocument();
     expect(card.getByText('الكتابة Writing')).toBeInTheDocument();
-    expect(card.getByText('وسام فضي')).toBeInTheDocument();
+    expect(card.getByText('ميدالية فضية')).toBeInTheDocument();
   });
 });

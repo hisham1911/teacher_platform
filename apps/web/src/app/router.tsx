@@ -21,8 +21,6 @@ const GuestbookPage = lazy(() => import('../routes/portal/guestbook-page'));
 const NationalJourneyPage = lazy(() => import('../routes/portal/national-journey-page'));
 const StudentProfilePage = lazy(() => import('../routes/portal/student-profile-page'));
 const TeacherAdminPage = lazy(() => import('../routes/portal/teacher-admin-page'));
-const PrivacyPage = lazy(() => import('../routes/public/privacy-page'));
-const TermsPage = lazy(() => import('../routes/public/terms-page'));
 const RouteErrorPage = lazy(() => import('../routes/public/route-error-page'));
 
 export const router = createBrowserRouter([
@@ -58,8 +56,6 @@ export const router = createBrowserRouter([
       { path: '/guestbook', element: <GuestbookPage /> },
       { path: '/teacher-admin', element: <TeacherAdminPage /> },
       { path: '/teacher/dashboard', element: <TeacherAdminPage /> },
-      { path: '/privacy', element: <PrivacyPage /> },
-      { path: '/terms', element: <TermsPage /> },
     ],
   },
 ]);

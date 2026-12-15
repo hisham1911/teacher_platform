@@ -68,14 +68,11 @@ describe('router — English Spark portal routes', () => {
     await expectHeading(/مسابقات/);
   }, 15000);
 
-  it('يعرض صفحات الخصوصية والشروط العامة', async () => {
+  it('يعرض صفحة خطأ للمسارات المحذوفة (/privacy و /terms) والمسارات غير الموجودة', async () => {
     await renderRoute('/privacy');
-    await expectHeading('سياسة الخصوصية');
+    await expectHeading('الصفحة غير موجودة');
     await renderRoute('/terms');
-    await expectHeading('شروط الاستخدام');
-  });
-
-  it('يعرض صفحة خطأ مفهومة للمسار غير الموجود', async () => {
+    await expectHeading('الصفحة غير موجودة');
     await renderRoute('/missing-page');
     await expectHeading('الصفحة غير موجودة');
   });

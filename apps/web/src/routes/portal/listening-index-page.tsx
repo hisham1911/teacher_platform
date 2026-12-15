@@ -10,6 +10,12 @@ import { getBalancedGridCols } from '../../lib/portal-layout';
 import { getMergedListeningActivities } from '../../data/api-client/guestbook-client';
 import type { ListeningActivity } from '../../data/content/types';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import {
+  formatListeningActivitiesCount,
+  formatQuestionsCount,
+  getAvailableItemsLabel,
+  getCompletedTileLabel,
+} from '../../lib/arabic-format';
 
 function levelBadge(level: ListeningActivity['level']) {
   if (level === 'easy') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
@@ -46,7 +52,7 @@ export default function ListeningIndexPage() {
           tone="purple"
           icon={Headphones}
           axisBadge="محور الاستماع"
-          countBadge={`${listeningActivities.length} أنشطة استماع وفيديو`}
+          countBadge={`${formatListeningActivitiesCount(listeningActivities.length)} استماع وفيديو`}
           extraBadge="محادثات + نص مسموع"
           titleAr="الاستماع الصوتي"
           titleEn="Listening"
@@ -70,7 +76,8 @@ export default function ListeningIndexPage() {
             percent: listeningProgress?.percent ?? 0,
             points:
               summary.pointsBreakdown.items.find((i) => i.axis === 'listening')?.points ?? 0,
-            itemSingular: 'نشاطاً متاحاً',
+            availableLabel: getAvailableItemsLabel(listeningActivities.length, 'listening'),
+            completedLabel: getCompletedTileLabel(completedCount, false),
           }}
         />
 
@@ -83,7 +90,7 @@ export default function ListeningIndexPage() {
             tone="purple"
             action={
               <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-black text-slate-700">
-                {listeningActivities.length} أنشطة متاحة
+                {formatListeningActivitiesCount(listeningActivities.length)} متاحة
               </span>
             }
           />
@@ -153,7 +160,7 @@ export default function ListeningIndexPage() {
                         {isCompleted && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800">
                             <CheckCircle2 className="h-3 w-3 shrink-0" />
-                            <span>مكتملة</span>
+                            <span>مكتمل</span>
                           </span>
                         )}
                         <span
@@ -192,7 +199,7 @@ export default function ListeningIndexPage() {
                     {activity.questions.length > 0 ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-bold text-purple-700">
                         <CheckCircle2 className="h-3 w-3 shrink-0 text-purple-600" />
-                        <span>{activity.questions.length} أسئلة استماع</span>
+                        <span>{formatQuestionsCount(activity.questions.length)} للاستماع</span>
                       </span>
                     ) : (
                       <span className="text-xs font-semibold text-slate-400">استماع حر</span>

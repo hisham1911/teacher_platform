@@ -17,6 +17,7 @@ import {
   ActivitySectionHeading,
 } from '../../components/portal/portal-section-primitives';
 import { getMergedGrammarTopics } from '../../data/api-client/guestbook-client';
+import { formatQuestionsCount } from '../../lib/arabic-format';
 
 export default function GrammarTopicPage() {
   const { topicSlug } = useParams<{ topicSlug: string }>();
@@ -44,7 +45,7 @@ export default function GrammarTopicPage() {
         icon={BookOpen}
         metaChips={[
           ...(topic.questions.length > 0
-            ? [{ label: `${topic.questions.length} أسئلة تفاعلية`, icon: ListChecks }]
+            ? [{ label: `${formatQuestionsCount(topic.questions.length)} تفاعلية`, icon: ListChecks }]
             : []),
           ...(topic.videoUrl ? [{ label: 'يتضمن شرحاً مرئياً', icon: Video }] : []),
           { label: 'تعلّم ذاتي بالسرعة المناسبة', icon: Clock3 },
@@ -117,7 +118,7 @@ export default function GrammarTopicPage() {
               icon={CheckCircle2}
               title="اختبري فهمكِ للقاعدة"
               description="أجيبي على الأسئلة التفاعلية لتثبيت معلوماتكِ وحفظ نقاطكِ فوراً."
-              badge={`${topic.questions.length} أسئلة`}
+              badge={formatQuestionsCount(topic.questions.length)}
               tone="violet"
             />
             <ActivityQuizTracker

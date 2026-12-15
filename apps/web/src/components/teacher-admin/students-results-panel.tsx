@@ -19,6 +19,11 @@ import {
   X,
 } from 'lucide-react';
 import { normalizeStudentName } from '../../data/api-client/student-identity-client';
+import {
+  formatArabicDateTime,
+  formatArabicShortDate,
+  formatPoints,
+} from '../../lib/arabic-format';
 import type {
   TeacherAttemptCategory,
   TeacherOverview,
@@ -90,15 +95,11 @@ function gradeBadge(percentage: number): string {
 }
 
 function formatDate(value?: string): string {
-  if (!value) return '—';
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toLocaleDateString('ar-SA') : '—';
+  return formatArabicShortDate(value);
 }
 
 function formatDateTime(value?: string): string {
-  if (!value) return 'غير مسجل';
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toLocaleString('ar-SA') : 'غير مسجل';
+  return formatArabicDateTime(value, 'غير مسجل');
 }
 
 function matchesText(haystack: string, query: string): boolean {
@@ -339,7 +340,7 @@ export function StudentsResultsPanel({
                 <th className="p-3">الصف</th>
                 <th className="p-3">النقاط</th>
                 <th className="p-3">الأنشطة المكتملة</th>
-                <th className="p-3">الأوسمة</th>
+                <th className="p-3">الميداليات</th>
                 <th className="p-3">آخر نشاط</th>
                 <th className="p-3 text-center">إجراءات</th>
               </tr>
@@ -415,7 +416,7 @@ export function StudentsResultsPanel({
                           {student.grade || '—'}
                         </td>
                         <td className="p-3 font-black text-amber-900">
-                          {student.points} نقطة
+                          {formatPoints(student.points)}
                         </td>
                         <td className="p-3 font-bold text-violet-800">
                           {student.activitiesCompleted}
@@ -721,7 +722,7 @@ function StudentExpandedDetails({ student }: { student: TeacherOverviewStudent }
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-700"
           >
             <span>{axis.labelAr}:</span>
-            <span className="tabular-nums text-violet-800">
+            <span className="tabular-nums text-violet-800" dir="ltr">
               {axis.completed} / {axis.total}
             </span>
           </span>

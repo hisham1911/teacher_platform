@@ -24,6 +24,7 @@ import {
   isTeacherLoggedIn,
   TEACHER_OFFICIAL_NAME,
 } from '../../data/api-client/guestbook-client';
+import { formatSeconds, formatTimeAgoArabic } from '../../lib/arabic-format';
 
 const ROLE_OPTIONS = [
   { label: 'طالب / طالبة — متوسطة الجرادية', value: 'طالب / طالبة — متوسطة الجرادية' },
@@ -32,33 +33,6 @@ const ROLE_OPTIONS = [
   { label: 'معلم أو كادر تعليمي', value: 'كادر تعليمي' },
   { label: 'زائر كريم أو مهتم باللغة', value: 'زائر كريم' },
 ];
-
-function formatTimeAgo(dateString: string): string {
-  try {
-    const date = new Date(dateString);
-    const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-    if (diffSec < 60) return 'الآن';
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) {
-      if (diffMin === 1) return 'منذ دقيقة';
-      if (diffMin === 2) return 'منذ دقيقتين';
-      return `منذ ${diffMin} دقيقة`;
-    }
-    const diffHour = Math.floor(diffMin / 60);
-    if (diffHour < 24) {
-      if (diffHour === 1) return 'منذ ساعة';
-      if (diffHour === 2) return 'منذ ساعتين';
-      return `منذ ${diffHour} ساعة`;
-    }
-    const diffDay = Math.floor(diffHour / 24);
-    if (diffDay === 1) return 'أمس';
-    if (diffDay === 2) return 'منذ يومين';
-    if (diffDay < 7) return `منذ ${diffDay} أيام`;
-    return date.toLocaleDateString('ar-SA');
-  } catch {
-    return 'مؤخراً';
-  }
-}
 
 export default function GuestbookPage() {
   const [entries, setEntries] = useState<GuestbookEntry[]>([]);
@@ -109,7 +83,7 @@ export default function GuestbookPage() {
 
     const rateCheck = checkRateLimit();
     if (!rateCheck.isAllowed) {
-      setErrorMsg(`يرجى الانتظار ${rateCheck.remainingSeconds} ثانية قبل إضافة تعليق آخر.`);
+      setErrorMsg(`يرجى الانتظار ${formatSeconds(rateCheck.remainingSeconds)} قبل إضافة تعليق آخر.`);
       return;
     }
 
@@ -250,7 +224,7 @@ export default function GuestbookPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label htmlFor="guestbook-name" className="block text-xs font-bold text-slate-700 mb-1">
-                  اسم الكريم <span className="text-rose-500">*</span>
+                  الاسم الكريم <span className="text-rose-500">*</span>
                 </label>
                 <input
                   id="guestbook-name"
@@ -379,7 +353,7 @@ export default function GuestbookPage() {
 
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-slate-400">
-                        {formatTimeAgo(entry.createdAt)}
+                        {formatTimeAgoArabic(entry.createdAt)}
                       </span>
                       {isTeacherAdmin && (
                         <div className="flex items-center gap-1.5 mr-1 border-r border-slate-200 pr-2">
@@ -427,7 +401,7 @@ export default function GuestbookPage() {
                         </div>
                         {entry.repliedAt && (
                           <span className="text-[10px] font-semibold text-slate-400 shrink-0 mr-auto">
-                            {formatTimeAgo(entry.repliedAt)}
+                            {formatTimeAgoArabic(entry.repliedAt)}
                           </span>
                         )}
                       </div>

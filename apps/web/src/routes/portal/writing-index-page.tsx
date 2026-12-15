@@ -11,6 +11,11 @@ import { getBalancedGridCols } from '../../lib/portal-layout';
 import { getMergedWritingPrompts } from '../../data/api-client/guestbook-client';
 import type { WritingPrompt } from '../../data/content/types';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import {
+  formatWritingExercisesCount,
+  getAvailableItemsLabel,
+  getCompletedTileLabel,
+} from '../../lib/arabic-format';
 
 function categoryBadge(category: WritingPrompt['category']) {
   if (category === 'sentence') return 'bg-sky-50 text-sky-800 border-sky-200';
@@ -65,7 +70,7 @@ export default function WritingIndexPage() {
           tone="emerald"
           icon={PenLine}
           axisBadge="محور الكتابة"
-          countBadge={`${writingPrompts.length} تدريبات تفاعلية`}
+          countBadge={`${formatWritingExercisesCount(writingPrompts.length)} تفاعلية`}
           extraBadge="نماذج إجابة وتصحيح فوري"
           titleAr="مهارات الكتابة"
           titleEn="Writing"
@@ -89,7 +94,8 @@ export default function WritingIndexPage() {
             percent: writingProgress?.percent ?? 0,
             points:
               summary.pointsBreakdown.items.find((i) => i.axis === 'writing')?.points ?? 0,
-            itemSingular: 'تدريباً متاحاً',
+            availableLabel: getAvailableItemsLabel(writingPrompts.length, 'writing'),
+            completedLabel: getCompletedTileLabel(completedCount, false),
           }}
         />
 

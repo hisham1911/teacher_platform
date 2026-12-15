@@ -18,6 +18,7 @@ export interface CompetitionMeta {
   description: string;
   duration: string;
   questionCount: number;
+  questionCountLabel?: string;
   icon: string;
   gradient: string;
   path: string;
@@ -34,8 +35,9 @@ export const portalCompetitions: CompetitionMeta[] = [
     badge: '15 سؤالاً',
     badgeColor: 'bg-amber-100 text-amber-900 border-amber-300',
     description: '15 سؤالاً تتدرج في الصعوبة — هل تستطيعين الإجابة دون أي خطأ والوصول إلى القمة؟',
-    duration: 'مفتوح',
+    duration: 'وقت مفتوح',
     questionCount: 15,
+    questionCountLabel: '15 سؤالاً',
     icon: '🏆',
     gradient: 'from-amber-500 via-amber-600 to-amber-700',
     path: '/challenge',
@@ -49,9 +51,10 @@ export const portalCompetitions: CompetitionMeta[] = [
     subtitle: '4 مسارات تشخيصية متدرجة',
     badge: '4 مسارات + شهادة رقمية',
     badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-300',
-    description: 'أربعة مسارات تشخيصية متدرجة: تقييم شامل + ثلاثة مستويات دراسية، مع إصدار شهادة تحديد مستوى رقمية وتوصيات دراسية.',
-    duration: '15 دقيقة',
-    questionCount: 104,
+    description: 'أربعة مسارات تشخيصية متدرجة: تقييم شامل (24 سؤالاً) + ثلاثة مستويات دراسية (20 إلى 40 سؤالاً للمسار)، مع شهادة رقمية وتوصيات.',
+    duration: '15 دقيقة لكل مسار',
+    questionCount: 24,
+    questionCountLabel: '20–40 سؤالاً لكل مسار',
     icon: '🎯',
     gradient: 'from-indigo-600 via-indigo-700 to-violet-800',
     path: '/competitions/placement',
@@ -68,6 +71,7 @@ export const portalCompetitions: CompetitionMeta[] = [
     description: 'لديكِ دقيقة واحدة فقط! أجيبي على أكبر قدر ممكن من الأسئلة السريعة واجمعي نقاطاً مضاعفة مع كل إجابة متتالية.',
     duration: '60 ثانية',
     questionCount: 25,
+    questionCountLabel: '25 سؤالاً',
     icon: '⚡',
     gradient: 'from-rose-500 via-pink-600 to-orange-500',
     path: '/competitions/speed',

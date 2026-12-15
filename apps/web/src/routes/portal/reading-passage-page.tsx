@@ -13,6 +13,7 @@ import {
   ActivitySectionHeading,
 } from '../../components/portal/portal-section-primitives';
 import { getMergedReadingPassages } from '../../data/api-client/guestbook-client';
+import { formatQuestionsCount } from '../../lib/arabic-format';
 import { useSpeechPlayer } from '../../lib/speech-player';
 
 export default function ReadingPassagePage() {
@@ -40,7 +41,7 @@ export default function ReadingPassagePage() {
       icon={BookText}
       metaChips={[
         ...(passage.questions.length > 0
-          ? [{ label: `${passage.questions.length} أسئلة فهم`, icon: ListChecks }]
+          ? [{ label: `${formatQuestionsCount(passage.questions.length)} للفهم`, icon: ListChecks }]
           : []),
         { label: 'قراءة واستماع تفاعلي', icon: Clock3 },
       ]}
@@ -108,7 +109,7 @@ export default function ReadingPassagePage() {
             icon={CheckCircle2}
             title="أسئلة الفهم والاستيعاب"
             description="أجيبي على الأسئلة للتأكد من فهمكِ لمفردات وأفكار النص."
-            badge={`${passage.questions.length} أسئلة`}
+            badge={formatQuestionsCount(passage.questions.length)}
             tone="sky"
           />
           <ActivityQuizTracker

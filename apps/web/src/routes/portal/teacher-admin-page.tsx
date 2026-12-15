@@ -43,6 +43,7 @@ import { PortalVideoPlayer } from '../../components/portal/portal-video-player';
 import { toEmbedVideoUrl } from '../../components/portal/video-utils';
 import { StudentsResultsPanel } from '../../components/teacher-admin/students-results-panel';
 import { AnnouncementsPanel } from '../../components/teacher-admin/announcements-panel';
+import { formatArabicShortDate, formatTimeAgoArabic } from '../../lib/arabic-format';
 import {
   guestbookClient,
   studentResultsClient,
@@ -90,28 +91,7 @@ const TOPIC_LABELS: Record<string, string> = {
 };
 
 function formatTimeAgo(dateString: string): string {
-  try {
-    const date = new Date(dateString);
-    const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-    if (diffSec < 60) return 'الآن';
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) {
-      if (diffMin === 1) return 'منذ دقيقة';
-      if (diffMin === 2) return 'منذ دقيقتين';
-      return `منذ ${diffMin} دقيقة`;
-    }
-    const diffHour = Math.floor(diffMin / 60);
-    if (diffHour === 1) return 'منذ ساعة';
-    if (diffHour === 2) return 'منذ ساعتين';
-    if (diffHour < 24) return `منذ ${diffHour} ساعة`;
-    const diffDay = Math.floor(diffHour / 24);
-    if (diffDay === 1) return 'أمس';
-    if (diffDay === 2) return 'منذ يومين';
-    if (diffDay < 7) return `منذ ${diffDay} أيام`;
-    return date.toLocaleDateString('ar-SA');
-  } catch {
-    return 'مؤخراً';
-  }
+  return formatTimeAgoArabic(dateString);
 }
 
 const EMPTY_OVERVIEW: TeacherOverview = {
@@ -562,7 +542,7 @@ export default function TeacherAdminPage() {
         `"${parsed.pride.replace(/"/g, '""')}"`,
         `"${(e.teacherReply || '').replace(/"/g, '""')}"`,
         e.likes,
-        `"${new Date(e.createdAt).toLocaleDateString('ar-SA')}"`,
+        `"${formatArabicShortDate(e.createdAt)}"`,
       ];
     });
     const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');

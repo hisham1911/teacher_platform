@@ -158,6 +158,39 @@ export interface PointsBreakdown {
 }
 
 /**
+ * Deduplicates activity rewards for a single student by (axis, activitySlug),
+ * keeping the highest points and percentage so repeated saves never double-count.
+ */
+export function dedupeStudentRewards(rewards: ActivityRewardRecord[]): ActivityRewardRecord[] {
+  const byActivity = new Map<string, ActivityRewardRecord>();
+  for (const reward of rewards) {
+    if (!reward?.axis || !reward?.activitySlug) continue;
+    const key = `${reward.axis}:${reward.activitySlug}`;
+    const pts = Number.isFinite(reward.points) ? Math.max(0, Math.round(reward.points)) : 0;
+    const pct = clampPercentage(reward.percentage);
+    const existing = byActivity.get(key);
+    if (!existing) {
+      byActivity.set(key, { ...reward, points: pts, percentage: pct, medal: computeMedal(pct) });
+      continue;
+    }
+    const existingPts = Number.isFinite(existing.points)
+      ? Math.max(0, Math.round(existing.points))
+      : 0;
+    const bestPct = Math.max(existing.percentage, pct);
+    const preferred = pts >= existingPts ? reward : existing;
+    byActivity.set(key, {
+      ...preferred,
+      points: Math.max(existingPts, pts),
+      percentage: bestPct,
+      medal: computeMedal(bestPct),
+      score: pts >= existingPts ? reward.score : existing.score,
+      total: Math.max(existing.total, reward.total),
+    });
+  }
+  return Array.from(byActivity.values());
+}
+
+/**
  * Computes per-axis points and the exact total from activity rewards,
  * falling back to legacy competition results only when no reward record
  * exists for that competition slug (preventing any double-counting).
@@ -166,12 +199,13 @@ export function computePointsBreakdown(
   rewards: ActivityRewardRecord[],
   legacyResults: StudentQuizResultRecord[] = [],
 ): PointsBreakdown {
+  const dedupedRewards = dedupeStudentRewards(rewards);
   const axisTotals = new Map<ActivityAxis, number>(
     SKILL_AXES.map((axis) => [axis.id, 0]),
   );
   const coveredCompetitionSlugs = new Set<string>();
 
-  for (const reward of rewards) {
+  for (const reward of dedupedRewards) {
     const pts = Number.isFinite(reward.points) ? Math.max(0, Math.round(reward.points)) : 0;
     if (axisTotals.has(reward.axis)) {
       axisTotals.set(reward.axis, (axisTotals.get(reward.axis) ?? 0) + pts);
@@ -235,6 +269,7 @@ export function computeCompetitionPointsBySlug(
   rewards: ActivityRewardRecord[],
   legacyResults: StudentQuizResultRecord[] = [],
 ): Record<CompetitionKind, number> {
+  const dedupedRewards = dedupeStudentRewards(rewards);
   const bySlug: Record<CompetitionKind, number> = {
     million: 0,
     speed: 0,
@@ -243,7 +278,7 @@ export function computeCompetitionPointsBySlug(
   };
   const coveredCompetitionSlugs = new Set<string>();
 
-  for (const reward of rewards) {
+  for (const reward of dedupedRewards) {
     if (reward.axis !== 'competitions') continue;
     const pts = Number.isFinite(reward.points) ? Math.max(0, Math.round(reward.points)) : 0;
     coveredCompetitionSlugs.add(reward.activitySlug);

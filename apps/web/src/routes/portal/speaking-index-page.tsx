@@ -124,7 +124,7 @@ export default function SpeakingIndexPage() {
           icon={Mic}
           axisBadge="محور المحادثة والنطق"
           countBadge="معمل النطق الصوتي السريع"
-          extraBadge={`${speakingLinks.length} محادثات خارجية`}
+          extraBadge={`${speakingLinks.length} روابط محادثة خارجية`}
           titleAr="المحادثة والنطق"
           titleEn="Speaking"
           description="أنشطة تفاعلية لتطوير الطلاقة ومخارج الحروف الإنجليزية بدقة مع معمل التدريب الصوتي الفوري داخل الصفحة."
@@ -229,9 +229,9 @@ export default function SpeakingIndexPage() {
         {/* External Conversation Gateways */}
         <section className="mt-10 animate-page-enter sm:mt-14">
           <PortalSectionHeader
-            eyebrow="أنشطة إثرائية خارجية"
-            title="محادثات تفاعلية موجّهة"
-            subtitle="روابط تعليمية مختارة للتدريب على المحادثة التفاعلية ومخطط الأصوات الصوتي (IPA)."
+            eyebrow="روابط خارج منصة English Spark"
+            title="محادثات تفاعلية موجّهة (موقع خارجي)"
+            subtitle="تنتقل بكِ البطاقات التالية إلى موقع Engnovate الخارجي خارج منصة English Spark للتدرب على المحادثة التفاعلية ومخطط الأصوات الصوتي (IPA)."
             icon={Mic}
             tone="amber"
           />
@@ -246,12 +246,13 @@ export default function SpeakingIndexPage() {
                 className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-200/85 bg-white/95 p-5 shadow-xs ring-1 ring-slate-900/5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl hover:shadow-amber-900/10 sm:p-6"
               >
                 <div>
-                  <div className="mb-4 flex items-center justify-between">
+                  <div className="mb-4 flex items-center justify-between gap-2">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-slate-900/10 transition-transform duration-300 group-hover:scale-105">
                       <Mic className="h-5 w-5 shrink-0" />
                     </div>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200/60 bg-white text-slate-400 shadow-2xs transition-colors group-hover:bg-amber-100 group-hover:text-amber-700">
-                      <ExternalLink className="h-4 w-4 shrink-0" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-black text-amber-900">
+                      <span>موقع خارجي · engnovate.com</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
                     </span>
                   </div>
 
@@ -267,8 +268,11 @@ export default function SpeakingIndexPage() {
                 </div>
 
                 <div className="mt-6 border-t border-slate-100 pt-4">
+                  <p className="mb-2.5 text-center text-[11px] font-bold text-amber-800">
+                    تنبيه: ينقلكِ هذا الزر إلى موقع خارجي خارج المنصة
+                  </p>
                   <span className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-3 text-xs font-black text-white shadow-md shadow-amber-500/20 transition-all group-hover:from-amber-600 group-hover:to-orange-600 sm:text-sm">
-                    <span>بدء التدريب في نافذة جديدة</span>
+                    <span>الانتقال إلى الموقع الخارجي (Engnovate)</span>
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </span>
                 </div>

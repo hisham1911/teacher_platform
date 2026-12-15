@@ -16,6 +16,15 @@ import {
 import { SaudiEmblemIcon } from '../../components/portal/saudi-emblem-icon';
 import type { ActivityRewardRecord } from '../../data/api-client/activity-rewards-client';
 import type { StudentQuizResultRecord } from '../../data/api-client/guestbook-client';
+import {
+  formatCompletedGrammar,
+  formatCompletedListening,
+  formatCompletedReading,
+  formatCompletedWriting,
+  formatConsecutiveDays,
+  formatPerfectTimes,
+} from '../../lib/arabic-format';
+import { dedupeStudentRewards } from './spark-points';
 
 export interface StudentBadgeItem {
   id: string;
@@ -37,14 +46,15 @@ export function computeStudentBadges({
   results: StudentQuizResultRecord[];
   streak: number;
 }): StudentBadgeItem[] {
-  const grammarCount = rewards.filter((r) => r.axis === 'grammar').length;
-  const readingCount = rewards.filter((r) => r.axis === 'reading').length;
-  const listeningCount = rewards.filter((r) => r.axis === 'listening').length;
-  const writingCount = rewards.filter((r) => r.axis === 'writing').length;
-  const perfectCount = rewards.filter((r) => r.percentage === 100).length;
+  const uniqueRewards = dedupeStudentRewards(rewards);
+  const grammarCount = uniqueRewards.filter((r) => r.axis === 'grammar').length;
+  const readingCount = uniqueRewards.filter((r) => r.axis === 'reading').length;
+  const listeningCount = uniqueRewards.filter((r) => r.axis === 'listening').length;
+  const writingCount = uniqueRewards.filter((r) => r.axis === 'writing').length;
+  const perfectCount = uniqueRewards.filter((r) => r.percentage === 100).length;
 
   const hasCompetition = (slug: string, category: StudentQuizResultRecord['category']) =>
-    rewards.some((r) => r.axis === 'competitions' && r.activitySlug === slug) ||
+    uniqueRewards.some((r) => r.axis === 'competitions' && r.activitySlug === slug) ||
     results.some((r) => r.category === category);
 
   const millionDone = hasCompetition('million', 'million');
@@ -61,7 +71,7 @@ export function computeStudentBadges({
       icon: BookOpen,
       color: 'from-violet-600 to-indigo-700',
       unlocked: grammarCount >= 1,
-      progressText: grammarCount >= 1 ? `أتممتِ ${grammarCount} قواعد` : 'ابدئي قاعدة نحوية',
+      progressText: grammarCount >= 1 ? formatCompletedGrammar(grammarCount) : 'ابدئي قاعدة نحوية',
     },
     {
       id: 'badge-reading',
@@ -71,7 +81,7 @@ export function computeStudentBadges({
       icon: BookText,
       color: 'from-sky-500 to-blue-700',
       unlocked: readingCount >= 1,
-      progressText: readingCount >= 1 ? `أتممتِ ${readingCount} نصوص` : 'اقرئي نصاً تفاعلياً',
+      progressText: readingCount >= 1 ? formatCompletedReading(readingCount) : 'اقرئي نصاً تفاعلياً',
     },
     {
       id: 'badge-listening',
@@ -81,7 +91,7 @@ export function computeStudentBadges({
       icon: Headphones,
       color: 'from-purple-600 to-fuchsia-600',
       unlocked: listeningCount >= 1,
-      progressText: listeningCount >= 1 ? `أتممتِ ${listeningCount} مقاطع` : 'جرّبي نشاط استماع',
+      progressText: listeningCount >= 1 ? formatCompletedListening(listeningCount) : 'جرّبي نشاط استماع',
     },
     {
       id: 'badge-writing',
@@ -91,22 +101,22 @@ export function computeStudentBadges({
       icon: PenLine,
       color: 'from-emerald-600 to-teal-700',
       unlocked: writingCount >= 1,
-      progressText: writingCount >= 1 ? `أنجزتِ ${writingCount} تدريبات` : 'اكتبي تدريبكِ الأول',
+      progressText: writingCount >= 1 ? formatCompletedWriting(writingCount) : 'اكتبي تدريبكِ الأول',
     },
     {
       id: 'badge-million',
-      title: 'وسام تحدي المليون Spark',
+      title: 'وسام تحدي Spark',
       description: 'خوض تحدي Spark التصاعدي وتسجيل النتيجة في ملفكِ.',
       category: 'المسابقات',
       icon: Crown,
       color: 'from-amber-500 to-amber-700',
       unlocked: millionDone,
-      progressText: millionDone ? 'مُنجز بفخر ✦' : 'خوضي تحدي المليون',
+      progressText: millionDone ? 'مُنجز بفخر ✦' : 'خوضي تحدي Spark',
     },
     {
       id: 'badge-speed',
       title: 'وسام تحدي السرعة',
-      description: 'إتمام تحدي الـ ٦٠ ثانية لسرعة البديهة في اللغة الإنجليزية.',
+      description: 'إتمام تحدي الـ 60 ثانية لسرعة البديهة في اللغة الإنجليزية.',
       category: 'المسابقات',
       icon: Timer,
       color: 'from-rose-500 to-pink-600',
@@ -141,7 +151,7 @@ export function computeStudentBadges({
       icon: Award,
       color: 'from-violet-700 to-purple-800',
       unlocked: perfectCount > 0,
-      progressText: perfectCount > 0 ? `حققتِها ${perfectCount} مرات` : 'اسعي لـ 100%',
+      progressText: perfectCount > 0 ? formatPerfectTimes(perfectCount) : 'اسعي لـ 100%',
     },
     {
       id: 'badge-streak',
@@ -151,7 +161,7 @@ export function computeStudentBadges({
       icon: Flame,
       color: 'from-orange-500 to-rose-600',
       unlocked: streak >= 2,
-      progressText: streak >= 2 ? `${streak} أيام متتالية 🔥` : 'تواصلي ليومين متتاليين',
+      progressText: streak >= 2 ? `${formatConsecutiveDays(streak)} 🔥` : 'تواصلي ليومين متتاليين',
     },
   ];
 }

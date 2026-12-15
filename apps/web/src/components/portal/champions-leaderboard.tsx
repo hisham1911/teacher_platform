@@ -28,6 +28,7 @@ import {
   type RankedCompetitionEntry,
 } from '../../data/api-client/competition-stats-client';
 import { useStudentProgressSummary } from '../../features/progress/use-student-progress';
+import { formatPoints } from '../../lib/arabic-format';
 
 export interface ChampionsLeaderboardProps {
   category?: CompetitionCategory | 'all';
@@ -65,6 +66,15 @@ interface LeaderboardRowProps {
   currentTab: CompetitionCategory;
   isDark: boolean;
   outsideTopLimit?: boolean;
+}
+
+function sanitizeLeaderboardGradeLabel(grade?: string): string {
+  const clean = grade?.trim();
+  if (!clean) return 'المرحلة المتوسطة';
+  return clean
+    .replace(/تحدي\s*المليون\s*Spark/g, 'تحدي Spark')
+    .replace(/بطل\s*المليون/g, 'بطل تحدي Spark')
+    .replace(/تحدي\s*المليون/g, 'تحدي Spark');
 }
 
 function LeaderboardRow({
@@ -178,7 +188,7 @@ function LeaderboardRow({
               isDark ? 'text-sky-200/70' : 'text-slate-500'
             }`}
           >
-            {champion.studentGrade || 'المرحلة المتوسطة'}
+            {sanitizeLeaderboardGradeLabel(champion.studentGrade)}
           </p>
         </div>
       </div>
@@ -398,7 +408,7 @@ export function ChampionsLeaderboard({
               }`}
             >
               <Award className="h-4 w-4 shrink-0" />
-              <span>أبطال تحدي المليون 🏆</span>
+              <span>تحدي Spark 🏆</span>
             </button>
             <button
               type="button"
@@ -414,7 +424,7 @@ export function ChampionsLeaderboard({
               }`}
             >
               <Zap className="h-4 w-4 shrink-0" />
-              <span>أبطال تحدي السرعة ⚡</span>
+              <span>تحدي السرعة ⚡</span>
             </button>
             <button
               type="button"
@@ -462,7 +472,7 @@ export function ChampionsLeaderboard({
                         : 'bg-amber-100 text-amber-900 border border-amber-200'
                     }`}
                   >
-                    نقاطكِ في المسابقات: {summary.competitionPoints} نقطة
+                    نقاطكِ في المسابقات: {formatPoints(summary.competitionPoints)}
                   </span>
                 </div>
 

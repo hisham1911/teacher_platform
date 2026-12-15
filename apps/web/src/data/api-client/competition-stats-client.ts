@@ -8,6 +8,7 @@ import {
 } from '../../features/progress/spark-points';
 import type { ActivityRewardRecord } from './activity-rewards-client';
 import {
+  getSupabaseConfig,
   studentResultsClient,
   type StudentQuizResultRecord,
 } from './guestbook-client';
@@ -17,8 +18,12 @@ import {
   type StudentIdentity,
 } from './student-identity-client';
 import {
+  fetchCloudProgressSnapshots,
   filterResultsForIdentity,
   filterRewardsForIdentity,
+  getLocalProgressSnapshot,
+  getLocalProgressSnapshots,
+  type ProgressSnapshot,
 } from './student-progress-client';
 
 export type CompetitionCategory = 'million' | 'speed' | 'placement' | 'competition';
@@ -107,6 +112,39 @@ export function isCurrentStudentCompetitionEntry(
   return normalizeStudentName(entry.studentName) === normalizeStudentName(identity.name);
 }
 
+const COMPETITION_CATEGORIES = new Set<CompetitionCategory>([
+  'million',
+  'speed',
+  'placement',
+  'competition',
+]);
+
+function isCompetitionCategory(value: string): value is CompetitionCategory {
+  return COMPETITION_CATEGORIES.has(value as CompetitionCategory);
+}
+
+function slugToCompetitionCategory(slug: string): CompetitionCategory | null {
+  switch (slug) {
+    case 'million':
+      return 'million';
+    case 'speed':
+      return 'speed';
+    case 'placement':
+      return 'placement';
+    case 'national-journey':
+      return 'competition';
+    default:
+      return null;
+  }
+}
+
+function challengeTitleForCategory(category: CompetitionCategory): string {
+  return (
+    COMPETITION_CHALLENGES.find((challenge) => challenge.category === category)?.titleAr ??
+    'تحدي Spark'
+  );
+}
+
 export function formatAttemptsCount(count: number): string {
   const safe = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
   if (safe === 0) return '0 محاولات';
@@ -114,6 +152,125 @@ export function formatAttemptsCount(count: number): string {
   if (safe === 2) return 'محاولتان';
   if (safe <= 10) return `${safe} محاولات`;
   return `${safe} محاولة`;
+}
+
+/**
+ * Merges competition attempts from `guestbook_entries` (`results`) and
+ * `student_progress` snapshots (`results` + `rewards`), preventing both
+ * missing leaderboard entries (when only `student_progress` was saved)
+ * and duplicate/double-counted attempts.
+ */
+export function mergeCompetitionSources(
+  rawResults: StudentQuizResultRecord[],
+  snapshots: ProgressSnapshot[],
+): StudentQuizResultRecord[] {
+  const merged: StudentQuizResultRecord[] = [];
+  const seenCodes = new Set<string>();
+  const seenIds = new Set<string>();
+  const seenSignatures = new Set<string>();
+  const keysByName = new Map<string, Set<string>>();
+
+  const recordNameKey = (name: string, key?: string) => {
+    const cleanKey = key?.trim();
+    if (!cleanKey || cleanKey.startsWith('local:')) return;
+    const norm = normalizeStudentName(name);
+    if (!norm) return;
+    const set = keysByName.get(norm) ?? new Set<string>();
+    set.add(cleanKey);
+    keysByName.set(norm, set);
+  };
+
+  for (const snapshot of snapshots) {
+    recordNameKey(snapshot.name, snapshot.studentKey);
+  }
+  for (const result of rawResults) {
+    recordNameKey(result.studentName, result.studentKey);
+  }
+
+  const resolveOwnerId = (name: string, key?: string): string | null => {
+    const cleanKey = key?.trim();
+    if (cleanKey?.startsWith('local:')) return null;
+    if (cleanKey) return `key:${cleanKey}`;
+    const normName = normalizeStudentName(name);
+    if (!normName) return null;
+    const candidates = keysByName.get(normName);
+    if (candidates?.size === 1) {
+      return `key:${Array.from(candidates)[0]!}`;
+    }
+    return `name:${normName}`;
+  };
+
+  const hasResultForOwnerCategory = new Set<string>();
+  const bestScoreForOwnerCategory = new Map<string, number>();
+
+  const registerRecord = (record: StudentQuizResultRecord) => {
+    const ownerId = resolveOwnerId(record.studentName, record.studentKey);
+    if (!ownerId || !isCompetitionCategory(record.category)) return;
+
+    const code = record.verificationCode?.trim();
+    if (code && seenCodes.has(code)) return;
+    if (record.id && seenIds.has(record.id)) return;
+    const sig = `${ownerId}|${record.category}|${record.score}|${record.totalQuestions}|${record.createdAt}`;
+    if (seenSignatures.has(sig)) return;
+
+    if (code) seenCodes.add(code);
+    if (record.id) seenIds.add(record.id);
+    seenSignatures.add(sig);
+
+    const ownerCategoryKey = `${ownerId}|${record.category}`;
+    hasResultForOwnerCategory.add(ownerCategoryKey);
+    const prevBest = bestScoreForOwnerCategory.get(ownerCategoryKey) ?? -Infinity;
+    if (record.score > prevBest) {
+      bestScoreForOwnerCategory.set(ownerCategoryKey, record.score);
+    }
+
+    merged.push(record);
+  };
+
+  for (const result of rawResults) {
+    if (!isCompetitionCategory(result.category)) continue;
+    registerRecord(result);
+  }
+
+  for (const snapshot of snapshots) {
+    const cleanKey = snapshot.studentKey?.trim();
+    if (!cleanKey || cleanKey.startsWith('local:')) continue;
+
+    for (const res of snapshot.results ?? []) {
+      if (!isCompetitionCategory(res.category)) continue;
+      registerRecord({
+        ...res,
+        studentKey: res.studentKey?.trim() || cleanKey,
+        studentName: res.studentName?.trim() || snapshot.name,
+        studentGrade: res.studentGrade?.trim() || snapshot.grade,
+      });
+    }
+
+    for (const reward of snapshot.rewards ?? []) {
+      if (reward.axis !== 'competitions') continue;
+      const category = slugToCompetitionCategory(reward.activitySlug);
+      if (!category) continue;
+      const ownerCategoryKey = `key:${cleanKey}|${category}`;
+      const existingBest = bestScoreForOwnerCategory.get(ownerCategoryKey) ?? -1;
+      if (hasResultForOwnerCategory.has(ownerCategoryKey) && reward.score <= existingBest) {
+        continue;
+      }
+      registerRecord({
+        id: `reward:${reward.id || `${cleanKey}:${category}`}`,
+        studentName: snapshot.name || reward.studentName,
+        studentKey: cleanKey,
+        studentGrade: snapshot.grade,
+        category,
+        activityTitle: reward.activityTitle || challengeTitleForCategory(category),
+        score: reward.score,
+        totalQuestions: reward.total,
+        percentage: reward.percentage,
+        createdAt: reward.completedAt,
+      });
+    }
+  }
+
+  return merged;
 }
 
 export function formatCompetitionScore(
@@ -278,17 +435,32 @@ export function buildStudentChallengeStats(
   });
 }
 
+async function loadMergedCompetitionResults(
+  identity: StudentIdentity | null,
+): Promise<StudentQuizResultRecord[]> {
+  const hasConfig = Boolean(getSupabaseConfig());
+  const localCurrent = identity ? getLocalProgressSnapshot(identity) : null;
+  const [allResults, cloudSnapshots] = await Promise.all([
+    studentResultsClient.getAllResults({ deduplicate: false }).catch(() => []),
+    hasConfig ? fetchCloudProgressSnapshots().catch(() => []) : Promise.resolve([]),
+  ]);
+  const snapshots = hasConfig
+    ? [...cloudSnapshots, ...(localCurrent ? [localCurrent] : [])]
+    : [...cloudSnapshots, ...getLocalProgressSnapshots()];
+  return mergeCompetitionSources(allResults, snapshots);
+}
+
 export async function loadCompetitionLeaderboardData(
   category: CompetitionCategory,
   identity: StudentIdentity | null = getStudentIdentity(),
 ): Promise<CompetitionLeaderboardData> {
-  const allResults = await studentResultsClient.getAllResults({ deduplicate: false });
-  return buildCompetitionLeaderboard(allResults, category, identity);
+  const mergedResults = await loadMergedCompetitionResults(identity);
+  return buildCompetitionLeaderboard(mergedResults, category, identity);
 }
 
 export async function loadAllCompetitionLeaderboards(
   identity: StudentIdentity | null = getStudentIdentity(),
 ): Promise<Record<CompetitionCategory, CompetitionLeaderboardData>> {
-  const allResults = await studentResultsClient.getAllResults({ deduplicate: false });
-  return buildAllCompetitionLeaderboards(allResults, identity);
+  const mergedResults = await loadMergedCompetitionResults(identity);
+  return buildAllCompetitionLeaderboards(mergedResults, identity);
 }

@@ -36,6 +36,7 @@ import {
 } from '../../data/api-client/student-identity-client';
 import { recordActivityCompletion } from '../../data/api-client/activity-rewards-client';
 import { computeCompetitionPointsForAttempt } from '../../features/progress/spark-points';
+import { formatMinutes, formatQuestionsCount } from '../../lib/arabic-format';
 
 type Stage = 'select-level' | 'testing' | 'result';
 type LevelChoiceId = 'comprehensive' | 'level-1' | 'level-2' | 'level-3';
@@ -695,11 +696,11 @@ export default function PlacementTestPage() {
                           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
                             <span className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1 text-xs font-bold text-slate-700">
                               <BookOpen className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
-                              <span>{lvl.questionCount} سؤالاً</span>
+                              <span>{formatQuestionsCount(lvl.questionCount)}</span>
                             </span>
                             <span className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 px-3 py-1 text-xs font-bold text-slate-600">
                               <Clock className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-                              <span>{lvl.durationMinutes} دقيقة</span>
+                              <span>{formatMinutes(lvl.durationMinutes)}</span>
                             </span>
                           </div>
                         </div>
@@ -1103,7 +1104,7 @@ export default function PlacementTestPage() {
                 <div className="flex items-center gap-2">
                   <span>الدرجة: {resultData.correctCount} من {totalQuestions} ({resultData.percent}%)</span>
                   <span>•</span>
-                  <span>المدة: {Math.max(1, Math.round(elapsedSeconds / 60))} دقيقة</span>
+                  <span>المدة: {formatMinutes(Math.max(1, Math.round(elapsedSeconds / 60)))}</span>
                   <span>•</span>
                   <span>المملكة العربية السعودية</span>
                 </div>

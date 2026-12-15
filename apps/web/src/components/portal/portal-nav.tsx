@@ -518,27 +518,11 @@ export function PortalNav({ variant = 'light' }: { variant?: 'light' | 'dark' } 
 
             {/* Quick footer info */}
             <div
-              className={`pt-2 border-t flex items-center justify-between text-[11px] ${
+              className={`pt-2 border-t flex items-center justify-center text-[11px] ${
                 isDark ? 'border-white/10 text-slate-400' : 'border-slate-100 text-slate-500'
               }`}
             >
               <span className="font-semibold">English Spark • مساحة التعلم</span>
-              <div className="flex gap-4 font-bold">
-                <Link
-                  to="/privacy"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`transition-colors ${isDark ? 'hover:text-amber-400' : 'hover:text-violet-700'}`}
-                >
-                  الخصوصية
-                </Link>
-                <Link
-                  to="/terms"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`transition-colors ${isDark ? 'hover:text-amber-400' : 'hover:text-violet-700'}`}
-                >
-                  الشروط
-                </Link>
-              </div>
             </div>
           </div>
         </div>
@@ -655,29 +639,6 @@ export function PortalFooter({ variant = 'light' }: { variant?: 'light' | 'dark'
                   isDark
                     ? 'hover:bg-white/10 hover:text-amber-300'
                     : 'hover:bg-violet-50 hover:text-violet-700'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <span
-              className={`hidden px-1 sm:inline ${isDark ? 'text-white/20' : 'text-slate-300'}`}
-              aria-hidden="true"
-            >
-              •
-            </span>
-            {[
-              { to: '/teacher-admin', label: 'لوحة المعلمة' },
-              { to: '/privacy', label: 'الخصوصية' },
-              { to: '/terms', label: 'الشروط' },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`inline-flex min-h-[36px] items-center rounded-xl px-2.5 py-1.5 transition ${
-                  isDark
-                    ? 'text-slate-400 hover:bg-white/10 hover:text-amber-300'
-                    : 'text-slate-500 hover:bg-violet-50 hover:text-violet-700'
                 }`}
               >
                 {item.label}

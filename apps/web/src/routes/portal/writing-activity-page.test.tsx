@@ -79,4 +79,35 @@ describe('WritingActivityPage achievement card integration', () => {
     expect(rewards[0]?.total).toBe(100);
     expect(rewards[0]?.points).toBe(80);
   });
+
+  it('uses one answer box for word-builder prompts, Arabic placeholders, single instruction, and no-profile warning', () => {
+    render(
+      <MemoryRouter initialEntries={['/writing/order-sentence-museum']}>
+        <Routes>
+          <Route path="/writing/:promptSlug" element={<WritingActivityPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText(/تنبيه: نقاطكِ وتقدّمكِ لن تُحفظ بدون ملف طالبة/i),
+    ).toBeInTheDocument();
+
+    // Instruction appears only once
+    expect(
+      screen.getAllByText('رتب الكلمات التالية لتكوين جملة إنجليزية صحيحة في زمن الماضي البسيط.'),
+    ).toHaveLength(1);
+
+    // No duplicate answer box or English placeholder
+    expect(screen.queryByText(/Build your sentence above/i)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Type your/i)).not.toBeInTheDocument();
+
+    // Masculine teacher wording preserved (LEAVE AS IS Point 4)
+    expect(
+      screen.getByText(/منطقة الإجابة — اضغط على أي كلمة لإزالتها وإعادتها للقائمة:/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /تحقق من الإجابة وعرض النموذج/i }),
+    ).toBeInTheDocument();
+  });
 });
