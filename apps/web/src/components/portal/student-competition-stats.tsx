@@ -147,8 +147,8 @@ export function StudentCompetitionStats({
         </div>
       </div>
 
-      {/* Balanced 4-Challenge Grid */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Balanced 2x2 Desktop & Tablet / 1-Col Mobile Grid */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {stats.map((item) => {
           const Icon = challengeIcons[item.challenge.category];
           const tone = toneStyles[item.challenge.tone];
@@ -158,30 +158,38 @@ export function StudentCompetitionStats({
             <article
               key={item.challenge.category}
               data-challenge-stats={item.challenge.category}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition hover:border-violet-300 hover:shadow-xs"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:border-violet-300 hover:shadow-xs"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-start gap-2.5">
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${tone.iconBg}`}
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${tone.iconBg}`}
                     >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <Icon className="h-4 w-4 shrink-0" />
                     </span>
-                    <h3 className="truncate text-xs font-black text-slate-950">
-                      {item.challenge.titleAr}
-                    </h3>
+                    <div className="min-w-0">
+                      <h3 className="text-xs sm:text-sm font-black leading-snug text-slate-950">
+                        {item.challenge.titleAr}
+                      </h3>
+                      <span
+                        className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400"
+                        dir="ltr"
+                      >
+                        {item.challenge.titleEn}
+                      </span>
+                    </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-black tabular-nums text-amber-900">
+                  <span className="shrink-0 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-black tabular-nums text-amber-900">
                     {item.points > 0 ? `+${item.points} نقطة` : '0 نقطة'}
                   </span>
                 </div>
 
-                <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
-                    <span className="block text-[9px] font-bold text-slate-400">أفضل نتيجة</span>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-2 py-2">
+                    <span className="block text-[10px] font-bold text-slate-500">أفضل نتيجة</span>
                     <span
-                      className={`mt-0.5 block text-[11px] font-black tabular-nums truncate ${
+                      className={`mt-0.5 block text-[11px] sm:text-xs font-black tabular-nums leading-snug ${
                         hasAttempted ? tone.accent : 'text-slate-400'
                       }`}
                       dir={hasAttempted ? 'ltr' : 'rtl'}
@@ -196,16 +204,19 @@ export function StudentCompetitionStats({
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
-                    <span className="block text-[9px] font-bold text-slate-400">المحاولات</span>
-                    <span className="mt-0.5 block text-[11px] font-black tabular-nums text-slate-800 truncate">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-2 py-2">
+                    <span className="block text-[10px] font-bold text-slate-500">المحاولات</span>
+                    <span className="mt-0.5 block text-[11px] sm:text-xs font-black tabular-nums leading-snug text-slate-800">
                       {formatAttemptsCount(item.attemptsCount)}
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
-                    <span className="block text-[9px] font-bold text-slate-400">الترتيب</span>
-                    <span className="mt-0.5 block text-[11px] font-black tabular-nums text-violet-900 truncate">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-2 py-2">
+                    <span className="block text-[10px] font-bold text-slate-500">الترتيب</span>
+                    <span
+                      className="mt-0.5 block text-[11px] sm:text-xs font-black tabular-nums leading-snug text-violet-900"
+                      dir="rtl"
+                    >
                       {loading
                         ? '...'
                         : item.rank
@@ -216,9 +227,9 @@ export function StudentCompetitionStats({
                 </div>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                <span className="truncate text-[10px] font-bold text-slate-400" dir="ltr">
-                  {item.challenge.titleEn}
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                <span className="text-[10px] font-semibold text-slate-400">
+                  {hasAttempted ? 'أعلى محاولة معتمدة في الترتيب' : 'لم تشاركي في هذا المسار بعد'}
                 </span>
                 {renderActionLink(
                   item.challenge.path,

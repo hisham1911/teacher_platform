@@ -576,63 +576,83 @@ export function PortalFooter({ variant = 'light' }: { variant?: 'light' | 'dark'
         </div>
 
         {/* Structured Links on Mobile & Desktop */}
-        <div className={`w-full border-y py-6 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
+        <div className={`w-full border-y py-5 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
           <div
-            className={`mx-auto max-w-3xl flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-bold ${
+            className={`mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-1.5 text-xs font-bold sm:gap-2 ${
               isDark ? 'text-slate-300' : 'text-slate-600'
             }`}
           >
-            <Link to="/" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              الرئيسية
+            {[
+              { to: '/', label: 'الرئيسية' },
+              { to: '/grammar', label: 'القواعد' },
+              { to: '/reading', label: 'القراءة' },
+              { to: '/listening', label: 'الاستماع' },
+              { to: '/writing', label: 'الكتابة' },
+              { to: '/speaking', label: 'المحادثة' },
+              { to: '/competitions', label: 'المسابقات' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`inline-flex min-h-[36px] items-center rounded-xl px-2.5 py-1.5 transition ${
+                  isDark
+                    ? 'hover:bg-white/10 hover:text-amber-300'
+                    : 'hover:bg-violet-50 hover:text-violet-700'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              to="/national-journey"
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 py-1.5 transition ${
+                isDark
+                  ? 'hover:bg-white/10 hover:text-emerald-300'
+                  : 'hover:bg-emerald-50 hover:text-emerald-800'
+              }`}
+            >
+              <SaudiEmblemIcon className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              <span>وطن وقيادة</span>
             </Link>
-            <Link to="/grammar" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              القواعد
-            </Link>
-            <Link to="/reading" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              القراءة
-            </Link>
-            <Link to="/listening" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              الاستماع
-            </Link>
-            <Link to="/writing" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              الكتابة
-            </Link>
-            <Link to="/speaking" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              المحادثة
-            </Link>
-            <Link to="/competitions" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              المسابقات
-            </Link>
-            <Link to="/national-journey" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              🇸🇦 وطن وقيادة
-            </Link>
-            <Link to="/guestbook" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              سجل الزوار
-            </Link>
-            <Link to="/profile" className={isDark ? 'hover:text-amber-400 transition-colors' : 'hover:text-violet-700 transition-colors'}>
-              ملفي
-            </Link>
-            <span className={isDark ? 'text-white/20 hidden sm:inline' : 'text-slate-300 hidden sm:inline'} aria-hidden="true">
+            {[
+              { to: '/guestbook', label: 'سجل الزوار' },
+              { to: '/profile', label: 'ملفي' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`inline-flex min-h-[36px] items-center rounded-xl px-2.5 py-1.5 transition ${
+                  isDark
+                    ? 'hover:bg-white/10 hover:text-amber-300'
+                    : 'hover:bg-violet-50 hover:text-violet-700'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <span
+              className={`hidden px-1 sm:inline ${isDark ? 'text-white/20' : 'text-slate-300'}`}
+              aria-hidden="true"
+            >
               •
             </span>
-            <Link
-              to="/teacher-admin"
-              className={isDark ? 'text-slate-400 hover:text-amber-400 transition-colors' : 'text-slate-500 hover:text-violet-700 transition-colors'}
-            >
-              لوحة المعلمة
-            </Link>
-            <Link
-              to="/privacy"
-              className={isDark ? 'text-slate-400 hover:text-amber-400 transition-colors' : 'text-slate-500 hover:text-violet-700 transition-colors'}
-            >
-              الخصوصية
-            </Link>
-            <Link
-              to="/terms"
-              className={isDark ? 'text-slate-400 hover:text-amber-400 transition-colors' : 'text-slate-500 hover:text-violet-700 transition-colors'}
-            >
-              الشروط
-            </Link>
+            {[
+              { to: '/teacher-admin', label: 'لوحة المعلمة' },
+              { to: '/privacy', label: 'الخصوصية' },
+              { to: '/terms', label: 'الشروط' },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`inline-flex min-h-[36px] items-center rounded-xl px-2.5 py-1.5 transition ${
+                  isDark
+                    ? 'text-slate-400 hover:bg-white/10 hover:text-amber-300'
+                    : 'text-slate-500 hover:bg-violet-50 hover:text-violet-700'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </div>
 

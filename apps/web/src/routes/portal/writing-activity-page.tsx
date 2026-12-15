@@ -1,7 +1,6 @@
 import { useState, useId, useEffect, type FormEvent } from 'react';
 import { Link, useParams, Navigate } from 'react-router';
 import {
-  ChevronRight,
   Send,
   RotateCcw,
   Volume2,
@@ -9,13 +8,15 @@ import {
   Lightbulb,
   CheckCircle2,
   Sparkles,
-  ArrowLeft,
   XCircle,
   UserRound,
+  PenLine,
 } from 'lucide-react';
-import { PublicBackdrop } from '../../components/layout/root-layout';
-import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { ActivityAchievementCard } from '../../components/portal/activity-achievement-card';
+import {
+  ActivityPageShell,
+  ActivitySectionHeading,
+} from '../../components/portal/portal-section-primitives';
 import {
   getMergedWritingPrompts,
   studentResultsClient,
@@ -212,46 +213,48 @@ export default function WritingActivityPage() {
     setAvailableWords(prompt?.scrambledWords ?? []);
   }
 
+  const categoryDisplay =
+    prompt.category === 'sentence'
+      ? 'ترتيب جملة'
+      : prompt.category === 'correction'
+        ? 'تصحيح خطأ'
+        : 'كتابة فقرة';
+
   return (
-    <div className="relative flex min-h-dvh flex-col bg-slate-50/50" dir="rtl">
-      <PublicBackdrop />
-      <PortalNav />
+    <ActivityPageShell
+      backTo="/writing"
+      backLabel="العودة لتدريبات الكتابة"
+      positionLabel={`تدريب #${promptIndex + 1} من ${writingPrompts.length}`}
+      eyebrow={`محور الكتابة • ${categoryDisplay}`}
+      titleAr={prompt.titleAr}
+      titleEn={prompt.titleEn}
+      description={prompt.instructionAr}
+      tone="emerald"
+      icon={PenLine}
+      metaChips={[{ label: categoryDisplay, icon: PenLine }]}
+      infoCardTitle="معايير الكتابة السليمة"
+      infoCardItems={[
+        'البدء بحرف كبير (Capital Letter) عند بداية كل جملة.',
+        'إنهاء الجملة بعلامة ترقيم مناسبة (. أو ?).',
+        'الترتيب النحوي السليم للفاعل والفعل وبقية الجملة.',
+      ]}
+      nextActivity={
+        nextPrompt
+          ? { to: `/writing/${nextPrompt.slug}`, label: `التدريب التالي: ${nextPrompt.titleAr}` }
+          : undefined
+      }
+    >
+      {/* Prompt Card */}
+      <section className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-xs backdrop-blur-xl sm:p-7">
+        <ActivitySectionHeading
+          icon={PenLine}
+          title="مساحة الصياغة والكتابة"
+          description={prompt.instructionAr}
+          badge={categoryDisplay}
+          tone="emerald"
+        />
 
-      <div className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
-        {/* Header Breadcrumb */}
-        <header className="mb-5 flex items-center justify-between">
-          <Link
-            to="/writing"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 shadow-xs backdrop-blur-sm transition-all hover:bg-emerald-50 hover:text-emerald-800"
-          >
-            <ChevronRight className="h-4 w-4" />
-            <span>العودة لتدريبات الكتابة</span>
-          </Link>
-          <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-800">
-            تدريب #{promptIndex + 1} من {writingPrompts.length}
-          </span>
-        </header>
-
-        {/* Prompt Card */}
-        <section className="animate-page-enter">
-          <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm backdrop-blur-xl sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-black tracking-widest text-emerald-700" dir="ltr">
-                  {prompt.titleEn}
-                </span>
-                <h1 className="mt-1 text-2xl sm:text-3xl font-black text-slate-950">
-                  {prompt.titleAr}
-                </h1>
-              </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-800 border border-emerald-200/70">
-                {prompt.category === 'sentence'
-                  ? 'ترتيب جملة'
-                  : prompt.category === 'correction'
-                  ? 'تصحيح خطأ'
-                  : 'كتابة فقرة'}
-              </span>
-            </div>
+        <div>
 
             <div className="mt-5 rounded-2xl bg-emerald-50/70 p-4 border border-emerald-100">
               <p className="text-xs sm:text-sm font-black text-emerald-950">
@@ -610,28 +613,14 @@ export default function WritingActivityPage() {
           </section>
         )}
 
-        {/* Navigation */}
-        <div className="mt-10 flex flex-col items-stretch sm:items-center justify-between gap-3 border-t border-slate-200/80 pt-6 sm:flex-row">
-          <Link
-            to="/writing"
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 shadow-xs transition hover:bg-slate-50"
-          >
-            <ChevronRight className="h-4 w-4" />
-            <span>قائمة تدريبات الكتابة</span>
-          </Link>
-          {nextPrompt && (
-            <Link
-              to={`/writing/${nextPrompt.slug}`}
-              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-xs sm:text-sm font-black text-white shadow-md shadow-emerald-700/20 transition hover:bg-emerald-800"
-            >
-              <span>التدريب التالي: {nextPrompt.titleAr}</span>
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          )}
-        </div>
+      <div className="flex justify-start">
+        <Link
+          to="/writing"
+          className="text-xs font-black text-emerald-700 transition hover:text-emerald-900"
+        >
+          استعراض جميع تدريبات الكتابة ←
+        </Link>
       </div>
-
-      <PortalFooter />
-    </div>
+    </ActivityPageShell>
   );
 }

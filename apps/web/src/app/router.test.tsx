@@ -36,10 +36,14 @@ describe('router — English Spark portal routes', () => {
 
   it('يعرض الصفحة الرئيسية لبوابة English Spark على /', async () => {
     await renderRoute('/');
-    await expectHeading(/تعلّم الإنجليزية/);
+    await expectHeading(/تعلّمي الإنجليزية/);
     expect(screen.getAllByRole('link', { name: /المسابقات/ })[0]!).toHaveAttribute('href', '/competitions');
-    expect(screen.getAllByRole('link', { name: /ابدأ بالقواعد والتمارين/ })[0]!).toHaveAttribute('href', '/grammar');
+    expect(screen.getAllByRole('link', { name: /ابدئي بالقواعد والتمارين/ })[0]!).toHaveAttribute('href', '/grammar');
     expect(screen.getAllByRole('link', { name: /الكتابة/ })[0]!).toHaveAttribute('href', '/writing');
+    expect(screen.getByText(/سلسلة أيام المواظبة/)).toBeInTheDocument();
+    expect(screen.getAllByText(/مهمة اليوم/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/خريطة إنجاز English Spark/)).toBeInTheDocument();
+    expect(document.querySelector('[data-gateway-card="competitions"]')).toHaveAttribute('href', '/competitions');
     expect(screen.getByRole('button', { name: /إنشاء ملفي وحفظ إنجازاتي/ })).toBeInTheDocument();
   }, 15000);
 

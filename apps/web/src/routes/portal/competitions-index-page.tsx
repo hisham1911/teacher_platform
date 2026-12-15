@@ -8,12 +8,16 @@ import {
   Clock,
   BookOpen,
   ArrowLeft,
+  ShieldCheck,
+  Layers,
+  Sparkles,
 } from 'lucide-react';
 import { PortalNav, PortalFooter } from '../../components/portal/portal-nav';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { portalCompetitions } from '../../data/content/competitions';
 import { ChampionsLeaderboard } from '../../components/portal/champions-leaderboard';
 import { StudentCompetitionStats } from '../../components/portal/student-competition-stats';
+import { PortalSectionHeader } from '../../components/portal/portal-section-primitives';
 import { useAllCompetitionLeaderboards } from '../../features/progress/use-competition-leaderboards';
 import {
   formatAttemptsCount,
@@ -89,39 +93,72 @@ export default function CompetitionsIndexPage() {
       <PortalNav />
 
       <main className="relative z-10 flex-1">
-        {/* Hero Section */}
-        <section className="animate-page-enter mx-auto max-w-4xl px-4 pt-10 pb-12 text-center sm:pt-16 sm:pb-14">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/90 bg-amber-50/90 px-4 py-1.5 text-xs font-black text-amber-900 shadow-xs">
-            <Trophy className="h-3.5 w-3.5 text-amber-600" />
-            <span>بوابة المسابقات التفاعلية • <span dir="ltr">English Competitions</span></span>
+        {/* Hero Section with clear bottom boundary */}
+        <section className="animate-page-enter border-b border-slate-200/75 bg-white/40 backdrop-blur-[2px]">
+          <div className="mx-auto max-w-4xl px-4 pt-10 pb-10 text-center sm:pt-14 sm:pb-12">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/90 bg-amber-50/90 px-4 py-1.5 text-xs font-black text-amber-900 shadow-xs">
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>
+                بوابة المسابقات التفاعلية • <span dir="ltr">English Competitions</span>
+              </span>
+            </div>
+
+            <h1 className="text-balance text-3xl font-black text-slate-950 sm:text-4xl md:text-5xl">
+              تحديات ومسابقات
+              <span className="mt-1 block bg-gradient-to-r from-amber-600 via-violet-600 to-indigo-600 bg-clip-text text-transparent sm:mt-2">
+                تختبر مهاراتكِ وتزيد حماسكِ ✦
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-4 max-w-2xl text-pretty text-xs font-semibold leading-relaxed text-slate-600 sm:text-base">
+              اختاري نوع التحدي الذي تفضّلينه: تسلّقي سلم تحدي Spark، أو قيّمي مستواكِ بدقة عبر
+              اختبار تحديد المستوى، أو جرّبي سرعتكِ في{' '}
+              <span className="inline-block whitespace-nowrap">تحدي الـ 60 ثانية!</span>
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[11px] font-black">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-900">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                <span>15 سؤالاً متدرجاً</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-indigo-800">
+                <Layers className="h-3.5 w-3.5 shrink-0" />
+                <span>4 مسارات تشخيصية</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-rose-800">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span>نقاط ولوحة شرف</span>
+              </span>
+            </div>
           </div>
-
-          <h1 className="text-balance text-3xl font-black text-slate-950 sm:text-4xl md:text-5xl">
-            تحديات ومسابقات
-            <br />
-            <span className="bg-gradient-to-r from-amber-600 via-violet-600 to-indigo-600 bg-clip-text text-transparent">
-              تختبر مهاراتك وتزيد حماسك ✦
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-xs sm:text-base font-semibold leading-relaxed text-slate-600">
-            اختر نوع التحدي الذي تفضله: تسلّق سلم تحدي Spark، أو قيّم مستواك بدقة عبر اختبار تحديد المستوى، أو جرّب سرعتك في <span className="inline-block whitespace-nowrap">تحدي الـ 60 ثانية!</span>
-          </p>
         </section>
 
         {/* Competitions Cards */}
-        <section className="mx-auto max-w-6xl px-4 pb-12 sm:pb-14">
-          <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-3">
-            {portalCompetitions.map((comp) => {
+        <section className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:pt-12 sm:pb-14">
+          <PortalSectionHeader
+            eyebrow="بوابة التحديات"
+            title="اختاري التحدي المناسب لمستواكِ"
+            subtitle="ثلاثة مسارات تنافسية معتمدة في اللغة الإنجليزية بنقاط فورية وترتيب حيّ."
+            icon={Trophy}
+            tone="amber"
+            action={
+              <span className="text-[11px] font-bold text-slate-400">
+                3 مسارات تنافسية • نتائج موثّقة
+              </span>
+            }
+          />
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {portalCompetitions.map((comp, idx) => {
               const theme = getCompCardTheme(comp.id);
               const compCategory = comp.id as CompetitionCategory;
               const board = leaderboards?.[compCategory] ?? null;
               const myEntry = identity ? board?.currentStudent ?? null : null;
+              const spanTabletLast = idx === 2 ? 'md:col-span-2 lg:col-span-1' : '';
               return (
                 <Link
                   key={comp.id}
                   to={comp.path}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border ${theme.border} ${theme.surface} p-6 sm:p-7 shadow-xs backdrop-blur-xl ring-1 ring-slate-900/5 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer ${theme.shadow} ${theme.ring}`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border ${theme.border} ${theme.surface} p-6 sm:p-7 shadow-xs backdrop-blur-xl ring-1 ring-slate-900/5 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer ${theme.shadow} ${theme.ring} ${spanTabletLast}`}
                 >
                   {/* Luminous Specular Top Highlight */}
                   <div
@@ -134,14 +171,6 @@ export default function CompetitionsIndexPage() {
                     aria-hidden="true"
                     className={`pointer-events-none absolute -top-12 -left-12 h-36 w-36 rounded-full bg-gradient-to-br ${theme.glow} blur-2xl opacity-70 group-hover:opacity-100 transition-opacity`}
                   />
-
-                  {/* Subtle Decorative Background Watermark Icon */}
-                  <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute -bottom-3 -left-3 ${theme.watermarkColor} transition-all duration-500 scale-100 group-hover:scale-110`}
-                  >
-                    <CompetitionIcon id={comp.id} className="h-28 w-28" />
-                  </div>
 
                   <div className="relative z-10">
                     {/* Top Bar: Icon & Badge */}
@@ -191,27 +220,27 @@ export default function CompetitionsIndexPage() {
                     {identity && (
                       <div
                         data-comp-card-stats={comp.id}
-                        className="mb-3 rounded-xl border border-slate-200/80 bg-white/85 px-3 py-2 text-[11px] font-bold text-slate-700"
+                        className="mb-3 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-[11px] font-bold text-slate-700"
                       >
                         {myEntry && board ? (
-                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                             <span className="font-black text-violet-900">
                               أفضل نتيجة:{' '}
-                              <span dir="ltr">
+                              <bdi dir="ltr">
                                 {formatCompetitionScore(
                                   compCategory,
                                   myEntry.score,
                                   myEntry.totalQuestions,
                                 )}
-                              </span>
+                              </bdi>
                             </span>
-                            <span className="text-slate-500">
-                              {formatAttemptsCount(myEntry.attemptsCount)} · #{myEntry.rank} من{' '}
-                              {board.totalParticipants}
+                            <span className="text-slate-600" dir="rtl">
+                              {formatAttemptsCount(myEntry.attemptsCount)} ·{' '}
+                              <bdi>#{myEntry.rank}</bdi> من {board.totalParticipants}
                             </span>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between gap-1.5 text-slate-500">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 text-slate-500">
                             <span>لم تشاركي في هذا التحدي بعد</span>
                             <span>0 محاولات</span>
                           </div>
@@ -232,7 +261,7 @@ export default function CompetitionsIndexPage() {
                       className={`flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r ${comp.gradient} py-3.5 text-xs sm:text-sm font-black text-white shadow-md shadow-slate-900/10 transition-all duration-200 group-hover:brightness-110 active:scale-[0.98]`}
                     >
                       <span>
-                        {comp.id === 'placement' ? 'ابدأ التقييم والتشخيص' : 'ابدأ التحدي الآن'}
+                        {comp.id === 'placement' ? 'ابدئي التقييم والتشخيص' : 'ابدئي التحدي الآن'}
                       </span>
                       <ArrowLeft className="h-4 w-4" />
                     </div>
@@ -250,7 +279,7 @@ export default function CompetitionsIndexPage() {
             showTabs={true}
             showPersonalSummary={false}
             title="لوحة شرف المتصدرين"
-            subtitle="أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار"
+            subtitle="أفضل 10 طالبات في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابقة لمنع التكرار"
             topBand={
               <StudentCompetitionStats
                 leaderboards={leaderboards}

@@ -164,7 +164,7 @@ export function StudentIdentityPanel({
               <UserRound className="h-5 w-5 shrink-0" />
             </span>
             <div>
-              <h3 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
+              <h3 className="flex flex-wrap items-center gap-2 text-base font-black leading-snug text-slate-950 sm:text-lg">
                 <span>ملف الطالبة</span>
                 {identity && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800">
@@ -340,7 +340,7 @@ export function StudentIdentityPanel({
                         onClick={() => setEditing(true)}
                         title="تعديل الاسم أو الصف"
                         aria-label="تعديل بيانات الطالبة"
-                        className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition hover:text-violet-700"
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition cursor-pointer hover:text-violet-700"
                       >
                         <Pencil className="h-3.5 w-3.5 shrink-0" />
                       </button>
@@ -478,7 +478,7 @@ function SecretRow({
           onClick={onCopy}
           title={`نسخ ${label}`}
           aria-label={`نسخ ${label}`}
-          className="shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-50 hover:text-violet-700"
+          className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-md p-1.5 text-slate-400 transition cursor-pointer hover:bg-slate-50 hover:text-violet-700"
         >
           {copied ? (
             <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />

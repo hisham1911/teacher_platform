@@ -228,7 +228,7 @@ function LeaderboardRow({
 export function ChampionsLeaderboard({
   category = 'all',
   title = 'لوحة شرف المتصدرين',
-  subtitle = 'أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار',
+  subtitle = 'أفضل 10 طالبات في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل طالبة لمنع التكرار',
   showTabs = true,
   showPersonalSummary = true,
   topBand,
@@ -478,9 +478,13 @@ export function ChampionsLeaderboard({
                         isDark ? 'text-amber-300' : 'text-violet-900'
                       }`}
                     >
-                      {currentStudent
-                        ? `#${currentStudent.rank} من ${totalParticipants}`
-                        : 'لم تشاركي بعد'}
+                      {currentStudent ? (
+                        <span dir="rtl" className="[unicode-bidi:isolate]">
+                          {`#${currentStudent.rank} من ${totalParticipants}`}
+                        </span>
+                      ) : (
+                        'لم تشاركي بعد'
+                      )}
                     </span>
                   </div>
                   <div
@@ -570,7 +574,7 @@ export function ChampionsLeaderboard({
             <Trophy className="mx-auto h-10 w-10 text-amber-400 opacity-60 mb-2" />
             <p className="text-sm font-bold">لا توجد محاولات مسجلة في هذا التحدي بعد</p>
             <span className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              كن أول من يخوض التحدي ويتصدر لوحة الشرف! 🌟
+              كوني أول من تخوض التحدي وتتصدر لوحة الشرف! 🌟
             </span>
           </div>
         ) : (
@@ -590,8 +594,11 @@ export function ChampionsLeaderboard({
                   <span className={isDark ? 'text-amber-300' : 'text-violet-800'}>
                     موقعكِ الحالي في الترتيب
                   </span>
-                  <span className={isDark ? 'text-slate-400' : 'text-slate-500'}>
-                    المركز #{currentStudent.rank} من {totalParticipants}
+                  <span
+                    className={`[unicode-bidi:isolate] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}
+                    dir="rtl"
+                  >
+                    {`المركز #${currentStudent.rank} من ${totalParticipants}`}
                   </span>
                 </div>
                 <LeaderboardRow
@@ -613,7 +620,7 @@ export function ChampionsLeaderboard({
         >
           <span className="inline-flex items-center gap-1.5">
             <Medal className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-            <span>يتم تحديث الترتيب فورياً مع حفظ أفضل رقم قياسي تحققه لكل مسابقة.</span>
+            <span>يتم تحديث الترتيب فورياً مع حفظ أعلى رقم قياسي تحققه كل طالبة في المسابقات.</span>
           </span>
           <span className="text-amber-500">المنافسة مفتوحة للجميع ✦</span>
         </div>

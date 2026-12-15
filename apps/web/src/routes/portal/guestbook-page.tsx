@@ -230,10 +230,10 @@ export default function GuestbookPage() {
         </section>
 
         {/* Comment Submission Form */}
-        <section className="animate-page-enter mt-8 rounded-2xl sm:rounded-3xl border border-rose-100/90 bg-gradient-to-br from-white via-white/95 to-rose-50/30 p-5 sm:p-7 shadow-xs backdrop-blur-xl ring-1 ring-slate-900/5">
-          <h2 className="text-base font-black text-slate-950 mb-4 flex items-center gap-2">
-            <User className="h-4 w-4 text-rose-600" />
-            <span>شاركنا كلمتك التشجيعية أو انطباعك</span>
+        <section className="animate-page-enter mt-8 rounded-3xl border border-rose-100/90 bg-gradient-to-br from-white via-white/95 to-rose-50/30 p-5 shadow-xs ring-1 ring-slate-900/5 backdrop-blur-xl sm:p-7">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-black text-slate-950">
+            <User className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>شاركينا كلمتكِ التشجيعية أو انطباعكِ</span>
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -292,7 +292,7 @@ export default function GuestbookPage() {
                 required
                 rows={3}
                 maxLength={350}
-                placeholder="اكتب كلمة طيبة أو رأيك في بطاقات القواعد والمسابقات..."
+                placeholder="اكتبي كلمة طيبة أو رأيكِ في بطاقات القواعد والمسابقات..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-rose-500 focus:outline-hidden focus:ring-2 focus:ring-rose-200 transition resize-none"
@@ -353,9 +353,10 @@ export default function GuestbookPage() {
               <span className="text-xs font-bold">جاري تحميل رسائل الزوار...</span>
             </div>
           ) : entries.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white/80 p-8 text-center">
-              <p className="text-xs sm:text-sm font-semibold text-slate-500">
-                لا توجد تعليقات حتى الآن — بادر بمشاركة كلمتك التشجيعية الأولى! ✨
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-8 text-center">
+              <MessageSquareHeart className="mx-auto mb-2 h-8 w-8 shrink-0 text-rose-400" />
+              <p className="text-xs font-semibold text-slate-600 sm:text-sm">
+                لا توجد تعليقات حتى الآن — كوني أول من يشارك بكلمة تشجيعية في السجل! ✨
               </p>
             </div>
           ) : (

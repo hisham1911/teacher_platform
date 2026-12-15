@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { PublicBackdrop } from '../../components/layout/root-layout';
 import { PortalFooter, PortalNav } from '../../components/portal/portal-nav';
+import { PortalSectionHeader } from '../../components/portal/portal-section-primitives';
 import { StudentBadgesGallery } from '../../components/portal/student-badges-gallery';
 import { StudentCompetitionStats } from '../../components/portal/student-competition-stats';
 import { useAllCompetitionLeaderboards } from '../../features/progress/use-competition-leaderboards';
@@ -137,14 +138,14 @@ export default function StudentProfilePage() {
           </div>
         )}
 
-        <section className="mt-6">
-          <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
-            <Sparkles className="h-4 w-4 shrink-0 text-violet-600" />
-            <span>تقدّمكِ في محاور المهارات</span>
-          </h2>
-          <p className="mt-1 text-xs font-semibold text-slate-500">
-            نسبة الإنجاز محسوبة مباشرة من دروس وأنشطة English Spark في كل محور.
-          </p>
+        <section className="mt-8">
+          <PortalSectionHeader
+            eyebrow="خريطة المهارات"
+            title="تقدّمكِ في محاور المهارات"
+            subtitle="نسبة الإنجاز محسوبة مباشرة من دروس وأنشطة English Spark في كل محور."
+            icon={Sparkles}
+            tone="violet"
+          />
           <AxisProgressList
             axes={summary.axisProgress}
             overall={summary.overallProgress}
@@ -159,14 +160,14 @@ export default function StudentProfilePage() {
           streak={identity ? summary.streak.streak : 0}
         />
 
-        <section className="mt-7">
-          <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
-            <UserRound className="h-4 w-4 shrink-0 text-violet-600" />
-            <span>إدارة ملفكِ ومفتاحكِ</span>
-          </h2>
-          <p className="mb-3 mt-1 text-xs font-semibold text-slate-500">
-            يمكنكِ إنشاء ملف جديد، أو تعديل اسمكِ وصفكِ، أو استعادة حسابكِ من جهاز آخر.
-          </p>
+        <section className="mt-8">
+          <PortalSectionHeader
+            eyebrow="الحساب والمزامنة"
+            title="إدارة ملفكِ ومفتاحكِ"
+            subtitle="يمكنكِ إنشاء ملف جديد، أو تعديل اسمكِ وصفكِ، أو استعادة حسابكِ من جهاز آخر."
+            icon={UserRound}
+            tone="violet"
+          />
           <StudentIdentityPanel />
         </section>
       </main>
@@ -264,7 +265,10 @@ function ProfileStats({
 }) {
   return (
     <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-violet-200/80 bg-slate-100 shadow-sm sm:grid-cols-5">
-      <StatCell label="نقاطكِ" value={points} tone="amber" />
+      <div className="col-span-2 bg-white px-4 py-3.5 text-center sm:col-span-1">
+        <p className="text-[11px] font-bold text-slate-500">نقاطكِ</p>
+        <p className="mt-1 text-xl font-black tabular-nums text-amber-900">{points}</p>
+      </div>
       <StatCell
         label="أنشطة مكتملة"
         value={completedCount}
@@ -383,11 +387,13 @@ function ProgressBar({ percent, barClass }: { percent: number; barClass: string 
 
 function RecentRewards({ rewards }: { rewards: ActivityRewardRecord[] }) {
   return (
-    <section className="mt-6">
-      <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
-        <Trophy className="h-4 w-4 shrink-0 text-amber-600" />
-        <span>آخر إنجازاتكِ</span>
-      </h2>
+    <section className="mt-8">
+      <PortalSectionHeader
+        eyebrow="سجل التكريم"
+        title="آخر إنجازاتكِ"
+        icon={Trophy}
+        tone="amber"
+      />
       <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         {rewards.slice(0, 6).map((reward) => (
           <li
