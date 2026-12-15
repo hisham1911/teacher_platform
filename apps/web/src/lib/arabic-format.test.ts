@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatActivitiesCount,
   formatActivitiesOfTotal,
   formatArabicDateTime,
   formatArabicLongDate,
@@ -50,6 +51,12 @@ describe('arabic-format', () => {
     expect(formatDays(2)).toBe('يومان');
     expect(formatDays(3)).toBe('3 أيام');
     expect(formatDays(11)).toBe('11 يوماً');
+
+    expect(formatActivitiesCount(0)).toBe('0 أنشطة');
+    expect(formatActivitiesCount(1)).toBe('نشاط واحد');
+    expect(formatActivitiesCount(2)).toBe('نشاطان');
+    expect(formatActivitiesCount(5)).toBe('5 أنشطة');
+    expect(formatActivitiesCount(15)).toBe('15 نشاطاً');
 
     expect(formatStreakDays(0)).toBe('0 أيام مواظبة');
     expect(formatStreakDays(1)).toBe('يوم مواظبة واحد');

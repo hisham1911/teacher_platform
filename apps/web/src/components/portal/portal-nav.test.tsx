@@ -90,7 +90,7 @@ describe('PortalNav profile icon behavior', () => {
     expect(scrollBySpy).toHaveBeenCalledWith({ left: -330, behavior: 'auto' });
   });
 
-  it('does not render privacy, terms, or teacher-admin links in student footer or mobile drawer', () => {
+  it('keeps privacy and terms deleted while restoring teacher-admin link in student footer', () => {
     render(
       <MemoryRouter>
         <PortalNav />
@@ -102,6 +102,7 @@ describe('PortalNav profile icon behavior', () => {
 
     expect(screen.queryByRole('link', { name: /الخصوصية/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /الشروط/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /لوحة المعلمة/ })).not.toBeInTheDocument();
+    const teacherLink = screen.getByRole('link', { name: 'لوحة المعلمة' });
+    expect(teacherLink).toHaveAttribute('href', '/teacher-admin');
   });
 });

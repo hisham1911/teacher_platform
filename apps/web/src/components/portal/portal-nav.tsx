@@ -644,6 +644,22 @@ export function PortalFooter({ variant = 'light' }: { variant?: 'light' | 'dark'
                 {item.label}
               </Link>
             ))}
+            <span
+              className={`hidden px-1 sm:inline ${isDark ? 'text-white/20' : 'text-slate-300'}`}
+              aria-hidden="true"
+            >
+              •
+            </span>
+            <Link
+              to="/teacher-admin"
+              className={`inline-flex min-h-[36px] items-center rounded-xl px-2.5 py-1.5 transition ${
+                isDark
+                  ? 'text-slate-400 hover:bg-white/10 hover:text-amber-300'
+                  : 'text-slate-500 hover:bg-violet-50 hover:text-violet-700'
+              }`}
+            >
+              لوحة المعلمة
+            </Link>
           </div>
         </div>
 

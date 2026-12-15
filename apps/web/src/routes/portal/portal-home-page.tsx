@@ -16,6 +16,7 @@ import { TeacherPinnedMessageCard } from '../../components/portal/teacher-pinned
 import { HomeContinuityStrip } from '../../components/portal/home-continuity-strip';
 import { StudentIdentityPanel } from '../../components/portal/student-identity-panel';
 import { AchievementMap } from '../../components/portal/achievement-map';
+import { LessonHeroesBoard } from '../../components/portal/lesson-heroes-board';
 import { PortalSectionHeader } from '../../components/portal/portal-section-primitives';
 import { portalSections } from '../../data/content/portal-sections';
 import { SectionIcon, getSectionTheme } from '../../components/portal/portal-icons';
@@ -252,6 +253,9 @@ export default function PortalHomePage() {
 
           <StudentIdentityPanel showProfileLink className="mb-4" />
           <AchievementMap />
+          <div className="mt-4">
+            <LessonHeroesBoard />
+          </div>
         </section>
 
         {/* 5. بوابة التنافس والتحديات (عرض داكن مميّز) */}

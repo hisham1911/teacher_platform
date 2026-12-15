@@ -334,15 +334,21 @@ export function formatReadingTextsCount(count: number): string {
   });
 }
 
+const ACTIVITY_FORMS: ArabicNounForms = {
+  zero: '0 أنشطة',
+  one: 'نشاط واحد',
+  two: 'نشاطان',
+  few: 'أنشطة',
+  many: 'نشاطاً',
+  hundred: 'نشاط',
+};
+
+export function formatActivitiesCount(count: number): string {
+  return formatArabicCount(count, ACTIVITY_FORMS);
+}
+
 export function formatListeningActivitiesCount(count: number): string {
-  return formatArabicCount(count, {
-    zero: '0 أنشطة',
-    one: 'نشاط واحد',
-    two: 'نشاطان',
-    few: 'أنشطة',
-    many: 'نشاطاً',
-    hundred: 'نشاط',
-  });
+  return formatArabicCount(count, ACTIVITY_FORMS);
 }
 
 export function formatWritingExercisesCount(count: number): string {
