@@ -14,9 +14,9 @@ describe('StudentCompetitionStats component', () => {
     localStorage.clear();
   });
 
-  it('shows profile CTA when no student identity is stored', () => {
+  it('shows compact horizontal profile bar when no student identity is stored (both card and embedded)', () => {
     const emptyBoards = buildAllCompetitionLeaderboards([], null);
-    render(
+    const { rerender } = render(
       <MemoryRouter>
         <StudentCompetitionStats leaderboards={emptyBoards} />
       </MemoryRouter>,
@@ -27,6 +27,16 @@ describe('StudentCompetitionStats component', () => {
       'href',
       '/profile',
     );
+    expect(document.querySelector('[data-competition-stats-variant="card"]')).not.toBeNull();
+
+    rerender(
+      <MemoryRouter>
+        <StudentCompetitionStats leaderboards={emptyBoards} variant="embedded" />
+      </MemoryRouter>,
+    );
+
+    expect(document.querySelector('[data-competition-stats-variant="embedded"]')).not.toBeNull();
+    expect(document.querySelector('[data-stats-empty-bar="true"]')).not.toBeNull();
   });
 
   it('renders best score, attempts, out-of-top-10 rank, and consistent competition points for every challenge', async () => {

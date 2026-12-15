@@ -110,7 +110,7 @@ export default function CompetitionsIndexPage() {
         </section>
 
         {/* Competitions Cards */}
-        <section className="mx-auto max-w-6xl px-4 pb-20">
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:pb-14">
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-3">
             {portalCompetitions.map((comp) => {
               const theme = getCompCardTheme(comp.id);
@@ -243,22 +243,23 @@ export default function CompetitionsIndexPage() {
           </div>
         </section>
 
-        {/* Student Competition Stats & Champions Leaderboard Section */}
+        {/* Unified Competition Stats & Champions Leaderboard Surface */}
         <section className="mx-auto max-w-6xl px-4 pb-20">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-            <StudentCompetitionStats
-              leaderboards={leaderboards}
-              loading={loadingLeaderboards}
-              mode="competitions"
-            />
-            <ChampionsLeaderboard
-              category="all"
-              showTabs={true}
-              showPersonalSummary={false}
-              title="لوحة شرف المتصدرين (Live Champions Leaderboard)"
-              subtitle="أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار"
-            />
-          </div>
+          <ChampionsLeaderboard
+            category="all"
+            showTabs={true}
+            showPersonalSummary={false}
+            title="لوحة شرف المتصدرين"
+            subtitle="أفضل 10 أبطال في تحديات اللغة الإنجليزية — تُعرض أعلى نتيجة محققة لكل متسابق لمنع التكرار"
+            topBand={
+              <StudentCompetitionStats
+                leaderboards={leaderboards}
+                loading={loadingLeaderboards}
+                mode="competitions"
+                variant="embedded"
+              />
+            }
+          />
         </section>
       </main>
 

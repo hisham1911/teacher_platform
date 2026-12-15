@@ -22,6 +22,7 @@ export interface StudentCompetitionStatsProps {
   leaderboards: Record<CompetitionCategory, CompetitionLeaderboardData> | null;
   loading?: boolean;
   mode?: 'competitions' | 'profile';
+  variant?: 'card' | 'embedded';
   className?: string;
 }
 
@@ -55,11 +56,13 @@ export function StudentCompetitionStats({
   leaderboards,
   loading = false,
   mode = 'competitions',
+  variant = 'card',
   className = '',
 }: StudentCompetitionStatsProps) {
   const inRouter = useInRouterContext();
   const summary = useStudentProgressSummary();
   const identity = summary.identity;
+  const isEmbedded = variant === 'embedded';
 
   const stats = buildStudentChallengeStats(
     leaderboards,
@@ -68,11 +71,7 @@ export function StudentCompetitionStats({
     identity,
   );
 
-  const renderActionLink = (
-    to: string,
-    label: string,
-    classes: string,
-  ) =>
+  const renderActionLink = (to: string, label: string, classes: string) =>
     inRouter ? (
       <Link to={to} className={classes}>
         <span>{label}</span>
@@ -85,165 +84,186 @@ export function StudentCompetitionStats({
       </a>
     );
 
-  return (
-    <section
-      className={`overflow-hidden rounded-3xl border border-violet-200/85 bg-white shadow-xl backdrop-blur-xl ${className}`}
-      dir="rtl"
+  const emptyStateStrip = (
+    <div
+      data-stats-empty-bar="true"
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gradient-to-l from-violet-50/75 via-white to-amber-50/55 ${
+        isEmbedded ? 'px-5 py-3.5 sm:px-7 sm:py-4' : 'p-4 sm:p-5'
+      }`}
     >
-      {/* Header */}
-      <div className="relative overflow-hidden border-b border-violet-100 bg-gradient-to-l from-violet-50 via-white to-amber-50/70 p-5 sm:p-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-10 -top-10 h-32 w-32 rounded-full bg-violet-300/20 blur-2xl"
-        />
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-800 text-white shadow-md shadow-violet-700/20">
-              <Trophy className="h-5 w-5 shrink-0" />
-            </span>
-            <div>
-              <h2 className="text-base font-black text-slate-950 sm:text-lg">
-                إحصائياتكِ في المسابقات
-              </h2>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                أفضل نتيجة، عدد المحاولات، وترتيبكِ بين جميع الطالبات في كل تحدٍّ.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-center shadow-2xs">
-            <span className="block text-[10px] font-bold text-amber-800">
-              نقاطكِ في المسابقات
-            </span>
-            <span className="mt-0.5 block text-lg font-black tabular-nums text-amber-950">
-              {summary.competitionPoints} نقطة
-            </span>
-          </div>
+      <div className="flex items-start sm:items-center gap-3 min-w-0">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-200 bg-violet-100/90 text-violet-700">
+          <UserRound className="h-4 w-4 shrink-0" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
+            أنشئي ملفكِ لتُحسب نتائجكِ وترتيبكِ في المسابقات
+          </p>
+          <p className="mt-0.5 text-[11px] font-semibold text-slate-500 leading-relaxed">
+            ستظهر هنا أفضل درجاتكِ وعدد محاولاتكِ وترتيبكِ بين جميع المشاركات تلقائياً.
+          </p>
         </div>
       </div>
 
-      <div className="p-4 sm:p-5">
-        {!identity ? (
-          <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-5 text-center space-y-3">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-              <UserRound className="h-6 w-6 shrink-0" />
-            </span>
-            <div>
-              <p className="text-sm font-black text-slate-900">
-                أنشئي ملفكِ لتُحسب نتائجكِ وترتيبكِ في المسابقات
-              </p>
-              <p className="mt-1 text-xs font-semibold text-slate-500">
-                ستظهر هنا أفضل درجاتكِ وعدد محاولاتكِ وترتيبكِ بين جميع المشاركات تلقائياً.
-              </p>
-            </div>
-            {renderActionLink(
-              '/profile',
-              'أنشئي ملفكِ الآن',
-              'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-violet-700 px-4 py-2 text-xs font-black text-white shadow-xs transition hover:bg-violet-800',
-            )}
+      {renderActionLink(
+        '/profile',
+        'أنشئي ملفكِ الآن',
+        'inline-flex w-full sm:w-auto min-h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-violet-700 px-4 py-2 text-xs font-black text-white shadow-xs transition hover:bg-violet-800',
+      )}
+    </div>
+  );
+
+  const activeStatsBody = identity && (
+    <div
+      className={
+        isEmbedded
+          ? 'bg-gradient-to-b from-violet-50/45 via-slate-50/35 to-white px-5 py-4 sm:px-7 sm:py-5'
+          : 'p-4 sm:p-5'
+      }
+    >
+      {/* Summary Header Row */}
+      <div className="mb-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-700 to-indigo-800 text-white shadow-xs">
+            <Trophy className="h-4 w-4 shrink-0" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-black text-slate-950 leading-snug">
+              إحصائياتكِ في المسابقات
+            </h2>
+            <p className="text-[11px] font-semibold text-slate-500 truncate">
+              {identity.name} · أفضل نتيجة، المحاولات، وترتيبكِ في كل تحدٍّ
+            </p>
           </div>
-        ) : (
-          <div className="space-y-3">
-            {stats.map((item) => {
-              const Icon = challengeIcons[item.challenge.category];
-              const tone = toneStyles[item.challenge.tone];
-              const hasAttempted = item.attemptsCount > 0 && item.bestEntry;
+        </div>
 
-              return (
-                <article
-                  key={item.challenge.category}
-                  data-challenge-stats={item.challenge.category}
-                  className="rounded-2xl border border-slate-200/85 bg-slate-50/50 p-3.5 sm:p-4 transition hover:border-violet-300 hover:bg-white"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${tone.iconBg}`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-xs sm:text-sm font-black text-slate-950">
-                          {item.challenge.titleAr}
-                        </h3>
-                        <span className="block text-[10px] font-bold text-slate-400" dir="ltr">
-                          {item.challenge.titleEn}
-                        </span>
-                      </div>
-                    </div>
-
-                    {renderActionLink(
-                      item.challenge.path,
-                      hasAttempted ? 'حسّني نتيجتكِ' : 'ابدئي الآن',
-                      'inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-black text-violet-800 transition hover:border-violet-300 hover:bg-violet-50 shrink-0',
-                    )}
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <div className="rounded-xl border border-slate-200/70 bg-white px-2.5 py-2 text-center">
-                      <span className="block text-[10px] font-bold text-slate-400">أفضل نتيجة</span>
-                      <span
-                        className={`mt-0.5 block text-xs font-black tabular-nums ${
-                          hasAttempted ? tone.accent : 'text-slate-400'
-                        }`}
-                        dir={hasAttempted ? 'ltr' : 'rtl'}
-                      >
-                        {hasAttempted && item.bestEntry
-                          ? formatCompetitionScore(
-                              item.challenge.category,
-                              item.bestEntry.score,
-                              item.bestEntry.totalQuestions,
-                            )
-                          : 'لم يُجرّب بعد'}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200/70 bg-white px-2.5 py-2 text-center">
-                      <span className="block text-[10px] font-bold text-slate-400">المحاولات</span>
-                      <span className="mt-0.5 block text-xs font-black tabular-nums text-slate-800">
-                        {formatAttemptsCount(item.attemptsCount)}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200/70 bg-white px-2.5 py-2 text-center">
-                      <span className="block text-[10px] font-bold text-slate-400">الترتيب</span>
-                      <span className="mt-0.5 block text-xs font-black tabular-nums text-violet-900">
-                        {loading
-                          ? '...'
-                          : item.rank
-                            ? `#${item.rank} من ${item.totalParticipants}`
-                            : '—'}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200/70 bg-white px-2.5 py-2 text-center">
-                      <span className="block text-[10px] font-bold text-slate-400">النقاط</span>
-                      <span className="mt-0.5 block text-xs font-black tabular-nums text-amber-800">
-                        {item.points > 0 ? `+${item.points} نقطة` : '0 نقطة'}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-semibold text-slate-500">
-              <span>النقاط متطابقة مع رصيد محور «المسابقات والمبادرات» في ملفكِ الشخصي.</span>
-              {mode === 'competitions'
-                ? renderActionLink(
-                    '/profile',
-                    'عرض تفصيل النقاط في ملفي',
-                    'inline-flex items-center gap-1 font-black text-violet-700 hover:text-violet-900',
-                  )
-                : renderActionLink(
-                    '/competitions',
-                    'الذهاب إلى بوابة المسابقات',
-                    'inline-flex items-center gap-1 font-black text-violet-700 hover:text-violet-900',
-                  )}
-            </div>
-          </div>
-        )}
+        <div className="inline-flex self-start sm:self-auto items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 shadow-2xs shrink-0">
+          <span className="text-[11px] font-bold text-amber-800 whitespace-nowrap">
+            نقاطكِ في المسابقات:
+          </span>
+          <span className="text-sm sm:text-base font-black tabular-nums text-amber-950 whitespace-nowrap">
+            {summary.competitionPoints} نقطة
+          </span>
+        </div>
       </div>
+
+      {/* Balanced 4-Challenge Grid */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((item) => {
+          const Icon = challengeIcons[item.challenge.category];
+          const tone = toneStyles[item.challenge.tone];
+          const hasAttempted = item.attemptsCount > 0 && item.bestEntry;
+
+          return (
+            <article
+              key={item.challenge.category}
+              data-challenge-stats={item.challenge.category}
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition hover:border-violet-300 hover:shadow-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${tone.iconBg}`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                    </span>
+                    <h3 className="truncate text-xs font-black text-slate-950">
+                      {item.challenge.titleAr}
+                    </h3>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-black tabular-nums text-amber-900">
+                    {item.points > 0 ? `+${item.points} نقطة` : '0 نقطة'}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
+                    <span className="block text-[9px] font-bold text-slate-400">أفضل نتيجة</span>
+                    <span
+                      className={`mt-0.5 block text-[11px] font-black tabular-nums truncate ${
+                        hasAttempted ? tone.accent : 'text-slate-400'
+                      }`}
+                      dir={hasAttempted ? 'ltr' : 'rtl'}
+                    >
+                      {hasAttempted && item.bestEntry
+                        ? formatCompetitionScore(
+                            item.challenge.category,
+                            item.bestEntry.score,
+                            item.bestEntry.totalQuestions,
+                          )
+                        : '—'}
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
+                    <span className="block text-[9px] font-bold text-slate-400">المحاولات</span>
+                    <span className="mt-0.5 block text-[11px] font-black tabular-nums text-slate-800 truncate">
+                      {formatAttemptsCount(item.attemptsCount)}
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-1.5 py-1.5">
+                    <span className="block text-[9px] font-bold text-slate-400">الترتيب</span>
+                    <span className="mt-0.5 block text-[11px] font-black tabular-nums text-violet-900 truncate">
+                      {loading
+                        ? '...'
+                        : item.rank
+                          ? `#${item.rank} من ${item.totalParticipants}`
+                          : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                <span className="truncate text-[10px] font-bold text-slate-400" dir="ltr">
+                  {item.challenge.titleEn}
+                </span>
+                {renderActionLink(
+                  item.challenge.path,
+                  hasAttempted ? 'حسّني نتيجتكِ' : 'ابدئي الآن',
+                  'inline-flex shrink-0 items-center gap-1 text-[11px] font-black text-violet-700 transition hover:text-violet-900',
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Footer Note */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+        <span>النقاط متطابقة مع رصيد محور «المسابقات والمبادرات» في ملفكِ الشخصي.</span>
+        {mode === 'competitions'
+          ? renderActionLink(
+              '/profile',
+              'عرض تفصيل النقاط في ملفي',
+              'inline-flex items-center gap-1 font-black text-violet-700 hover:text-violet-900',
+            )
+          : renderActionLink(
+              '/competitions',
+              'الذهاب إلى بوابة المسابقات',
+              'inline-flex items-center gap-1 font-black text-violet-700 hover:text-violet-900',
+            )}
+      </div>
+    </div>
+  );
+
+  if (isEmbedded) {
+    return (
+      <div data-competition-stats-variant="embedded" className={className} dir="rtl">
+        {!identity ? emptyStateStrip : activeStatsBody}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      data-competition-stats-variant="card"
+      className={`overflow-hidden rounded-3xl border border-violet-200/85 bg-white shadow-sm ${className}`}
+      dir="rtl"
+    >
+      {!identity ? emptyStateStrip : activeStatsBody}
     </section>
   );
 }
